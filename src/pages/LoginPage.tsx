@@ -6,6 +6,7 @@ import { useAuthStore } from '../store/authStore'
 import { useLogin } from '../hooks/useAuthQueries'
 import { LoadingSpinner } from '../components/common/LoadingSpinner'
 import { AuthLayout } from '../components/auth/AuthLayout'
+import { extractErrorMessage, getErrorStatus } from '../utils/apiErrors'
 
 export function LoginPage() {
   const { t } = useTranslation('common')
@@ -78,31 +79,31 @@ export function LoginPage() {
       await loginMutation.mutateAsync({ email, password })
       navigate('/dashboard')
     } catch (err) {
-      if (isAxiosError(err)) {
-        if (err.response?.status === 429) {
-          const retryAfterValue = err.response.headers?.['retry-after']
-          if (retryAfterValue) {
-            const seconds = parseInt(retryAfterValue, 10)
-            if (!isNaN(seconds)) {
-              setRetryAfter(seconds)
-              setCountdown(seconds)
-            } else {
-              const date = new Date(retryAfterValue)
-              if (!isNaN(date.getTime())) {
-                const diff = Math.ceil((date.getTime() - Date.now()) / 1000)
-                const secs = Math.max(1, diff)
-                setRetryAfter(secs)
-                setCountdown(secs)
-              }
+      const status = getErrorStatus(err)
+      // 429 (rate limit) and 503 (login service busy) both say when to retry.
+      if ((status === 429 || status === 503) && isAxiosError(err)) {
+        const retryAfterValue = err.response?.headers?.['retry-after']
+        if (retryAfterValue) {
+          const seconds = parseInt(retryAfterValue, 10)
+          if (!isNaN(seconds)) {
+            setRetryAfter(seconds)
+            setCountdown(seconds)
+          } else {
+            const date = new Date(retryAfterValue)
+            if (!isNaN(date.getTime())) {
+              const diff = Math.ceil((date.getTime() - Date.now()) / 1000)
+              const secs = Math.max(1, diff)
+              setRetryAfter(secs)
+              setCountdown(secs)
             }
           }
-        } else if (!err.response) {
-          setError(t('messages.networkError'))
-        } else {
-          setError(t('auth.invalidCredentials'))
         }
-      } else {
+      }
+      if (status === 401) {
         setError(t('auth.invalidCredentials'))
+      } else if (status !== 429) {
+        // Server errors, timeouts, deactivated accounts (403): never claim the password was wrong.
+        setError(extractErrorMessage(err))
       }
     }
   }
@@ -121,7 +122,7 @@ export function LoginPage() {
         )}
 
         {/* Rate Limit Message */}
-        {retryAfter && (
+        {retryAfter && !error && (
           <div className="flex items-start gap-2 p-3 bg-amber-50 border border-amber-100 rounded-lg text-sm text-amber-800" role="alert">
             <span className="material-symbols-outlined text-lg mt-0.5 shrink-0" aria-hidden="true">timer</span>
             <span>{t('messages.tooManyAttempts', { count: countdown })}</span>

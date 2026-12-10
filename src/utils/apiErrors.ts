@@ -89,7 +89,9 @@ export function extractErrorMessage(error: unknown): string {
 
     if (response) {
       if (typeof response.status === 'number' && response.status >= 500) {
-        return i18n.t('common:errors.serverError')
+        // 503 carries a message written for users ("login service is busy"); other 5xx stay generic.
+        const busy = response.status === 503 ? pickString(response.data, 'message') : null
+        return busy ?? i18n.t('common:errors.serverError')
       }
 
       const details = pickDetailArray(response.data)
