@@ -5,6 +5,7 @@ import { LoadingSpinner } from '../../common/LoadingSpinner'
 import { useProgressLevelForm } from '../../../hooks/useProgressLevelForm'
 import { SearchablePillSelector } from '../../common/SearchablePillSelector'
 import type { ProgressGroupLevelRequest } from '../../../api/academics'
+import { toLocalISODate } from '../../../utils/formatting'
 
 interface ProgressLevelDialogProps {
   isOpen: boolean
@@ -65,7 +66,7 @@ export function ProgressLevelDialog({
         instructor_id: currentInstructorId,
         course_id: currentCourseId,
         group_name: currentGroupName,
-        session_start_date: defaultStartDate.toISOString().split('T')[0],
+        session_start_date: toLocalISODate(defaultStartDate),
         price_override: currentPriceOverride ?? null,
         auto_migrate_enrollments: true,
         complete_current_level: true,

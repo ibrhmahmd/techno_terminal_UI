@@ -9,6 +9,7 @@ import { MetricsStripCards } from '../components/common/MetricsStripCards'
 import { useReceipts, useDailyMetrics } from '../hooks/finance'
 import type { UnpaidEnrollment } from '../api/crm/students/types/finance'
 import i18n from '../i18n'
+import { getTodayISO } from '../utils/formatting'
 
 type PanelType = 'receipts' | 'create' | 'unpaid' | 'refunds'
 
@@ -23,7 +24,7 @@ export function FinancePage() {
   const panelRef = useRef<HTMLDivElement>(null)
   const { isSearching, downloadPdf } = useReceipts()
 
-  const today = useMemo(() => new Date().toISOString().split('T')[0], [])
+  const today = useMemo(() => getTodayISO(), [])
   const { isLoading: metricsLoading } = useDailyMetrics(today)
 
   useEffect(() => {
