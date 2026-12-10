@@ -6,6 +6,7 @@ import { queryKeys } from './queryKeys'
 import type { ProgressGroupLevelRequest } from '../api/academics'
 import type { Course } from '../api/academics/types/courses'
 import type { EmployeePublic } from '../api/hr/types'
+import { toLocalISODate } from '../utils/formatting'
 
 export interface ProgressLevelFormData {
   target_level: number
@@ -76,7 +77,7 @@ export function useProgressLevelForm(
   const defaultStartDate = useMemo(() => {
     const date = new Date()
     date.setDate(date.getDate() + 7)
-    return date.toISOString().split('T')[0]
+    return toLocalISODate(date)
   }, [])
 
   const [formData, setFormData] = useState<ProgressLevelFormData>({
