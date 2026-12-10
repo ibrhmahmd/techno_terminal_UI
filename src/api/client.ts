@@ -4,10 +4,11 @@ import { attachErrorNormalizer } from "../utils/apiErrors";
 
 // Flag to prevent multiple concurrent refresh attempts
 let isRefreshing = false;
-let refreshSubscribers: ((token: string) => void)[] = [];
+// null = refresh failed; the queued request rejects instead of retrying with no token
+let refreshSubscribers: ((token: string | null) => void)[] = [];
 
 // Subscribe to token refresh
-function subscribeTokenRefresh(callback: (token: string) => void) {
+function subscribeTokenRefresh(callback: (token: string | null) => void) {
   refreshSubscribers.push(callback);
 }
 
@@ -19,7 +20,7 @@ function onTokenRefreshed(newToken: string) {
 
 // Drain all pending subscribers on refresh failure
 function onTokenRefreshFailed() {
-  refreshSubscribers.forEach((callback) => callback(''));
+  refreshSubscribers.forEach((callback) => callback(null));
   refreshSubscribers = [];
 }
 
@@ -101,8 +102,9 @@ export const createApiClient = () => {
         return Promise.reject(error);
       }
 
-      // Don't intercept auth-flow 401s — login/refresh errors are handled by the caller
-      const noRefreshEndpoints = ['/auth/login', '/auth/refresh', '/auth/reset-password-confirm'];
+      // Don't intercept auth-flow 401s — login/refresh errors are handled by the caller.
+      // /auth/logout is excluded so a dead-token logout can't re-enter this handler (#36).
+      const noRefreshEndpoints = ['/auth/login', '/auth/refresh', '/auth/reset-password-confirm', '/auth/logout'];
       if (noRefreshEndpoints.includes(originalRequest.url ?? '')) {
         return Promise.reject(error);
       }
@@ -119,8 +121,10 @@ export const createApiClient = () => {
 
       // If refresh is already in progress, queue this request
       if (isRefreshing) {
-        return new Promise((resolve) => {
-          subscribeTokenRefresh((newToken: string) => {
+        return new Promise((resolve, reject) => {
+          subscribeTokenRefresh((newToken) => {
+            if (!newToken) return reject(error);
+            originalRequest._retry = true;
             originalRequest.headers.Authorization = `Bearer ${newToken}`;
             resolve(client(originalRequest));
           });
@@ -146,6 +150,13 @@ export const createApiClient = () => {
         
         return client(originalRequest);
       } catch (refreshError) {
+        // Another tab may have rotated the refresh token first (storage sync) — use its tokens (#37)
+        const latest = useAuthStore.getState();
+        if (latest.token && latest.refreshToken && latest.refreshToken !== currentRefreshToken) {
+          onTokenRefreshed(latest.token);
+          originalRequest.headers.Authorization = `Bearer ${latest.token}`;
+          return client(originalRequest);
+        }
         // Drain queued subscribers — pending promises would hang forever
         onTokenRefreshFailed();
         // Refresh failed - logout user
