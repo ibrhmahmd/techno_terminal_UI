@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { Phone, Calendar, User, Clock, Edit2, Trash2 } from 'lucide-react'
 import { TopNavbar } from '../components/dashboard/TopNavbar'
 import { PageSection, Modal, LoadingSpinner, EntityPageHeader } from '../components/common'
@@ -384,7 +384,7 @@ export function StudentDetailPage() {
         }
       >
         <p className="text-sm text-slate-600">
-          {t('studentDetail.delete_confirm', { name: student.full_name })}
+          <Trans t={t} i18nKey="studentDetail.delete_confirm" values={{ name: student.full_name }} components={{ strong: <strong /> }} />
         </p>
       </Modal>
 
@@ -415,7 +415,7 @@ export function StudentDetailPage() {
         }
       >
         <p className="text-sm text-slate-600">
-          {t('studentDetail.restore_confirm', { name: student.full_name })}
+          <Trans t={t} i18nKey="studentDetail.restore_confirm" values={{ name: student.full_name }} components={{ strong: <strong /> }} />
         </p>
       </Modal>
 
@@ -447,7 +447,7 @@ export function StudentDetailPage() {
       >
         <div className="text-sm text-slate-600 space-y-2">
           <p className="font-medium text-red-600">{t('studentDetail.hard_delete_warning')}</p>
-          <p>{t('studentDetail.hard_delete_confirm', { name: student.full_name })}</p>
+          <p><Trans t={t} i18nKey="studentDetail.hard_delete_confirm" values={{ name: student.full_name }} components={{ strong: <strong /> }} /></p>
         </div>
       </Modal>
 
