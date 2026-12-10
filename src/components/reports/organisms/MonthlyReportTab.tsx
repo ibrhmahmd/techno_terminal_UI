@@ -10,6 +10,7 @@ import { EmptyState } from '../../common/EmptyState'
 import { ReportSessionDetails } from '../atoms/ReportSessionDetails'
 import { ReportPaymentDetails } from '../atoms/ReportPaymentDetails'
 import { ReportDebtorsDetails } from '../atoms/ReportDebtorsDetails'
+import { ReportHtmlTable } from '../atoms/ReportHtmlTable'
 import { extractErrorMessage } from '../../../utils/apiErrors'
 import i18n from '../../../i18n'
 
@@ -98,19 +99,19 @@ export function MonthlyReportTab() {
           
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
              <div className="bg-white p-6 rounded-xl border border-slate-200">
-                <div dangerouslySetInnerHTML={{ __html: data.top_groups }} />
+                <ReportHtmlTable html={data.top_groups} />
              </div>
              <div className="bg-white p-6 rounded-xl border border-slate-200">
-                <div dangerouslySetInnerHTML={{ __html: data.revenue_breakdown || data.top_courses }} />
+                <ReportHtmlTable html={data.revenue_breakdown || data.top_courses} />
              </div>
              {data.top_instructors && (
                 <div className="bg-white p-6 rounded-xl border border-slate-200">
-                   <div dangerouslySetInnerHTML={{ __html: data.top_instructors }} />
+                   <ReportHtmlTable html={data.top_instructors} />
                 </div>
              )}
              {data.course_performance_matrix && (
                 <div className="bg-white p-6 rounded-xl border border-slate-200">
-                   <div dangerouslySetInnerHTML={{ __html: data.course_performance_matrix }} />
+                   <ReportHtmlTable html={data.course_performance_matrix} />
                 </div>
              )}
           </div>

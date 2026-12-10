@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { getDashboardOverview, type DashboardDailyOverviewDTO } from '../../../api/dashboard'
 import type { DashboardSummaryPublic } from '../../../api/analytics'
 import { queryKeys } from '../../../hooks/queryKeys'
+import { getTodayISO } from '../../../utils/formatting'
 
 // Transform new dashboard data to legacy format for Reports page compatibility
 function transformToLegacySummary(data: DashboardDailyOverviewDTO | undefined): DashboardSummaryPublic | null {
@@ -55,7 +56,7 @@ interface UseReportsSummaryResult {
  */
 export function useReportsSummary(): UseReportsSummaryResult {
   // Get today's date in YYYY-MM-DD format
-  const today = new Date().toISOString().split('T')[0]
+  const today = getTodayISO()
 
   const { data, isLoading, error, refetch } = useQuery<DashboardDailyOverviewDTO>({
     queryKey: queryKeys.reports.summary(today),
