@@ -26,7 +26,7 @@ export function PaymentDetailsDialog({
   onClose,
   onSendReceipt,
 }: PaymentDetailsDialogProps) {
-  const { showToast, ToastComponent } = useToast()
+  const { showToast } = useToast()
   const [showSendOptions, setShowSendOptions] = useState(false)
   const [isDownloading, setIsDownloading] = useState(false)
 
@@ -338,7 +338,6 @@ export function PaymentDetailsDialog({
           </div>
         )}
       </Modal>
-      {ToastComponent}
     </>
   )
 }

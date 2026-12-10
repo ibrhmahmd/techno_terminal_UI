@@ -27,7 +27,7 @@ export function DailyReportTab() {
   // Date-specific daily report
   const { data, isLoading, isError, error, refetch } = useDailyReportData(date)
   const pdfMutation = useDailyReportPdf()
-  const { showToast, ToastComponent } = useToast()
+  const { showToast } = useToast()
 
   const hasData = !!data
 
@@ -58,7 +58,6 @@ export function DailyReportTab() {
 
   return (
     <div className="space-y-6">
-      {ToastComponent}
 
       {/* Business Snapshot */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">

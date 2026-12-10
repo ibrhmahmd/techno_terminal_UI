@@ -35,7 +35,7 @@ export function CertificatesPage() {
   const [revokeReason, setRevokeReason] = useState('')
   const [isRevokeDialogOpen, setIsRevokeDialogOpen] = useState(false)
 
-  const { showToast, ToastComponent } = useToast()
+  const { showToast } = useToast()
 
   const { data, isLoading, error } = useCertificatesList({
     page,
@@ -244,7 +244,6 @@ export function CertificatesPage() {
         </div>
       </ConfirmDialog>
 
-      {ToastComponent}
     </div>
   )
 }

@@ -23,7 +23,7 @@ interface FamilyCardProps {
 
 export function FamilyCard({ parent, siblings = [], onLinkParent }: FamilyCardProps) {
   const navigate = useNavigate()
-  const { showToast, ToastComponent } = useToast()
+  const { showToast } = useToast()
   const [copied, setCopied] = useState(false)
 
   const handleCopyPhone = async (phone: string) => {
@@ -149,7 +149,6 @@ export function FamilyCard({ parent, siblings = [], onLinkParent }: FamilyCardPr
           </div>
         </>
       )}
-      {ToastComponent}
     </div>
   )
 }

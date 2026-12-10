@@ -45,7 +45,7 @@ export function CoursesPage() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false)
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
   const [deletingCourseId, setDeletingCourseId] = useState<number | null>(null)
-  const { showToast, ToastComponent } = useToast()
+  const { showToast } = useToast()
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null)
   const [viewMode, setViewMode] = useState<'table' | 'cards'>('table')
   const [mutationError, setMutationError] = useState<string | null>(null)
@@ -251,7 +251,6 @@ export function CoursesPage() {
       />
 
       {/* Toast Notifications */}
-      {ToastComponent}
     </div>
   )
 }

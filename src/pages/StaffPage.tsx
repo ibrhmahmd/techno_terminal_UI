@@ -17,7 +17,7 @@ import type { EmployeeCreateInput, CreateEmployeeAccountRequest } from '../api/h
 export function StaffPage() {
   const { t } = useTranslation('staff')
   const { t: tCommon } = useTranslation('common')
-  const { showToast, ToastComponent } = useToast()
+  const { showToast } = useToast()
   const [searchParams] = useSearchParams()
   const initialSearch = searchParams.get('search') || ''
 
@@ -154,7 +154,6 @@ export function StaffPage() {
 
   return (
     <div className="min-h-screen bg-surface">
-      {ToastComponent}
       <TopNavbar activePage={t('page_title')} />
 
       <PageHeader

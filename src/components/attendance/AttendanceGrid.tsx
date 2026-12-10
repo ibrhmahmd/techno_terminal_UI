@@ -68,7 +68,7 @@ export function AttendanceGrid({ sessions, roster, groupId, level, groupInstruct
     localOverridesRef.current = localOverrides
   }, [localOverrides])
 
-  const { showToast, ToastComponent } = useToast()
+  const { showToast } = useToast()
 
   // Pre-index each session's attendance once to avoid per-row .find in the students memo.
   const sessionsByIdx = useMemo(
@@ -629,7 +629,6 @@ export function AttendanceGrid({ sessions, roster, groupId, level, groupInstruct
         }}
       />
       
-      {ToastComponent}
     </div>
   )
 }

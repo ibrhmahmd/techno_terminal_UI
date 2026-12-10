@@ -58,7 +58,7 @@ export function GroupsPage() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false)
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
   const [deletingGroupId, setDeletingGroupId] = useState<number | null>(null)
-  const { showToast, ToastComponent } = useToast()
+  const { showToast } = useToast()
   const [selectedGroup, setSelectedGroup] = useState<EnrichedGroupPublic | null>(null)
   const [mutationError, setMutationError] = useState<string | null>(null)
   const [viewMode, setViewMode] = useState<'table' | 'cards'>('table')
@@ -506,7 +506,6 @@ export function GroupsPage() {
       />
 
       {/* Toast Notifications */}
-      {ToastComponent}
     </div>
   )
 }

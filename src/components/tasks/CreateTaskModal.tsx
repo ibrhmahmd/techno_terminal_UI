@@ -13,7 +13,7 @@ interface CreateTaskModalProps {
 
 export function CreateTaskModal({ isOpen, onClose }: CreateTaskModalProps) {
   const { t } = useTranslation('tasks')
-  const { showToast, ToastComponent } = useToast()
+  const { showToast } = useToast()
   const createMutation = useCreateTask()
   const { employees } = useEmployees()
   const modalRef = useRef<HTMLDivElement>(null)
@@ -111,7 +111,6 @@ export function CreateTaskModal({ isOpen, onClose }: CreateTaskModalProps) {
 
   return (
     <>
-      {ToastComponent}
       {/* Backdrop */}
       <div className="fixed inset-0 bg-black/40 z-[55]" onClick={onClose} />
 

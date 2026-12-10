@@ -20,7 +20,7 @@ export function WeeklyReportTab() {
   
   const { data, isLoading, isError, error, refetch } = useWeeklyReportData(date)
   const sendMutation = useSendWeeklyReport()
-  const { showToast, ToastComponent } = useToast()
+  const { showToast } = useToast()
 
   const hasData = !!data
 
@@ -37,7 +37,6 @@ export function WeeklyReportTab() {
 
   return (
     <div className="space-y-6">
-      {ToastComponent}
 
       {/* Date Picker + Actions */}
       <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-6">
