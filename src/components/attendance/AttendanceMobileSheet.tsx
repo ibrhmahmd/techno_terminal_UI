@@ -106,10 +106,13 @@ export function AttendanceMobileSheet({
   }, [selectedSession])
 
   const handleStudentTap = (studentId: number) => {
+    const savedStatus = selectedSession?.attendance?.find(r => r.student_id === studentId)?.status
+    const saved = savedStatus === 'present' || savedStatus === 'absent'
+    if (saved && localAttendance.get(studentId) === 'absent') showToast(t('toast.saved_mark_hint'), 'info')
     setLocalAttendance(prev => {
       const next = new Map(prev)
       const currentStatus: AttendanceStatus = next.get(studentId) ?? 'not_taken'
-      const nextStatus = getNextStatus(currentStatus)
+      const nextStatus = getNextStatus(currentStatus, saved)
 
       next.set(studentId, nextStatus)
 
@@ -134,14 +137,19 @@ export function AttendanceMobileSheet({
     
     setIsSaving(true)
     try {
-      await markAttendance(selectedSession.session_id, pendingEntries)
+      const skipped = await markAttendance(selectedSession.session_id, pendingEntries)
       // Invalidate both dashboard and group attendance caches in parallel
       await invalidateSessionCaches(qc, {
         groupId,
         level: selectedSession.level_number ?? -1,
         selectedDate,
       })
-      showToast(t('toast.attendance_saved'), 'success')
+      if (skipped?.length) {
+        const names = [...new Set(skipped)].map(id => roster.find(r => r.student_id === id)?.student_name ?? `#${id}`).join(', ')
+        showToast(t('toast.save_skipped', { names }), 'error')
+      } else {
+        showToast(t('toast.attendance_saved'), 'success')
+      }
       setPendingEntries([])
       setActiveStep('sessions')
       onClose() // or keep it open at sessions view, let's close it to reflect completion
