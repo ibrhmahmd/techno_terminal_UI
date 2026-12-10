@@ -10,6 +10,7 @@ import { useDebounce } from '../../hooks/useDebounce'
 import { queryKeys } from '../../hooks/queryKeys'
 import type { CreateCertificateInput } from '../../api/certificates/types'
 import type { StudentListItem } from '../../api/crm'
+import { getTodayISO } from '../../utils/formatting'
 
 interface TrackOption { value: string; label: string }
 
@@ -38,7 +39,7 @@ function levelNumberToLevel(n: number): string {
   return labels[n - 1] ?? `Level ${n}`
 }
 
-const TODAY = new Date().toISOString().split('T')[0]
+const TODAY = getTodayISO()
 
 function TrackCombobox({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const { t } = useTranslation('common')

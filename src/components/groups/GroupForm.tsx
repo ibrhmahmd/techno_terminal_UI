@@ -8,6 +8,7 @@ import { useAllEmployees } from '../../hooks/useAllEmployees'
 import { formToSchedule } from '../../utils/scheduleTransform'
 import { SearchablePillSelector } from '../common/SearchablePillSelector'
 import { getTranslatedDays } from '../../utils/dayTranslation'
+import { getTodayISO } from '../../utils/formatting'
 
 type FormSchedule = Pick<ScheduleInput, 'day'> & Partial<ScheduleInput & Schedule>
 
@@ -111,7 +112,7 @@ export function GroupForm({ initialData, onSubmit, onCancel, mode }: GroupFormPr
         capacity,
         instructor_id: Number(instructorId),
         schedule: formToSchedule(defaultDay, to24h(startTime), to24h(endTime)),
-        start_date: startDate || new Date().toISOString().split('T')[0],
+        start_date: startDate || getTodayISO(),
       }
       await onSubmit(payload)
     } catch (err: unknown) {

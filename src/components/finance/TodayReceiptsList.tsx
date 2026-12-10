@@ -5,6 +5,7 @@ import { TodayReceiptsFilters } from './TodayReceiptsFilters'
 import { ReceiptDetailPanel } from './ReceiptDetailPanel'
 import type { DailyReceiptItem } from '../../api/finance/types'
 import i18n from '../../i18n'
+import { getTodayISO } from '../../utils/formatting'
 
 interface TodayReceiptsListProps {
   onDownloadPdf?: (receiptId: number) => void
@@ -67,7 +68,7 @@ function ReceiptRow({
 }
 
 export function TodayReceiptsList({ onDownloadPdf, onNavigateToCreate }: TodayReceiptsListProps) {
-  const today = useMemo(() => new Date().toISOString().split('T')[0], [])
+  const today = useMemo(() => getTodayISO(), [])
   const [date, setDate] = useState(today)
   const { receipts, isLoading, error } = useDailyReceipts(date)
   const { search: searchApi, isSearching } = useReceipts()

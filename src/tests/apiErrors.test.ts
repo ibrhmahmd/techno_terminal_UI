@@ -50,6 +50,11 @@ describe('extractErrorMessage — rule a: axios responses with status >= 500', (
       SERVER_ERROR
     )
   })
+
+  it('shows the backend message for a 503 (busy, retry later) (#52)', () => {
+    const msg = 'The login service is busy. Please try again in a minute.'
+    expect(extractErrorMessage(axiosErrorWith(503, { message: msg }))).toBe(msg)
+  })
 })
 
 describe('extractErrorMessage — rule b: validation detail arrays', () => {

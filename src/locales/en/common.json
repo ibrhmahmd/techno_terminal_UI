@@ -186,7 +186,7 @@
     "years": "years",
     "edit_title": "Edit Student",
     "delete_title": "Delete Student",
-    "delete_confirm": "Are you sure you want to delete <strong>{{name}}</strong>? This action cannot be undone.",
+    "delete_confirm": "Are you sure you want to delete <strong>{{name}}</strong>? Their active enrollments will be dropped. This action cannot be undone.",
     "restore_title": "Restore Student",
     "restore_confirm": "Are you sure you want to restore <strong>{{name}}</strong>? The student will become active again.",
     "hard_delete_title": "Permanently Delete Student",

@@ -24,7 +24,7 @@ const formatCurrency = (amount: number) => {
 
 function LevelPaymentsPanel({ payments }: { payments: LevelPaymentsDTO['payments'] }) {
   const { t } = useTranslation('groups')
-  const { showToast } = useToast()
+  const { showToast, ToastComponent } = useToast()
   const [downloadingId, setDownloadingId] = useState<number | null>(null)
   const [sendingId, setSendingId] = useState<number | null>(null)
 
@@ -80,6 +80,7 @@ function LevelPaymentsPanel({ payments }: { payments: LevelPaymentsDTO['payments
 
   return (
     <div className="mt-4 border border-slate-100 rounded-xl bg-white overflow-hidden">
+      {ToastComponent}
       <div className="bg-slate-50 px-4 py-3 border-b border-slate-100">
         <h5 className="text-sm font-semibold text-slate-700">Recent Payments ({payments.length})</h5>
       </div>
@@ -174,7 +175,7 @@ export function LevelsTab({
 
   const { user } = useAuthStore()
   const isAdmin = user?.role === 'admin' || user?.role === 'system_admin'
-  const { showToast } = useToast()
+  const { showToast, ToastComponent } = useToast()
   
   const { updateLevel, deleteLevel } = useGroupMutations(groupId)
 
@@ -282,14 +283,16 @@ export function LevelsTab({
           <GraduationCap className="w-12 h-12 text-slate-300 mx-auto mb-3" aria-hidden={true} />
           <h3 className="text-lg font-medium text-slate-700 mb-1">{t('levelsTab.no_level_history')}</h3>
           <p className="text-slate-500">{t('levelsTab.no_level_history_desc')}</p>
+          {ToastComponent}
         </div>
       )
   }
 
-  if (!selectedLevel) return null
+  if (!selectedLevel) return ToastComponent
 
   return (
     <div className="space-y-4">
+      {ToastComponent}
       <LevelSelector
         levels={levels}
         activeLevelId={activeLevelId}

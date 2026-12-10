@@ -7,7 +7,7 @@ import { formatDate } from '../../utils/formatting'
 import { LoadingSpinner } from '../common/LoadingSpinner'
 import { InstructorCombobox } from '../staff/InstructorCombobox'
 import type { EmployeeListItem } from '../../api/hr'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 
 const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
 
@@ -619,7 +619,7 @@ export function UsersTab() {
         <div ref={resetOverlayRef} className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 font-body" role="dialog" aria-modal="true" aria-label="Reset password" onKeyDown={(e) => e.key === 'Escape' && (setShowResetModal(false), setSelectedUser(null), setNewPassword(''))}>
           <div className="bg-white rounded-[6px] shadow-sm p-6 w-full max-w-md">
             <h3 className="font-headline text-lg font-semibold text-on-surface mb-2">{t('settings_users.reset_password')}</h3>
-            <p className="text-sm text-slate-600 mb-4 font-body font-normal" dangerouslySetInnerHTML={{ __html: t('settings_users.enter_new_password_for') + ' <strong>' + selectedUser.username + '</strong>' }} />
+            <p className="text-sm text-slate-600 mb-4 font-body font-normal">{t('settings_users.enter_new_password_for')} <strong>{selectedUser.username}</strong></p>
             {resetError && <div className="mb-4 p-3 bg-red-500/10 rounded-[6px] text-sm text-red-700 font-semibold" role="alert">{resetError}</div>}
             {resetSuccess && <div className="mb-4 p-3 bg-secondary/15 rounded-[6px] text-sm text-secondary font-semibold" role="alert">{resetSuccess}</div>}
             <form onSubmit={handleResetPassword} className="space-y-4">
@@ -654,7 +654,7 @@ export function UsersTab() {
         <div ref={deactivateConfirmRef} className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" role="dialog" aria-modal="true" aria-label="Confirm deactivation" onKeyDown={(e) => e.key === 'Escape' && setDeactivatingUser(null)}>
           <div className="bg-white rounded-[6px] shadow-sm p-6 w-full max-w-sm">
             <h4 className="font-headline text-base font-semibold text-on-surface mb-2">{t('settings_users.deactivate_user')}</h4>
-            <p className="text-sm text-slate-600 mb-6 font-body" dangerouslySetInnerHTML={{ __html: t('settings_users.deactivate_desc', { username: deactivatingUser.username }) }} />
+            <p className="text-sm text-slate-600 mb-6 font-body"><Trans t={t} i18nKey="settings_users.deactivate_desc" values={{ username: deactivatingUser.username }} components={{ strong: <strong /> }} /></p>
             <div className="flex gap-3">
               <button onClick={() => setDeactivatingUser(null)} className="flex-1 px-4 py-2 bg-slate-100 text-slate-600 rounded-[6px] text-sm font-medium hover:bg-slate-200 duration-120">{t('common:buttons.cancel')}</button>
               <button onClick={handleDeactivate} disabled={isDeactivating} className="flex-1 px-4 py-2 bg-amber-600 text-white rounded-[6px] text-sm font-medium hover:opacity-90 disabled:opacity-50 flex items-center justify-center gap-2 duration-120">

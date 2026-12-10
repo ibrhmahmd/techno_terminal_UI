@@ -186,7 +186,7 @@
     "years": "سنوات",
     "edit_title": "عدّل الطالب",
     "delete_title": "احذف الطالب",
-    "delete_confirm": "متأكد إنك عايز تحذف <strong>{{name}}</strong>? العملية دي مش هترجع تاني.",
+    "delete_confirm": "متأكد إنك عايز تحذف <strong>{{name}}</strong>؟ اشتراكاته النشطة هتتلغي. العملية دي مش هترجع تاني.",
     "restore_title": "رجّع الطالب",
     "restore_confirm": "متأكد إنك عايز ترجّع <strong>{{name}}</strong>? الطالب هيرجع شغال تاني.",
     "hard_delete_title": "احذف الطالب نهائياً",

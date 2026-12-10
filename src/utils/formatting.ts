@@ -86,11 +86,28 @@ export function formatShortDate(dateString: string | Date): string {
  * Get today's date as ISO string (YYYY-MM-DD)
  */
 export function getTodayISO(): string {
-  const d = new Date()
+  return toLocalISODate(new Date())
+}
+
+/**
+ * A Date's calendar day in the browser's timezone as YYYY-MM-DD.
+ * Never use toISOString() for calendar dates: it gives the UTC day (wrong 00:00–03:00 in Egypt).
+ */
+export function toLocalISODate(d: Date): string {
   const year = d.getFullYear()
   const month = String(d.getMonth() + 1).padStart(2, '0')
   const day = String(d.getDate()).padStart(2, '0')
   return `${year}-${month}-${day}`
+}
+
+/**
+ * The next `count` local calendar days starting today, as YYYY-MM-DD.
+ */
+export function getUpcomingDates(count: number = 7): string[] {
+  const today = new Date()
+  return Array.from({ length: count }, (_, i) =>
+    toLocalISODate(new Date(today.getFullYear(), today.getMonth(), today.getDate() + i))
+  )
 }
 
 /**

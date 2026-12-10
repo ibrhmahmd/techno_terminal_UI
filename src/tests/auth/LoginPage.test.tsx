@@ -121,7 +121,7 @@ describe('LoginPage', () => {
   })
 
   it('shows error message on failed login', async () => {
-    mockLogin.mockRejectedValueOnce(new Error('Unauthorized'))
+    mockLogin.mockRejectedValueOnce({ isAxiosError: true, response: { status: 401, data: { detail: 'Invalid credentials' } } })
 
     renderLoginPage()
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'a@b.com' } })
@@ -233,6 +233,57 @@ describe('LoginPage', () => {
 
     await waitFor(() => {
       expect(screen.getByText(/Unable to connect/)).toBeDefined()
+    })
+  })
+
+  describe('server errors never say the password was wrong (#52)', () => {
+    async function submitWith(error: unknown) {
+      mockLogin.mockRejectedValueOnce(error)
+      renderLoginPage()
+      fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'a@b.com' } })
+      fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'pwd' } })
+      fireEvent.click(screen.getByRole('button', { name: 'Sign In' }))
+    }
+
+    it('503 shows the server message and counts down Retry-After', async () => {
+      await submitWith({
+        isAxiosError: true,
+        response: {
+          status: 503,
+          headers: { 'retry-after': '60' },
+          data: { success: false, error: 'ServiceUnavailableError', message: 'The login service is busy. Please try again in a minute.' },
+        },
+      })
+      await waitFor(() => {
+        expect(screen.getByText('The login service is busy. Please try again in a minute.')).toBeDefined()
+      })
+      expect(screen.queryByText('Invalid email or password.')).toBeNull()
+      expect(screen.queryByText(/Too many attempts/)).toBeNull()
+      const button = screen.getByRole('button', { name: /Try again in/ }) as HTMLButtonElement
+      expect(button.disabled).toBe(true)
+    })
+
+    it.each([500, 502])('%i shows the generic server error', async (status) => {
+      await submitWith({ isAxiosError: true, response: { status, data: { detail: 'Traceback...' } } })
+      await waitFor(() => {
+        expect(screen.queryByText('Invalid email or password.')).toBeNull()
+        expect(screen.getByRole('alert').textContent).not.toMatch(/Traceback/)
+      })
+    })
+
+    it('timeout shows the timeout message', async () => {
+      await submitWith({ isAxiosError: true, code: 'ECONNABORTED', response: undefined })
+      await waitFor(() => {
+        expect(screen.getByRole('alert')).toBeDefined()
+      })
+      expect(screen.queryByText('Invalid email or password.')).toBeNull()
+    })
+
+    it('403 (deactivated account) shows the server message', async () => {
+      await submitWith({ isAxiosError: true, response: { status: 403, data: { error: 'ForbiddenError', message: 'Account is deactivated' } } })
+      await waitFor(() => {
+        expect(screen.getByText('Account is deactivated')).toBeDefined()
+      })
     })
   })
 })
