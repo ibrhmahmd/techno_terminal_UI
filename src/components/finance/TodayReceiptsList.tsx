@@ -26,11 +26,14 @@ const METHOD_COLORS: Record<string, string> = {
   other: 'bg-slate-100 text-slate-600',
 }
 
+// Search results may lack an amount (GET /finance/receipts, backend #352)
+type ReceiptRowItem = Omit<DailyReceiptItem, 'total_amount'> & { total_amount?: number }
+
 function ReceiptRow({
   receipt,
   onClick,
 }: {
-  receipt: DailyReceiptItem
+  receipt: ReceiptRowItem
   onClick: () => void
 }) {
   const methodLabel = METHOD_LABELS[receipt.payment_method] ?? receipt.payment_method
@@ -57,7 +60,7 @@ function ReceiptRow({
           {methodLabel}
         </span>
         <span className="font-semibold text-on-surface font-headline min-w-[80px] text-right">
-          EGP {receipt.total_amount.toLocaleString()}
+          {receipt.total_amount != null ? `EGP ${receipt.total_amount.toLocaleString()}` : '—'}
         </span>
         <span className="text-xs text-slate-400 min-w-[50px] text-right">
           {new Date(receipt.issued_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
@@ -77,17 +80,19 @@ export function TodayReceiptsList({ onDownloadPdf, onNavigateToCreate }: TodayRe
   const [searchToDate, setSearchToDate] = useState('')
   const [searchPayerName, setSearchPayerName] = useState('')
   const [searchReceiptNumber, setSearchReceiptNumber] = useState('')
-  const [searchResults, setSearchResults] = useState<DailyReceiptItem[] | null>(null)
+  const [searchResults, setSearchResults] = useState<ReceiptRowItem[] | null>(null)
   const [selectedReceiptId, setSelectedReceiptId] = useState<number | null>(null)
   const [searchErrorMsg, setSearchErrorMsg] = useState<string | null>(null)
 
-  const filteredReceipts = useMemo(() => {
+  const filteredReceipts = useMemo<ReceiptRowItem[]>(() => {
     if (searchResults) return searchResults
     return receipts
   }, [receipts, searchResults])
 
   const totalAmount = useMemo(
-    () => filteredReceipts.reduce((sum, r) => sum + r.total_amount, 0),
+    () => filteredReceipts.some((r) => r.total_amount == null)
+      ? null
+      : filteredReceipts.reduce((sum, r) => sum + (r.total_amount ?? 0), 0),
     [filteredReceipts]
   )
 
@@ -265,7 +270,7 @@ export function TodayReceiptsList({ onDownloadPdf, onNavigateToCreate }: TodayRe
             </button>
           )}
           <span className="text-sm font-semibold text-on-surface font-headline">
-            Total: EGP {totalAmount.toLocaleString()}
+            {totalAmount != null ? `Total: EGP ${totalAmount.toLocaleString()}` : 'Total: —'}
           </span>
         </div>
       </div>
