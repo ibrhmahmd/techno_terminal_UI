@@ -1,7 +1,6 @@
 import { useState, useMemo } from 'react'
-import { useQuery } from '@tanstack/react-query'
-import { getCoursesPaginated, type Course } from '../api/academics'
-import { queryKeys } from './queryKeys'
+import type { Course } from '../api/academics'
+import { useAllCourses } from './useAllCourses'
 
 export type SortField = 'name' | 'category' | 'price_per_level' | 'sessions_per_level'
 export type SortDirection = 'asc' | 'desc'
@@ -17,21 +16,9 @@ export function useCourses() {
   const [sortField, setSortField] = useState<SortField>('name')
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc')
 
-  const { 
-    data, 
-    isLoading, 
-    error, 
-    refetch 
-  } = useQuery({
-    queryKey: queryKeys.courses,
-    queryFn: async () => {
-      const result = await getCoursesPaginated({ skip: 0, limit: 50 })
-      return result.items || []
-    },
-    staleTime: 5 * 60 * 1000, // 5 minutes
-  })
+  const { data, isLoading, error, refetch } = useAllCourses()
 
-  const courses = data || []
+  const courses = useMemo(() => data || [], [data])
 
   const processedCourses = useMemo(() => {
     const filtered = courses.filter((course) =>

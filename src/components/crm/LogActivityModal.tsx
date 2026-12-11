@@ -10,11 +10,13 @@ import {
   getStudentPayments,
   getStudentById,
 } from '../../api/crm'
-import { getCoursesPaginated, getGroupsPaginated } from '../../api/academics'
+import { getGroupsPaginated } from '../../api/academics'
+import { useAllCourses } from '../../hooks/useAllCourses'
 import { getCompetitions } from '../../api/competitions'
 import { getStudentEnrollments } from '../../api/enrollments'
 import type { ActivityLogResponseDTO, ReferenceType } from '../../api/crm'
 import { useToast } from '../common/useToast'
+import type { EnrichedGroupPublic } from '../../api/academics/types'
 
 interface LogActivityModalProps {
   isOpen: boolean
@@ -64,19 +66,26 @@ export function LogActivityModal({
     enabled: isOpen && studentId > 0,
   })
 
-  const { data: coursesData, isLoading: loadingCourses } = useQuery({
-    queryKey: ['courses', 'list-simple-modal'],
-    queryFn: () => getCoursesPaginated({ skip: 0, limit: 150 }),
-    enabled: isOpen && referenceType === 'course',
-  })
-  const courses = coursesData?.items || []
+  const { data: coursesData, isLoading: loadingCourses } = useAllCourses(
+    isOpen && referenceType === 'course',
+  )
+  const courses = coursesData || []
 
   const { data: groupsData, isLoading: loadingGroups } = useQuery({
     queryKey: ['groups', 'list-simple-modal'],
-    queryFn: () => getGroupsPaginated({ skip: 0, limit: 150 }),
+    queryFn: async () => {
+      const all: EnrichedGroupPublic[] = []
+      const limit = 200 // getGroupsPaginated caps at 200
+      for (let skip = 0; ; skip += limit) {
+        const page = await getGroupsPaginated({ skip, limit })
+        all.push(...(page.items || []))
+        if ((page.items || []).length < limit) break
+      }
+      return all
+    },
     enabled: isOpen && referenceType === 'group',
   })
-  const groups = groupsData?.items || []
+  const groups = groupsData || []
 
   const { data: competitionsData, isLoading: loadingCompetitions } = useQuery({
     queryKey: ['competitions', 'list-simple-modal'],

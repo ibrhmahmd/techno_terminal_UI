@@ -1,14 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { X, Edit3, DollarSign, StickyNote } from 'lucide-react'
-import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { getCoursesPaginated } from '../../../api/academics'
-import { getEmployees } from '../../../api/hr'
-import { queryKeys } from '../../../hooks/queryKeys'
+import { useAllCourses } from '../../../hooks/useAllCourses'
+import { useAllEmployees } from '../../../hooks/useAllEmployees'
 import { SearchablePillSelector } from '../../common/SearchablePillSelector'
 import { LoadingSpinner } from '../../common/LoadingSpinner'
-import type { EmployeePublic } from '../../../api/hr/types'
-import type { Course } from '../../../api/academics/types/courses'
 
 interface EditGroupLevelDialogProps {
   isOpen: boolean
@@ -48,27 +44,8 @@ export function EditGroupLevelDialog({
   const [priceOverride, setPriceOverride] = useState<number | null>(null)
   const [notes, setNotes] = useState<string>('')
 
-  // Fetch courses for selector
-  const { data: coursesData, isLoading: isLoadingCourses } = useQuery<Course[]>({
-    queryKey: queryKeys.courses,
-    queryFn: async () => {
-      const result = await getCoursesPaginated({ skip: 0, limit: 100 })
-      return result.items || []
-    },
-    enabled: isOpen,
-    staleTime: 5 * 60 * 1000,
-  })
-
-  // Fetch employees (instructors) for selector
-  const { data: employeesData, isLoading: isLoadingEmployees } = useQuery({
-    queryKey: queryKeys.employees.all,
-    queryFn: async () => {
-      const result = await getEmployees({ page: 1, page_size: 100 })
-      return (result.data || []) as EmployeePublic[]
-    },
-    enabled: isOpen,
-    staleTime: 5 * 60 * 1000,
-  })
+  const { data: coursesData, isLoading: isLoadingCourses } = useAllCourses(isOpen)
+  const { data: employeesData, isLoading: isLoadingEmployees } = useAllEmployees(isOpen)
 
   const courses = coursesData || []
   const employees = employeesData || []
