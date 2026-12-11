@@ -67,7 +67,7 @@ export function ActivityHistoryTab({ studentId }: ActivityHistoryTabProps) {
     try {
       await deleteMutation.mutateAsync({
         studentId,
-        activityId: activityToDelete.id,
+        activityId: activityToDelete.activity_id,
       })
       showToast('Activity log deleted successfully', 'success')
       setActivityToDelete(null)
@@ -296,14 +296,14 @@ function TimelineItem({
         {item.description && (
           <p className="text-sm text-slate-600 mt-1 leading-relaxed">{item.description}</p>
         )}
-        {typeof item.metadata?.changes_summary === 'string' ? (
+        {typeof item.meta?.changes_summary === 'string' ? (
           <div className="mt-2 text-xs text-slate-600 font-mono bg-white border border-slate-200 p-2 rounded whitespace-pre-wrap">
-            {item.metadata.changes_summary as string}
+            {item.meta.changes_summary as string}
           </div>
         ) : null}
         <div className="flex items-center gap-3 mt-2 text-xs text-slate-400">
           <span>{new Date(item.created_at).toLocaleTimeString()}</span>
-          {item.performed_by_name && <span>by {item.performed_by_name}</span>}
+          {item.performed_by?.user_name && <span>by {item.performed_by.user_name}</span>}
         </div>
       </div>
 
