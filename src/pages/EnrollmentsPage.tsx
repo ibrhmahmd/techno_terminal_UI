@@ -5,7 +5,6 @@ import { TopNavbar } from '../components/dashboard/TopNavbar'
 import { EnrollPanel } from '../components/enrollments/EnrollPanel'
 import { ModifyEnrollmentPanel } from '../components/enrollments/ModifyEnrollmentPanel'
 import { DropEnrollmentPanel } from '../components/enrollments/DropEnrollmentPanel'
-import { useToast } from '../components/common/useToast'
 import { MetricsStripCards } from '../components/common/MetricsStripCards'
 import { ErrorBoundary } from '../components/common/ErrorBoundary'
 
@@ -27,8 +26,7 @@ export function EnrollmentsPage() {
 
   const [activePanel, setActivePanel] = useState<PanelType>(initialTab)
   const [isLoading, setIsLoading] = useState(false)
-  const { ToastComponent } = useToast()
-  const panelRef = useRef<HTMLDivElement>(null)
+    const panelRef = useRef<HTMLDivElement>(null)
 
   // Sync state if search params change
   const [prevTabParam, setPrevTabParam] = useState(tabParam)
@@ -121,7 +119,6 @@ export function EnrollmentsPage() {
           </div>
         </div>
 
-        {ToastComponent}
       </section>
     </div>
   )

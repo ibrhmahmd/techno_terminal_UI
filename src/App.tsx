@@ -7,6 +7,7 @@ import { AppLayout } from './components/layout/AppLayout'
 import { AuthLayout } from './components/auth/AuthLayout'
 import { ErrorBoundary } from './components/common/ErrorBoundary'
 import { LoadingSpinner } from './components/common/LoadingSpinner'
+import { ToastHost } from './components/common/Toast'
 import { RoleBasedRoute } from './components/common/RoleBasedRoute'
 import { InstructorBlockedRoute } from './components/common/InstructorBlockedRoute'
 
@@ -76,6 +77,7 @@ function App() {
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-white focus:text-secondary focus:rounded-lg focus:shadow-lg">
         Skip to content
       </a>
+      <ToastHost />
       <div id="main-content">
       <Suspense fallback={<LoadingSpinner size="lg" variant="default" />}>
       <Routes>

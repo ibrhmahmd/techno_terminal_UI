@@ -38,7 +38,7 @@ export function EnrollPanel({ useMockData, isLoading, setIsLoading, preSelectedS
   const [discount, setDiscount] = useState(0)
   const [notes, setNotes] = useState('')
   const [isAutoDiscount, setIsAutoDiscount] = useState(false)
-  const { showToast, ToastComponent } = useToast()
+  const { showToast } = useToast()
 
   // Fetch siblings when student is selected
   const { siblings } = useStudentSiblings(selectedStudent?.id || null, !!selectedStudent)
@@ -281,7 +281,6 @@ export function EnrollPanel({ useMockData, isLoading, setIsLoading, preSelectedS
         {t('enroll_panel.enroll_student')}
       </button>
 
-      {ToastComponent}
     </div>
   )
 }

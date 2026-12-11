@@ -40,7 +40,7 @@ export function DirectoryPage() {
   const { t } = useTranslation('directory')
   const { t: tCommon } = useTranslation('common')
   const isMobile = useIsMobile()
-  const { showToast, ToastComponent } = useToast()
+  const { showToast } = useToast()
   const [activeTab, setActiveTab] = useState<(typeof PANEL_ORDER)[number]>(() => 'students')
 
   // Pagination state
@@ -1086,7 +1086,6 @@ export function DirectoryPage() {
       </Modal>
 
       {/* Toast Notifications */}
-      {ToastComponent}
     </div>
   )
 }

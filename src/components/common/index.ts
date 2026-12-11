@@ -18,7 +18,7 @@ export { Pagination } from './Pagination'
 export { RowActions } from './RowActions'
 export { SearchBar } from './SearchBar'
 export { SuccessBanner } from './SuccessBanner'
-export { Toast } from './Toast'
+export { Toast, ToastHost } from './Toast'
 export { useToast } from './useToast'
 export { TerminalPattern } from './TerminalPattern'
 

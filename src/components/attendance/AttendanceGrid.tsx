@@ -68,7 +68,7 @@ export function AttendanceGrid({ sessions, roster, groupId, level, groupInstruct
     localOverridesRef.current = localOverrides
   }, [localOverrides])
 
-  const { showToast, ToastComponent } = useToast()
+  const { showToast } = useToast()
 
   // Pre-index each session's attendance once to avoid per-row .find in the students memo.
   const sessionsByIdx = useMemo(
@@ -221,13 +221,16 @@ export function AttendanceGrid({ sessions, roster, groupId, level, groupInstruct
     // by any optimistic local override. Read from localOverridesRef (not the derived
     // `students`) so this callback stays stable and AttendanceCell.memo can bail out.
     const baselineRecord =
-      sessions.find(s => s.session_id === sessionId)?.attendance?.find(a => a.student_id === studentId)?.status ?? null
+      sessions.find(s => s.session_id === sessionId)?.attendance?.find(a => String(a.student_id) === studentIdStr)?.status ?? null
     const baselineStatus: AttendanceStatus =
       baselineRecord === 'cancelled' || baselineRecord === null ? 'not_taken' : baselineRecord
 
     const overrideKey = `${studentIdStr}-${sessionId}`
     const currentStatus = localOverridesRef.current.get(overrideKey) ?? baselineStatus
-    const nextStatus = getNextStatus(currentStatus)
+    const saved = baselineStatus !== 'not_taken'
+    const nextStatus = getNextStatus(currentStatus, saved)
+    // where an unsaved cell would go back to "not taken", explain why a saved one doesn't
+    if (saved && currentStatus === 'absent') showToast(t('toast.saved_mark_hint'), 'info')
 
     // Optimistic UI: store override in localOverrides
     setLocalOverrides(prev => {
@@ -252,7 +255,14 @@ export function AttendanceGrid({ sessions, roster, groupId, level, groupInstruct
       return newMap
     })
     setHasChanges(true)
-  }, [sessions])
+  }, [sessions, showToast, t])
+
+  // Names of students the backend skipped; empty when everyone was saved.
+  const skippedNames = useCallback(
+    (ids: number[]) =>
+      [...new Set(ids)].map(id => roster.find(r => r.student_id === id)?.student_name ?? `#${id}`).join(', '),
+    [roster]
+  )
 
   // Save all attendance changes and notes
   const handleSaveAll = useCallback(async () => {
@@ -279,8 +289,8 @@ export function AttendanceGrid({ sessions, roster, groupId, level, groupInstruct
         }
         
         try {
-          await markAttendance(sessionId, entries)
-          return { sessionId, status: 'success' as const }
+          const skipped = await markAttendance(sessionId, entries)
+          return { sessionId, status: 'success' as const, skipped }
         } catch (err) {
           console.error(`[Save] Failed to save session ${sessionId}:`, err)
           return { sessionId, status: 'error' as const, error: err }
@@ -387,7 +397,12 @@ export function AttendanceGrid({ sessions, roster, groupId, level, groupInstruct
       })
 
       // 10. Show appropriate toast message
-      if (failedSessions.length === 0) {
+      const skipped = results.flatMap(r =>
+        r.status === 'fulfilled' && 'skipped' in r.value ? r.value.skipped ?? [] : []
+      )
+      if (skipped.length > 0) {
+        showToast(t('toast.save_skipped', { names: skippedNames(skipped) }), 'error')
+      } else if (failedSessions.length === 0) {
         const notesSaved = results.filter(r => r.status === 'fulfilled' && 'type' in r.value && r.value.type === 'notes' && r.value.status === 'success').length
         const totalSaved = successfulSessions.length + notesSaved
         showToast(t('toast.save_success', { count: totalSaved }), 'success')
@@ -403,7 +418,7 @@ export function AttendanceGrid({ sessions, roster, groupId, level, groupInstruct
     } finally {
       setIsSaving(false)
     }
-  }, [pendingChanges, dirtyNotes, sessionNotes, refetchData, showToast, selectedDate, qc, groupId, level, t])
+  }, [pendingChanges, dirtyNotes, sessionNotes, refetchData, showToast, selectedDate, qc, groupId, level, t, skippedNames])
 
   const handleRetrySession = useCallback(async (sessionId: number) => {
     const entries = pendingChanges.get(sessionId)
@@ -412,7 +427,7 @@ export function AttendanceGrid({ sessions, roster, groupId, level, groupInstruct
     setSessionSaveStatus(prev => new Map(prev).set(sessionId, 'saving'))
     
     try {
-      await markAttendance(sessionId, entries)
+      const skipped = await markAttendance(sessionId, entries)
       
       setPendingChanges(prev => {
         const newMap = new Map(prev)
@@ -444,13 +459,14 @@ export function AttendanceGrid({ sessions, roster, groupId, level, groupInstruct
       // Invalidate caches after successful retry
       await invalidateSessionCaches(qc, { groupId, level, selectedDate })
       
-      showToast(t('toast.retry_success'), 'success')
+      if (skipped?.length) showToast(t('toast.save_skipped', { names: skippedNames(skipped) }), 'error')
+      else showToast(t('toast.retry_success'), 'success')
     } catch (err) {
       console.error(`[Retry] Failed to save session ${sessionId}:`, err)
       setSessionSaveStatus(prev => new Map(prev).set(sessionId, 'error'))
       showToast(t('toast.retry_failed'), 'error')
     }
-  }, [pendingChanges, showToast, selectedDate, qc, groupId, level, t])
+  }, [pendingChanges, showToast, selectedDate, qc, groupId, level, t, skippedNames])
 
   const handleCancel = useCallback(() => {
     setHasChanges(false)
@@ -629,7 +645,6 @@ export function AttendanceGrid({ sessions, roster, groupId, level, groupInstruct
         }}
       />
       
-      {ToastComponent}
     </div>
   )
 }

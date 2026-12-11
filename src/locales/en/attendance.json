@@ -117,6 +117,8 @@
     "retry_success": "Session saved successfully",
     "retry_failed": "Failed to save session",
     "attendance_saved": "Attendance saved successfully",
-    "attendance_save_failed": "Failed to save attendance"
+    "attendance_save_failed": "Failed to save attendance",
+    "saved_mark_hint": "Saved marks switch between present and absent; they can't be cleared.",
+    "save_skipped": "Saved, except for {{names}}: not enrolled at this level, so nothing was saved for them."
   }
 }

@@ -43,7 +43,7 @@ export function EntityPageHeader({
   whatsappPhone,
 }: EntityPageHeaderProps) {
   const navigate = useNavigate()
-  const { showToast, ToastComponent } = useToast()
+  const { showToast } = useToast()
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null)
 
   const handleCopy = async (value: string, index: number) => {
@@ -162,7 +162,6 @@ export function EntityPageHeader({
           </div>
         )}
       </div>
-      {ToastComponent}
     </header>
   )
 }

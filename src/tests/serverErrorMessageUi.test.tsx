@@ -6,6 +6,7 @@ import { AxiosError } from 'axios'
 import type { AxiosResponse, InternalAxiosRequestConfig } from 'axios'
 import { AddSessionDialog } from '../components/groups/detail/AddSessionDialog'
 import { CoursesPage } from '../pages/CoursesPage'
+import { ToastHost } from '../components/common/Toast'
 import { addExtraSession } from '../api/academics/sessions/core'
 import { getEmployees } from '../api/hr'
 import { deleteCourse, getCoursesPaginated } from '../api/academics'
@@ -44,6 +45,7 @@ function renderCoursesPage() {
     <MemoryRouter>
       <QueryClientProvider client={newQueryClient()}>
         <CoursesPage />
+        <ToastHost />
       </QueryClientProvider>
     </MemoryRouter>
   )
@@ -126,8 +128,7 @@ describe('server messages reach the user instead of axios status text', () => {
     const confirmDialog = await screen.findByRole('alertdialog')
     fireEvent.click(within(confirmDialog).getByRole('button', { name: 'Delete' }))
 
-    const matches = await screen.findAllByText('You do not have permission to delete this course')
-    expect(matches.length).toBeGreaterThan(0)
+    expect(await screen.findByRole('status')).toHaveTextContent('You do not have permission to delete this course')
     expect(screen.queryByText(/status code/i)).not.toBeInTheDocument()
 
     await waitFor(() => expect(deleteCourse).toHaveBeenCalledWith(1))

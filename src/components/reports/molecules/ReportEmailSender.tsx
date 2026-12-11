@@ -14,7 +14,7 @@ export function ReportEmailSender({ date, disabled }: ReportEmailSenderProps) {
   const [inputValue, setInputValue] = useState('')
   const [validationError, setValidationError] = useState<string | null>(null)
   const sendMutation = useSendDailyReport()
-  const { showToast, ToastComponent } = useToast()
+  const { showToast } = useToast()
 
   const parseEmails = (value: string): string[] => {
     return value
@@ -65,7 +65,6 @@ export function ReportEmailSender({ date, disabled }: ReportEmailSenderProps) {
 
   return (
     <div className="flex-1 min-w-0">
-      {ToastComponent}
       <div className="flex items-center gap-3">
         <div className="flex-1">
           <input

@@ -38,7 +38,7 @@ export function StudentDetailPage() {
   const navigate = useNavigate()
   const { t } = useTranslation('common')
   const studentId = Number(id) || 1
-  const { showToast, ToastComponent } = useToast()
+  const { showToast } = useToast()
   const [activeTab, setActiveTab] = useState<TabId>('overview')
 
   // OPTIMIZED: Core data loads immediately (2 API calls instead of 6)
@@ -467,7 +467,6 @@ export function StudentDetailPage() {
         excludeGroupIds={enrolledGroupIds}
       />
 
-      {ToastComponent}
     </div>
   )
 }

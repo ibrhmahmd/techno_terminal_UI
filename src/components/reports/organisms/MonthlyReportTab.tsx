@@ -23,7 +23,7 @@ export function MonthlyReportTab() {
   
   const { data, isLoading, isError, error, refetch } = useMonthlyReportData(date)
   const sendMutation = useSendMonthlyReport()
-  const { showToast, ToastComponent } = useToast()
+  const { showToast } = useToast()
 
   const hasData = !!data
 
@@ -40,7 +40,6 @@ export function MonthlyReportTab() {
 
   return (
     <div className="space-y-6">
-      {ToastComponent}
 
       {/* Date Picker + Actions */}
       <div className="bg-white rounded-xl border border-slate-200 p-6 space-y-6">
