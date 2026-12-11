@@ -19,18 +19,17 @@ export type ReferenceType =
   | 'course'
   | 'competition'
 
+// Matches the backend's GET /crm/students/{id}/history item
 export interface ActivityLogResponseDTO {
-  id: number
+  activity_id: number
   student_id: number
   activity_type: ActivityType
   activity_subtype?: string | null
   description?: string | null
-  reference_type?: ReferenceType | null
-  reference_id?: number | null
-  performed_by_user_id: number
-  performed_by_name?: string | null
+  reference?: { reference_type?: ReferenceType | null; reference_id?: number | null } | null
+  performed_by?: { user_id?: number | null; user_name?: string | null } | null
   created_at: string
-  metadata?: Record<string, unknown> | null
+  meta?: Record<string, unknown> | null
 }
 
 export interface ActivitySummaryItem {
@@ -100,12 +99,11 @@ export interface ActivityLogUpdateRequest {
 }
 
 export interface ManualActivityResponseDTO {
-  id: number
+  activity_id: number
   student_id: number
   activity_type: ActivityType
   description?: string | null
-  created_at: string
-  performed_by: number
+  created_at?: string | null
 }
 
 export interface RecentActivityItemDTO {

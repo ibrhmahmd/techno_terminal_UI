@@ -134,12 +134,12 @@ export function LogActivityModal({
         setCreatedAt('')
       }
 
-      setReferenceType(activity.reference_type || '')
-      setReferenceId(activity.reference_id ? String(activity.reference_id) : '')
+      setReferenceType(activity.reference?.reference_type || '')
+      setReferenceId(activity.reference?.reference_id ? String(activity.reference.reference_id) : '')
 
       // Map metadata object to Key-Value Rows
-      if (activity.metadata && typeof activity.metadata === 'object') {
-        const rows = Object.entries(activity.metadata).map(([k, v]) => ({
+      if (activity.meta && typeof activity.meta === 'object') {
+        const rows = Object.entries(activity.meta).map(([k, v]) => ({
           key: k,
           value: typeof v === 'object' ? JSON.stringify(v) : String(v),
         }))
@@ -255,7 +255,7 @@ export function LogActivityModal({
       }
 
       if (activity) {
-        await updateActivity(studentId, activity.id, payload)
+        await updateActivity(studentId, activity.activity_id, payload)
         showToast(t('toast.activity_updated'), 'success')
       } else {
         await logActivity(studentId, payload)
