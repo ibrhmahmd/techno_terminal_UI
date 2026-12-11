@@ -34,3 +34,6 @@ e2e/.ledger/
 playwright-report/
 test-results/
 .vercel
+
+# UI/UX audit screenshots (#60); cited shots are committed under docs/ux-audit/evidence/
+docs/ux-audit/shots/
