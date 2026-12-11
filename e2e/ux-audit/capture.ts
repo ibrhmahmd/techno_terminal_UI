@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { test, expect, type Browser, type BrowserContext, type Page } from '@playwright/test'
 import { authFile, isAllowedRequestUrl, type Role } from '../support/env'
-import { captureApi, createCourse } from '../support/ui'
+import { captureApi } from '../support/ui'
 
 // UI/UX audit capture for #60. Read-only except the one e2e-prefixed course in the flows test.
 
@@ -94,11 +94,14 @@ async function discoverDetailRoutes(page: Page): Promise<string[]> {
     if (id != null) routes.push(...route(id))
   }
   await add('/academics/courses', (id) => [`/courses/${id}`])
-  await add('/academics/groups', (id) => [`/groups/${id}`])
+  await add('/academics/groups/filter', (id) => [`/groups/${id}`])
   await add('/crm/students', (id) => [`/students/${id}`])
   await add('/crm/parents', (id) => [`/parents/${id}`])
-  await add('/competitions', (id) => [`/competitions/${id}`, `/competitions/${id}/edit`])
-  await add('/teams', (id) => [`/teams/${id}`])
+  const compId = await firstId('/competitions')
+  if (compId != null) {
+    routes.push(`/competitions/${compId}`, `/competitions/${compId}/edit`)
+    await add(`/teams?competition_id=${compId}`, (id) => [`/teams/${id}`])
+  }
   return routes
 }
 
@@ -119,7 +122,9 @@ for (const role of ROLES) for (const vp of VIEWPORTS) for (const locale of LOCAL
     const page = await ctx.newPage()
     const errors: string[] = []
     attachConsole(page, errors)
-    const routes = [...STATIC_ROUTES, ...(await discoverDetailRoutes(page))]
+    // UX_ONLY=<regex> re-captures just the matching routes (manifest gets an -only suffix).
+    const only = process.env.UX_ONLY ? new RegExp(process.env.UX_ONLY) : null
+    const routes = [...STATIC_ROUTES, ...(await discoverDetailRoutes(page))].filter((r) => !only || only.test(r))
     const entries: Entry[] = []
     const base = `${SHOTS}${role}/${vp.name}/${locale}/`
     for (const route of routes) {
@@ -130,6 +135,7 @@ for (const role of ROLES) for (const vp of VIEWPORTS) for (const locale of LOCAL
       await shot(page, file)
       entries.push({ role, viewport: vp.name, locale, route, finalUrl: new URL(page.url()).pathname, file: file.replace(SHOTS, ''), consoleErrors: [...errors] })
     }
+    if (only) { writeManifest(`${role}-${vp.name}-${locale}-only`, entries); await ctx.close(); return }
     // Navigation chrome that is not visible on a plain page load.
     await page.goto('/dashboard')
     await settle(page)
@@ -170,7 +176,7 @@ for (const vp of VIEWPORTS) for (const locale of LOCALES) {
     // Empty login submit: client-side validation (writes are blocked anyway).
     await page.goto('/login')
     await settle(page)
-    await page.locator('form button[type="submit"]').first().click().catch(() => {})
+    await page.locator('form button').last().click({ timeout: 5_000 }).catch(() => {})
     await page.waitForTimeout(800)
     await shot(page, `${base}login_empty_submit.png`)
     entries.push({ role: 'public', viewport: vp.name, locale, route: '/login (empty submit)', finalUrl: '/login', file: `public/${vp.name}/${locale}/login_empty_submit.png`, consoleErrors: [] })
@@ -195,25 +201,22 @@ for (const vp of VIEWPORTS.filter((v) => v.name !== '1024')) {
     for (const route of FLOW_ROUTES) {
       await page.goto(route)
       await settle(page)
-      const btn = page.getByRole('button', { name: CREATE_BUTTON }).filter({ visible: true }).first()
+      // Skip the global TopNavbar 'New Enrollment' CTA, which navigates away instead of opening a dialog.
+      const btn = page.locator('main').getByRole('button', { name: CREATE_BUTTON }).filter({ visible: true }).filter({ hasNotText: /new enrollment/i }).first()
       if (!(await btn.count())) { entries.push({ role: 'admin', viewport: vp.name, locale: 'en', route, finalUrl: route, file: '', consoleErrors: [], note: 'no create button found' }); continue }
       const label = (await btn.innerText()).trim().slice(0, 40)
-      await btn.click()
+      if (!(await btn.click({ timeout: 5_000 }).then(() => true, () => false))) { entries.push({ role: 'admin', viewport: vp.name, locale: 'en', route, finalUrl: route, file: '', consoleErrors: [], note: `create button "${label}" not clickable` }); continue }
       await page.waitForTimeout(700)
       await shot(page, `${base}${slug(route)}_dialog.png`)
       entries.push({ role: 'admin', viewport: vp.name, locale: 'en', route, finalUrl: route, file: rel(`${slug(route)}_dialog.png`), consoleErrors: [], note: `opened "${label}"` })
-      const dialog = page.getByRole('dialog').last()
-      if (await dialog.count()) {
-        const submit = dialog.locator('button[type="submit"]').last()
-        const fallback = dialog.getByRole('button', { name: CREATE_BUTTON }).last()
-        const target = (await submit.count()) ? submit : fallback
-        if (await target.count()) {
-          await target.click({ timeout: 5_000 }).catch(() => {})
-          await page.waitForTimeout(1_000)
-          await shot(page, `${base}${slug(route)}_empty_submit.png`)
-          entries.push({ role: 'admin', viewport: vp.name, locale: 'en', route, finalUrl: route, file: rel(`${slug(route)}_empty_submit.png`), consoleErrors: [], note: 'empty submit (API writes aborted)' })
-        }
-      }
+      // Many overlays lack role=dialog (UX-03), so take the last visible submit button on the page.
+      const target = page.locator('button[type="submit"]:visible').or(page.getByRole('button', { name: /^\s*(create|save|add|submit|send|record|enroll|register|confirm|issue|log)\b/i }).filter({ visible: true })).last()
+      if (await target.count()) {
+        await target.click({ timeout: 5_000 }).catch(() => {})
+        await page.waitForTimeout(1_000)
+        await shot(page, `${base}${slug(route)}_empty_submit.png`)
+        entries.push({ role: 'admin', viewport: vp.name, locale: 'en', route, finalUrl: route, file: rel(`${slug(route)}_empty_submit.png`), consoleErrors: [], note: 'empty submit (API writes aborted)' })
+      } else entries.push({ role: 'admin', viewport: vp.name, locale: 'en', route, finalUrl: route, file: '', consoleErrors: [], note: 'no visible submit button in the opened overlay' })
       await page.keyboard.press('Escape')
     }
     await ctx.close()
@@ -223,19 +226,29 @@ for (const vp of VIEWPORTS.filter((v) => v.name !== '1024')) {
     await guard(wctx, true)
     const wp = await wctx.newPage()
     const name = `e2e-${process.env.E2E_RUN_ID ?? 'local'}-ux-${vp.name}-course`
-    const course = await createCourse(wp, name)
+    // Not ui.createCourse: on mobile the closed MobileNavSheet keeps role=dialog (UX-17), which breaks its dialog lookup.
+    await wp.goto('/courses')
+    await settle(wp)
+    await wp.getByRole('button', { name: 'Create Course' }).filter({ visible: true }).first().click()
+    await wp.locator('#name').fill(name)
+    await wp.locator('#price_per_level').fill('100')
+    await wp.locator('#sessions_per_level').fill('4')
+    await wp.locator('#max_levels').fill('1')
+    const course = await captureApi<{ id: number }>(wp, 'POST', /\/academics\/courses\/?$/, () =>
+      wp.locator('button[type="submit"]:visible').last().click(),
+    )
     await wp.waitForTimeout(300)
     await shot(wp, `${base}course_create_success.png`)
-    entries.push({ role: 'admin', viewport: vp.name, locale: 'en', route: '/courses', finalUrl: '/courses', file: rel('course_create_success.png'), consoleErrors: [], note: 'success toast after create' })
+    entries.push({ role: 'admin', viewport: vp.name, locale: 'en', route: '/courses', finalUrl: '/courses', file: rel('course_create_success.png'), consoleErrors: [], note: 'success feedback after create' })
     await wp.goto(`/courses/${course.id}`)
     await settle(wp)
     await expect(wp.getByText(name).first()).toBeVisible()
-    await wp.getByRole('button', { name: 'Delete', exact: true }).first().click()
+    await wp.getByRole('button', { name: /^(delete|archive)/i }).filter({ visible: true }).first().click()
     await wp.waitForTimeout(500)
     await shot(wp, `${base}course_delete_confirm.png`)
     entries.push({ role: 'admin', viewport: vp.name, locale: 'en', route: `/courses/${course.id}`, finalUrl: '', file: rel('course_delete_confirm.png'), consoleErrors: [], note: 'destructive confirm dialog' })
     await captureApi(wp, 'DELETE', new RegExp(`/academics/courses/${course.id}$`), () =>
-      wp.getByRole('alertdialog').getByRole('button', { name: 'Delete', exact: true }).click(),
+      wp.getByRole('alertdialog').getByRole('button', { name: /delete|archive/i }).last().click(),
     )
     await wp.waitForTimeout(500)
     await shot(wp, `${base}course_delete_after.png`)

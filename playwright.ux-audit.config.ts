@@ -21,6 +21,8 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}`,
     locale: 'en-US',
     timezoneId: 'Africa/Cairo',
+    actionTimeout: 15_000,
+    navigationTimeout: 45_000,
   },
   projects: [
     { name: 'setup', testMatch: /auth\.setup\.ts/ },

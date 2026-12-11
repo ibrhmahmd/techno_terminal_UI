@@ -1,0 +1,219 @@
+[
+ {
+  "role": "admin",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/dashboard",
+  "finalUrl": "/dashboard",
+  "file": "admin/1440/en/dashboard.png",
+  "consoleErrors": []
+ },
+ {
+  "role": "admin",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/courses",
+  "finalUrl": "/courses",
+  "file": "admin/1440/en/courses.png",
+  "consoleErrors": []
+ },
+ {
+  "role": "admin",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/groups",
+  "finalUrl": "/groups",
+  "file": "admin/1440/en/groups.png",
+  "consoleErrors": []
+ },
+ {
+  "role": "admin",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/directory",
+  "finalUrl": "/directory",
+  "file": "admin/1440/en/directory.png",
+  "consoleErrors": []
+ },
+ {
+  "role": "admin",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/enrollments",
+  "finalUrl": "/enrollments",
+  "file": "admin/1440/en/enrollments.png",
+  "consoleErrors": []
+ },
+ {
+  "role": "admin",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/finance",
+  "finalUrl": "/finance",
+  "file": "admin/1440/en/finance.png",
+  "consoleErrors": []
+ },
+ {
+  "role": "admin",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/reports",
+  "finalUrl": "/reports",
+  "file": "admin/1440/en/reports.png",
+  "consoleErrors": []
+ },
+ {
+  "role": "admin",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/staff",
+  "finalUrl": "/staff",
+  "file": "admin/1440/en/staff.png",
+  "consoleErrors": []
+ },
+ {
+  "role": "admin",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/tasks",
+  "finalUrl": "/tasks",
+  "file": "admin/1440/en/tasks.png",
+  "consoleErrors": []
+ },
+ {
+  "role": "admin",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/settings",
+  "finalUrl": "/settings",
+  "file": "admin/1440/en/settings.png",
+  "consoleErrors": []
+ },
+ {
+  "role": "admin",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/notifications",
+  "finalUrl": "/notifications",
+  "file": "admin/1440/en/notifications.png",
+  "consoleErrors": []
+ },
+ {
+  "role": "admin",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/competitions",
+  "finalUrl": "/competitions",
+  "file": "admin/1440/en/competitions.png",
+  "consoleErrors": []
+ },
+ {
+  "role": "admin",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/certificates",
+  "finalUrl": "/certificates",
+  "file": "admin/1440/en/certificates.png",
+  "consoleErrors": [
+   "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+   "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+  ]
+ },
+ {
+  "role": "admin",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/capabilities",
+  "finalUrl": "/capabilities",
+  "file": "admin/1440/en/capabilities.png",
+  "consoleErrors": []
+ },
+ {
+  "role": "admin",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/attendance",
+  "finalUrl": "/attendance",
+  "file": "admin/1440/en/attendance.png",
+  "consoleErrors": []
+ },
+ {
+  "role": "admin",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/courses/8",
+  "finalUrl": "/courses/8",
+  "file": "admin/1440/en/courses_id.png",
+  "consoleErrors": []
+ },
+ {
+  "role": "admin",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/students/45",
+  "finalUrl": "/students/45",
+  "file": "admin/1440/en/students_id.png",
+  "consoleErrors": []
+ },
+ {
+  "role": "admin",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/parents/66",
+  "finalUrl": "/parents/66",
+  "file": "admin/1440/en/parents_id.png",
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
+   "[API Error] GET /crm/students - 422 {status: 422, statusText: Unprocessable Entity, data: Object, dataStringified: {\n  \"success\": false,\n  \"error\": \"ValidationError\"\u2026x\": {\n        \"min_length\": 1\n      }\n    }\n  ]\n}, headers: AxiosHeaders$1}",
+   "Failed to load linked students: AxiosError: String should have at least 1 character\n    at settle (http://localhost:5179/node_modules/.vite/deps/axios.js?v=0d062ab1:1634:14)\n    at XMLHttpRequest.onloadend (http://localhost:5179/node_modules/.vite/deps/axios.js?v=0d062ab1:1951:4)\n    at Axios$1.requ",
+   "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
+   "[API Error] GET /crm/students - 422 {status: 422, statusText: Unprocessable Entity, data: Object, dataStringified: {\n  \"success\": false,\n  \"error\": \"ValidationError\"\u2026x\": {\n        \"min_length\": 1\n      }\n    }\n  ]\n}, headers: AxiosHeaders$1}",
+   "Failed to load linked students: AxiosError: String should have at least 1 character\n    at settle (http://localhost:5179/node_modules/.vite/deps/axios.js?v=0d062ab1:1634:14)\n    at XMLHttpRequest.onloadend (http://localhost:5179/node_modules/.vite/deps/axios.js?v=0d062ab1:1951:4)\n    at Axios$1.requ"
+  ]
+ },
+ {
+  "role": "admin",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/competitions/3",
+  "finalUrl": "/competitions/3",
+  "file": "admin/1440/en/competitions_id.png",
+  "consoleErrors": []
+ },
+ {
+  "role": "admin",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/competitions/3/edit",
+  "finalUrl": "/competitions/3/edit",
+  "file": "admin/1440/en/competitions_id_edit.png",
+  "consoleErrors": []
+ },
+ {
+  "role": "admin",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "(3x Tab focus ring on /dashboard)",
+  "finalUrl": "/dashboard",
+  "file": "admin/1440/en/_focus_tab3.png",
+  "consoleErrors": []
+ },
+ {
+  "role": "admin",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/groups/1306",
+  "finalUrl": "/groups/1306",
+  "file": "admin/1440/en/groups_id.png",
+  "consoleErrors": []
+ },
+ {
+  "role": "admin",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/teams/1",
+  "finalUrl": "/teams/1",
+  "file": "admin/1440/en/teams_id.png",
+  "consoleErrors": []
+ }
+]

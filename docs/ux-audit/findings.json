@@ -1,20 +1,5 @@
 {
- "baseline_summary": "56 patterns merged from 74 findings across 5 areas: 19 high, 25 medium, 12 low. Every input finding was used at least once. The canonical rule comes from docs/design/DESIGN.md where it speaks; otherwise from AGENTS.md (logical RTL utilities, icon-flip-rtl, z-[60] overlays, extractErrorMessage), then from shared primitives in src/components/common (Modal used by 29 files, ConfirmDialog 9, LoadingSpinner 58, useToast 23-26, EmptyState 14, ErrorState 7, PageHeader 6, SearchBar 3, ActionButton 10 call sites against 384 raw buttons), then from majority counts. To fit the output size, each pattern lists up to 4 representative occurrences. The canonical field gives the total count. The full deduplicated occurrence lists, with original notes, are at /tmp/claude-1000/s/539018521854/scratchpad/merge/patterns.json (same ids and order). The builder script is /tmp/claude-1000/s/539018521854/scratchpad/merge/build.py with pats.py. Merge decisions: (1) Shared z-[60] for Modal is merged with porting hand-rolled overlays (UX-03), because porting is what fixes their z-index. (2) Inline form errors with role=alert (UX-09), load-error ErrorState (UX-20), the error token palette (UX-26) and extractErrorMessage (UX-49) stay separate: combined they exceed 25 occurrences and need different fixes. (3) Page-header h1, gutter and max-width findings merged into UX-23. Sticky headers (UX-34) stay separate. (4) The currency-overlap finding merged with the physical input adornments (UX-06), since it is the same swap. (5) Toast contrast was split out of the slate-400 finding and merged with error-toast timing (UX-12, one file). (6) Text-align (UX-27) and margins/space-x (UX-45) stay separate: 32 occurrences combined. Near-duplicate lines (same block, within 3-5 lines) were collapsed in UX-02 and UX-24.",
- "doc_conflicts": [
-  "Sticky navigation: DESIGN.md l.25 asks for `surface` at 80% opacity with a 20px backdrop blur. Every sticky header in the app is solid bg-white with border-b border-slate-200. Decision needed: adopt the glass header or drop the rule.",
-  "No-Line rule: DESIGN.md l.11 bans 1px section borders. Yet design-system.html's own sample cards are `bg-white rounded border border-slate-200`, its sidebar uses slate-500 and hover:bg-slate-50, and the code follows the HTML (border-slate-200 420 uses in 133 files vs border-outline-variant 16). Decision needed: is the border+shadow card the standard?",
-  "Sidebar: design-system.html l.60-77 shows a light sidebar of <a> links with the active item as bg-secondary/5, text-secondary and border-r-2. The app Sidebar is a dark bg-primary-container column of <button>s with a secondary-container active item. DESIGN.md is silent. Decision needed on which sidebar is canonical.",
-  "Button radius: DESIGN.md asks for md = 0.375rem. tailwind.config.js remaps rounded-lg to 0.25rem and leaves rounded-md at 0.375rem. The code majority is rounded-lg (0.25rem; ActionButton md and 49 of 75 bg-secondary buttons), and the spec value is also written as rounded-md (87) and rounded-[6px] (108). Decision needed: pick one radius token.",
-  "Modals: DESIGN.md \u00a72/\u00a74 asks for glassmorphism (surface 80%, 20px blur) and the ambient shadow 0 12px 40px rgba(11,28,48,.06). common/Modal uses bg-white rounded-xl shadow-xl over bg-black/50 backdrop-blur-sm, and its header and footer use border-b/border-t dividers that DESIGN forbids. Decision needed.",
-  "Tables: DESIGN.md asks for no dividers and a surface_container_low header. No table meets this; DataTable uses a sticky bg-slate-50/80 header. Decision needed.",
-  "Missing tokens: DESIGN.md names secondary-fixed (#89f5e7; config has secondary-container #86f2e4), tertiary, tertiary-container, on-error-container and surface-variant, none of which exist in tailwind.config.js. The documented Debt chip (error_container + on_error_container) cannot be built. Decision: add the tokens or amend the doc.",
-  "Status chips: DESIGN.md \u00a75 says Active/Paid = secondary-container. The code majority for active is bg-green-100 text-green-700 (8 maps). Decide before UX-21.",
-  "Error palette: DESIGN.md says error_container. The code majority is Tailwind red (bg-red-50 85 uses in 59 files, text-red-* 218), and danger buttons are bg-red-600 (~10) vs bg-error (2). Decide before UX-26 and UX-22.",
-  "Neutrals: DESIGN.md asks for on-surface / on-surface-variant / outline-variant. slate-* appears in 199 of 227 files (text-slate-500 480, text-slate-900 77 vs text-on-surface 417). Decide whether slate is accepted before UX-46 step 2.",
-  "DESIGN.md 'spacing-3 = 0.6rem' and the 'Ghost Input' (bottom border only, l.54) match no Tailwind token and nothing in the code; all inputs are fully bordered. Decision: drop or implement.",
-  "rounded-full is remapped to 0.75rem in tailwind.config.js, so large circles render as squircles. Neither doc says whether that is intended (UX-54). design-system.html only sets borderRadius.DEFAULT and has no type scale."
- ],
- "patterns": [
+ "code_patterns": [
   {
    "id": "UX-01",
    "title": "Nav surfaces ignore role guards and disagree on items and active state",
@@ -2231,5 +2216,1259 @@
    "verify_notes": "All lines are exact. The config defines only headline/body families, so sans and mono are Tailwind defaults."
   }
  ],
- "unverified_ids": []
+ "runtime_patterns": [
+  {
+   "id": "UX-57",
+   "title": "App shell main lacks min-w-0: whole page scrolls horizontally at 390 and 1024",
+   "severity": "high",
+   "areas": [
+    "rtl_mobile"
+   ],
+   "why": "<main> is a flex-1 item with the default min-width:auto, so any wide child (a table, the tab row, the day bar) widens the whole page. The table's own overflow-x-auto wrapper never engages. The full-page captures come out much wider than the viewport: at 390, /courses is 1012px, /students/:id 926, /notifications 694, /reports 653, /directory 619, /certificates 611, /finance 564, /groups 551, plus 7 more pages; AR is the same. At 1024, /dashboard is 1061px, /students/:id 1182 and /courses 1300. Users must pan sideways, and header CTAs end up off-screen. Worst effect, measured live: at 390 the Create Course modal renders at x=201 with its submit button at x=560, outside the 390px screen. document.elementFromPoint at the button returns the modal backdrop, so a course cannot be created on a phone (flows/390/en/courses_dialog_viewport.png).",
+   "source": "src/components/layout/AppLayout.tsx:10 (main 'ml-0 lg:ml-64 flex-1 min-h-screen' has no min-w-0); contributing DaySelectorBar.tsx:75 lg:min-w-[680px]",
+   "fix_sketch": "Add min-w-0 to <main> (className 'ml-0 lg:ml-64 flex-1 min-w-0 ...'). Then check that the StudentTabs row and the dashboard day bar have their own overflow-x-auto.",
+   "evidence": [
+    "docs/ux-audit/shots/admin/390/en/courses.png",
+    "docs/ux-audit/shots/admin/390/en/students_id.png",
+    "docs/ux-audit/shots/admin/390/en/groups.png",
+    "docs/ux-audit/shots/admin/1024/en/dashboard.png",
+    "docs/ux-audit/shots/admin/1024/en/students_id.png",
+    "docs/ux-audit/shots/admin/390/ar/courses.png",
+    "docs/ux-audit/shots/flows/390/en/courses_dialog_viewport.png"
+   ],
+   "verify_notes": "Confirmed. The PNG widths match: 390/en courses 1012, students_id 926, notifications 694, groups 551. 1024/en courses 1300, students_id 1182, dashboard 1061. In 1024/ar/courses the table runs under the fixed sidebar, so the Status/Actions columns are hidden. This is the primary entry; 14, 22 and 50 merge into it. It is different from UX-38 (PageHeader wrap) and UX-35 (physical ml-64), though the AR sidebar overlap compounds UX-35.",
+   "src_index": 0
+  },
+  {
+   "id": "UX-58",
+   "title": "Raw i18n key 'buttons.delete' on destructive confirm buttons (course, student, parent delete)",
+   "severity": "high",
+   "areas": [
+    "components"
+   ],
+   "why": "The confirm button of an irreversible delete shows 'buttons.delete' instead of 'Delete'. The key is missing from common.json in both en and ar (buttons only has cancel/reset/apply). The same missing key is used by the student and parent delete confirms in Directory. 'buttons.retry' is missing too and is used by the retry buttons on Tasks and Directory.",
+   "source": "src/pages/CourseDetailPage.tsx:353; src/pages/DirectoryPage.tsx:194,214 (buttons.delete); src/pages/TasksPage.tsx:123, DirectoryPage.tsx:336 (buttons.retry); src/locales/{en,ar}/common.json buttons{} has only cancel/reset/apply",
+   "fix_sketch": "Add buttons.delete and buttons.retry to src/locales/en/common.json and ar/common.json (ar: '\u0627\u0645\u0633\u062d' / '\u062c\u0631\u0651\u0628 \u062a\u0627\u0646\u064a').",
+   "evidence": [],
+   "verify_notes": "Verified in source: the keys are missing from both locales. It is the irreversible-action confirm button, and its accessible name is the raw key.",
+   "src_index": 32
+  },
+  {
+   "id": "UX-59",
+   "title": "Groups first visit: 'All' shown selected while body says 'Select a view' and header says 'Groups (0)'",
+   "severity": "high",
+   "areas": [
+    "components"
+   ],
+   "why": "With no stored choice, groupBy is undefined and no list loads, but the selector receives `groupBy ?? null`, so 'All' is highlighted. The header reads 'Groups (0)'. Every role sees what looks like zero groups and has to click an already-selected chip.",
+   "source": "src/hooks/useGroups.ts:41-46 (returns undefined when nothing is stored); src/pages/GroupsPage.tsx:237 (groupBy ?? null), :282 (groupBy === undefined empty state)",
+   "fix_sketch": "Default groupBy to null (the All view) when localStorage has no value, or pass undefined through so no chip is highlighted. Hide the count until the data loads.",
+   "evidence": [
+    "docs/ux-audit/shots/instructor_a/1440/en/groups.png",
+    "docs/ux-audit/shots/admin/1024/en/groups.png",
+    "docs/ux-audit/shots/admin/390/en/groups.png"
+   ],
+   "verify_notes": "Confirmed on admin/1440/en/groups.png. 'All' is highlighted while the page shows 'Groups (0)' and 'Select a view above to load groups'. This is the primary entry; 15, 23, 37 and 45 are duplicates.",
+   "src_index": 1
+  },
+  {
+   "id": "UX-60",
+   "title": "Parent detail 'Children' always shows 'No students linked' (request 422s, error swallowed)",
+   "severity": "high",
+   "areas": [
+    "a11y_feedback"
+   ],
+   "why": "The page calls searchStudents(''), which the backend rejects with 422 ('String should have at least 1 character'). The catch only console.errors, so the card shows the empty state. Even on success it would match students whose name contains the parent's name, not real links. Every parent therefore appears to have no children, for all roles.",
+   "source": "src/pages/ParentDetailPage.tsx:54-62",
+   "fix_sketch": "Use a real parent\u2192students endpoint (or student.parent_id), and show ErrorState on failure instead of the empty text.",
+   "evidence": [
+    "docs/ux-audit/shots/admin/1440/en/parents_id.png",
+    "docs/ux-audit/shots/manifest/admin-1440-en.json"
+   ],
+   "verify_notes": "Confirmed. The code calls searchStudents('') and fuzzy-matches student names against the parent name, and the catch only calls console.error. The manifest records a 422 on /parents/66 for instructor_a, and admin shows the same '\u0645\u0641\u064a\u0634 \u0637\u0644\u0627\u0628 \u0645\u0631\u062a\u0628\u0637\u064a\u0646' card. This is a wrong-data bug, not the ErrorState styling covered by UX-20. 44 is a duplicate.",
+   "src_index": 2
+  },
+  {
+   "id": "UX-61",
+   "title": "LTR user content in RTL cards truncates from the start: names lose their first word",
+   "severity": "high",
+   "areas": [
+    "rtl_mobile"
+   ],
+   "why": "Staff names, emails and student group/schedule lines are Latin text inside dir=rtl. The ellipsis or clip lands at the start, so the identifying part is cut ('...ashat Mahmoud', 'ving - Saturday 4:00 PM', 'TML - Thursday'). Cards become hard to tell apart.",
+   "source": "src/components/staff/EmployeeCard.tsx:50 (h3 truncate, no dir=auto); src/components/directory/StudentCard.tsx:80; src/pages/ParentDetailPage.tsx:184,188 (phone)",
+   "fix_sketch": "Add dir=\"auto\" to user-supplied text spans (names, emails, enrollment line). In StudentCard, put truncate on an inner text span, not on the flex container, which clips without an ellipsis in EN too.",
+   "evidence": [
+    "docs/ux-audit/shots/admin/1440/ar/staff.png",
+    "docs/ux-audit/shots/admin/1440/ar/directory.png",
+    "docs/ux-audit/shots/admin/1440/en/directory.png"
+   ],
+   "verify_notes": "Confirmed on admin/1440/ar/staff.png: '...ashat Mahmoud', '...7526798471@example.com' and similar. The root cause is that LTR user data is not bidi-isolated. 49 merges in here (the parent phone renders as '20100e224d2+' in ar/parents_id), since it has the same fix (dir=auto/ltr or bdi). No dir=\"ltr\" exists anywhere in src.",
+   "src_index": 9
+  },
+  {
+   "id": "UX-62",
+   "title": "Instructor pages call admin-only APIs (403s) and show admin-only actions",
+   "severity": "medium",
+   "areas": [
+    "nav"
+   ],
+   "why": "For an instructor, /groups and /groups/:id fire GET /hr/employees, which returns 403 (admin/system_admin only). Those pages still offer the 'Instructor' group-by, 'Create Group', and New Level/edit/archive/delete on the group. /students/:id offers Edit, Delete, a Payments tab and 'Link a parent'. Actions the backend refuses are shown as available. This is beyond UX-01, which covers nav links only.",
+   "source": "src/pages/GroupsPage.tsx:68 and src/components/groups/GroupFilters.tsx:61 (useEmployees('',1,100) with no role gate)",
+   "fix_sketch": "Gate employee queries with enabled: isAdmin, and hide admin-only CTAs with the same role helper planned for UX-01's nav config.",
+   "evidence": [
+    "docs/ux-audit/shots/instructor_a/1440/en/groups.png",
+    "docs/ux-audit/shots/instructor_a/1440/en/groups_id.png",
+    "docs/ux-audit/shots/instructor_a/1440/en/students_id.png",
+    "docs/ux-audit/shots/manifest/instructor_a-1440-en.json"
+   ],
+   "verify_notes": "Confirmed. The instructor_a-1440-en manifest has GET /hr/employees 403 on /groups and /groups/1306 (and /teams/1 403). instructor_a groups_id shows New Level, edit, archive and delete, and students_id shows Edit, Delete and Link a parent. UX-01 covers nav links only, so this goes beyond it.",
+   "src_index": 6
+  },
+  {
+   "id": "UX-63",
+   "title": "Auth forms: empty submit gives no feedback, and focus indicators on inputs and button are nearly invisible",
+   "severity": "medium",
+   "areas": [
+    "a11y_feedback"
+   ],
+   "why": "With the fields empty, Sign In / Create Account / Send reset link are disabled (white text on 50%-opacity teal, low contrast). Clicking them does nothing and no field message says what is missing. The inputs use outline-none + focus:ring-0, so focus shows only as a 1px underline colour change, and the submit button's focus ring is ring-secondary/20 (20% alpha). Keyboard users can barely see where focus is on the first screen anyone sees.",
+   "source": "src/pages/LoginPage.tsx:111 (isSubmitDisabled), :147,:166 (focus:ring-0 underline inputs), :209 (focus:ring-secondary/20); same pattern in RegisterPage and ForgotPasswordPage",
+   "fix_sketch": "Keep the submit button enabled and validate on submit with field-level errors (aria-invalid plus a message), or at least add aria-describedby hints. Replace focus:ring-0 / ring-secondary/20 with the app's standard visible focus ring (e.g. focus-visible:ring-2 ring-secondary).",
+   "evidence": [
+    "docs/ux-audit/shots/public/1440/en/login_empty_submit.png",
+    "docs/ux-audit/shots/public/1440/ar/login_empty_submit.png",
+    "docs/ux-audit/shots/public/1440/en/register.png",
+    "docs/ux-audit/shots/public/1440/ar/forgot-password.png"
+   ],
+   "verify_notes": "Verified in source. Lowered to medium: the inputs do show a border-colour change on focus, so focus is weak rather than absent. The disabled submit with no hint is real. It is different from UX-30, which covers banner-only errors.",
+   "src_index": 46
+  },
+  {
+   "id": "UX-64",
+   "title": "Raw i18n key 'days.monday' shown in group schedule (EN and AR)",
+   "severity": "medium",
+   "areas": [
+    "components"
+   ],
+   "why": "translateDay calls t('days.monday') with the caller's namespace. Its callers use useTranslation('groups'), and the 'days' keys live only in dashboard.json, so the raw key renders on the group detail page and, by the same code path, in group cards, list rows and the group combobox.",
+   "source": "src/utils/dayTranslation.ts:7-15,19 (DAY_TO_KEY values lack the 'dashboard:' prefix; translateDayShort at :24 has the same problem); callers GroupInfoCard.tsx:169, GroupColumns.tsx:43, GroupCard.tsx:35, GroupCombobox.tsx:147",
+   "fix_sketch": "Prefix the keys with the namespace in DAY_TO_KEY ('dashboard:days.monday'), as getTranslatedDays already does.",
+   "evidence": [
+    "docs/ux-audit/shots/instructor_a/1440/en/groups_id.png",
+    "docs/ux-audit/shots/admin/390/en/groups_id.png",
+    "docs/ux-audit/shots/admin/1440/ar/groups_id.png"
+   ],
+   "verify_notes": "Confirmed: instructor_a/1440/en/groups_id.png shows 'days.monday'. This is the primary raw-day-key entry; 10 (day part), 17, 25 and 34 are duplicates.",
+   "src_index": 3
+  },
+  {
+   "id": "UX-65",
+   "title": "Raw i18n key 'labels.searchPlaceholder' shown as search placeholder on Directory and Staff",
+   "severity": "medium",
+   "areas": [
+    "a11y_feedback"
+   ],
+   "why": "common.json labels only has name/email/password, so the key renders literally. The placeholder is also the only visible hint for the search field.",
+   "source": "src/pages/DirectoryPage.tsx:354; src/pages/StaffPage.tsx:187; src/locales/en/common.json:14-18 (labels only has name/email/password)",
+   "fix_sketch": "Add labels.searchPlaceholder to both locales/en/common.json and locales/ar/common.json, or point to an existing per-namespace key.",
+   "evidence": [],
+   "verify_notes": "Confirmed: admin/1440/ar/staff.png shows the placeholder 'labels.searchPlaceholder'. Lowered from high to medium: the field still has a search icon, and its accessible name is covered by UX-15. 24 and 33 are duplicates.",
+   "src_index": 16
+  },
+  {
+   "id": "UX-66",
+   "title": "Group schedule time shows raw '14:00:00 - 15:30:00' while the title says '2:00 PM'",
+   "severity": "medium",
+   "areas": [
+    "components"
+   ],
+   "why": "formatTime only recognises HH:MM. An HH:MM:SS value fails both branches and comes back unformatted, so one card shows 24h time with seconds right under a 12h title.",
+   "source": "src/utils/formatting.ts:8 (regex /^\\d{1,2}:\\d{2}$/), fallback at :21; caller GroupInfoCard.tsx:171",
+   "fix_sketch": "Accept an optional seconds part: /^\\d{1,2}:\\d{2}(:\\d{2})?$/.",
+   "evidence": [
+    "docs/ux-audit/shots/instructor_a/1440/en/groups_id.png",
+    "docs/ux-audit/shots/admin/1440/ar/groups_id.png"
+   ],
+   "verify_notes": "Confirmed: '14:00:00 - 15:30:00' appears under the title 'Monday 2:00 PM'. 35 is a duplicate.",
+   "src_index": 4
+  },
+  {
+   "id": "UX-67",
+   "title": "At 1024x768 the sidebar hides Tasks, Notifications and Settings with no scroll cue",
+   "severity": "medium",
+   "areas": [
+    "nav"
+   ],
+   "why": "The nav scrolls (overflow-y-auto), but at 768px height the list stops at 'Staff' right above the user card, with no fade or scrollbar to show there is more.",
+   "source": "src/components/layout/Sidebar.tsx:95",
+   "fix_sketch": "Tighten section spacing (mb-5 \u2192 mb-3) or add a bottom fade or shadow when the nav overflows.",
+   "evidence": [
+    "docs/ux-audit/shots/admin/1024/en/dashboard.png",
+    "docs/ux-audit/shots/admin/1024/en/groups.png"
+   ],
+   "verify_notes": "Confirmed on admin/1024/en/finance.png and groups.png: the list stops at Staff and there is no scroll cue. Raised to medium because, per 30, the active item is not scrolled into view on /tasks. 30 merges in.",
+   "src_index": 8
+  },
+  {
+   "id": "UX-68",
+   "title": "Mixed numeral systems and currency labels on the same AR page",
+   "severity": "medium",
+   "areas": [
+    "rtl_mobile"
+   ],
+   "why": "Bare toLocaleString() follows the browser locale, so under an Arabic browser amounts show Arabic-Indic digits ('EGP \u0667\u0660\u0660', '\u0661\u0666\u0669', '\u0669\u0669\u066c\u0669\u0665\u0663', receipt time '\u0661\u0660:\u0660\u0661 \u0645'). Counts, percentages and dates beside them stay Latin ('30', '0.0%', 'Present: 0'). That contradicts the AGENTS.md rule of Latin digits. The currency label is also 'EGP' hardcoded on Finance, Reports and Courses but '\u062c.\u0645' from i18n on Enrollments.",
+   "source": "src/components/courses/courseColumns.tsx:28; src/components/courses/CourseCard.tsx:53; src/components/courses/CourseInfoCard.tsx:81; src/components/finance/TodayReceiptsList.tsx:60,63,268; src/components/reports/atoms/ReportPaymentDetails.tsx:64,83; src/pages/CourseDetailPage.tsx:291",
+   "fix_sketch": "Route money and time through one formatter in src/utils/formatting.ts with a fixed Latin locale, and take the currency label from finance:currency.",
+   "evidence": [
+    "docs/ux-audit/shots/admin/1440/ar/reports.png",
+    "docs/ux-audit/shots/admin/1440/ar/courses_id.png",
+    "docs/ux-audit/shots/admin/1440/ar/finance.png",
+    "docs/ux-audit/shots/admin/1440/ar/students_id.png",
+    "docs/ux-audit/shots/admin/1440/ar/enrollments.png"
+   ],
+   "verify_notes": "Confirmed on admin/1024/ar/courses.png: 'EGP \u0661\u066c\u0665\u0660\u0660' next to Latin '12' and '50'. The capture used an Arabic browser locale, but real Arabic-browser users hit the same thing, so it is not an artifact. This is the primary digits entry; 20 and 27 are duplicates. The EGP vs \u062c.\u0645 label split is tracked under 28.",
+   "src_index": 11
+  },
+  {
+   "id": "UX-69",
+   "title": "Team member 'Pay' button spills outside its card (and outside the viewport in RTL)",
+   "severity": "medium",
+   "areas": [
+    "rtl_mobile"
+   ],
+   "why": "The member row (avatar, name/fees, icon, status chip, Pay) does not wrap at 390. 'Pay' sits past the card's end edge: in en it is cut at the right, and in ar it is pushed left outside the card. Users may not find or reach the action that records a payment.",
+   "source": "src/pages/TeamDetailPage.tsx:~400-423 (member row; Pay button at :423)",
+   "fix_sketch": "Let the row wrap (flex-wrap) or move the status chip and Pay onto a second line below the name at < sm.",
+   "evidence": [],
+   "verify_notes": "Confirmed on admin/390/en/teams_id.png: the 'Pay' button sits outside the member card at the right edge. The page is also 405px wide, which ties in with 0.",
+   "src_index": 21
+  },
+  {
+   "id": "UX-70",
+   "title": "MetricsStripCards truncate tab labels at 1024; in RTL the ellipsis eats the start of English words",
+   "severity": "medium",
+   "areas": [
+    "components"
+   ],
+   "why": "The single-line truncate on the label gives 'TODAY'S RE...', 'CREATE REC...', 'SESSIONS & ...' and 'ADVANCED S...' at 1024. In AR the English labels clip from the start ('...'S RECEIPTS', '...ATE RECEIPT'), so the tab names are unreadable.",
+   "source": "src/components/common/MetricsStripCards.tsx:54 (label truncate)",
+   "fix_sketch": "Allow 2-line wrap (line-clamp-2) instead of truncate, or drop to 2 columns below xl.",
+   "evidence": [
+    "docs/ux-audit/shots/admin/1024/en/finance.png",
+    "docs/ux-audit/shots/admin/1024/en/settings.png",
+    "docs/ux-audit/shots/admin/1024/en/directory.png",
+    "docs/ux-audit/shots/admin/1024/ar/finance.png"
+   ],
+   "verify_notes": "Confirmed on admin/1024/en/finance.png: 'TODAY'S RE...' and 'CREATE REC...'.",
+   "src_index": 29
+  },
+  {
+   "id": "UX-71",
+   "title": "Student Overview tab leaves a blank two-thirds column",
+   "severity": "low",
+   "areas": [
+    "components"
+   ],
+   "why": "Every block in the left lg:col-span-2 column is conditional (school, waiting list, ...). When none apply, the page is empty on the left with only the Balance and Parent cards in the right rail, which looks like a failed load.",
+   "source": "src/components/student/OverviewTab.tsx:18-45",
+   "fix_sketch": "Render an EmptyState or student summary when the left column is empty, or collapse to a single column.",
+   "evidence": [
+    "docs/ux-audit/shots/instructor_a/1440/en/students_id.png"
+   ],
+   "verify_notes": "Confirmed on instructor_a/1440/en/students_id.png: the left two-thirds is blank, with only the Balance and Parent cards on the right. 40 is a duplicate.",
+   "src_index": 7
+  },
+  {
+   "id": "UX-72",
+   "title": "4-column card grids at lg are too cramped beside the 256px sidebar",
+   "severity": "low",
+   "areas": [
+    "components"
+   ],
+   "why": "At 1024 content width is ~700px, so lg:grid-cols-4/3 cards break text badly. Dashboard quick actions wrap one word per line ('Register / new / student'). Reports stat cards collide badges with titles ('Total Revenue' + '1 payments', 'Sessions Held' + '0 instructor(s)'). Staff names truncate to 'ibrahim el-...'. Competition cards wrap '0 EGP per student' over 3 lines. 'In Progress' chips and the 'Due Date' header wrap on /tasks, and '1 channels' chips wrap in the Notifications recipients table.",
+   "source": "src/components/dashboard/QuickActionsGrid.tsx:62; src/components/reports/atoms/ReportSummaryCards.tsx:12,24; src/components/reports/organisms/DailyReportTab.tsx:63 (lg:grid-cols-4)",
+   "fix_sketch": "Switch to xl:grid-cols-4 with lg:grid-cols-2 (or 3), and add whitespace-nowrap to status chips.",
+   "evidence": [
+    "docs/ux-audit/shots/admin/1024/en/dashboard.png",
+    "docs/ux-audit/shots/admin/1024/en/reports.png",
+    "docs/ux-audit/shots/admin/1024/en/staff.png",
+    "docs/ux-audit/shots/admin/1024/en/competitions.png",
+    "docs/ux-audit/shots/admin/1024/en/tasks.png",
+    "docs/ux-audit/shots/admin/1024/en/notifications.png"
+   ],
+   "verify_notes": "Plausible from the 1024 layout. Content width is about 700-770px with four columns. Low, cosmetic.",
+   "src_index": 31
+  },
+  {
+   "id": "UX-73",
+   "title": "Course detail 'Estimated Duration' shows '~4' with no unit",
+   "severity": "low",
+   "areas": [
+    "components"
+   ],
+   "why": "The value is just the sessions count with a tilde. It has no unit and no real calculation, so it means nothing to the reader.",
+   "source": "src/pages/CourseDetailPage.tsx:300 (~{Math.ceil(course.sessions_per_level)} with no unit)",
+   "fix_sketch": "Append a translated unit (for example '~4 weeks'), or remove the row.",
+   "evidence": [
+    "docs/ux-audit/shots/admin/1440/en/courses_id.png"
+   ],
+   "verify_notes": "Verified in source: the value is the session count shown with a tilde and no unit.",
+   "src_index": 41
+  },
+  {
+   "id": "UX-74",
+   "title": "Two input styles: underline-only fields in Settings vs boxed fields everywhere else",
+   "severity": "low",
+   "areas": [
+    "tokens"
+   ],
+   "why": "The Change Password fields are borderless with an underline, while every other form (Enroll, Edit Competition, Teams placement) uses bordered boxes. It is a visible cross-page form inconsistency.",
+   "source": "src/components/settings/ProfileTab.tsx:140,150,224 (border-0 border-b underline inputs)",
+   "fix_sketch": "Use the shared boxed input classes or component in ProfileTab.",
+   "evidence": [
+    "docs/ux-audit/shots/admin/1440/en/settings.png",
+    "docs/ux-audit/shots/admin/1440/en/competitions_id_edit.png"
+   ],
+   "verify_notes": "Real. The auth pages (LoginPage.tsx:147,166) use the same underline style, so Settings matches auth but not the in-app forms.",
+   "src_index": 42
+  },
+  {
+   "id": "UX-75",
+   "title": "Reset-password invalid state: error icon sits inline next to the link instead of above it",
+   "severity": "low",
+   "areas": [
+    "components"
+   ],
+   "why": "The material-symbols error span is inline, so it renders beside 'Request a new link', misaligned with the text baseline, rather than as a centred status icon. In RTL it ends up on the far side of the link.",
+   "source": "src/pages/ResetPasswordPage.tsx:66 (inline span, no block)",
+   "fix_sketch": "Add `block` (or wrap it in a div) to the icon span, matching the success state at line 83.",
+   "evidence": [
+    "docs/ux-audit/shots/public/1440/en/reset-password.png",
+    "docs/ux-audit/shots/public/1440/ar/reset-password.png"
+   ],
+   "verify_notes": "Confirmed on public/1440/en/reset-password.png: the error icon sits inline to the left of 'Request a new link'.",
+   "src_index": 51
+  }
+ ],
+ "live_checks": {
+  "UX-01": [
+   {
+    "slice": "nav-roles",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/instructor_a/1440/en/dashboard.png",
+     "docs/ux-audit/shots/instructor_a/390/en/dashboard.png",
+     "docs/ux-audit/shots/instructor_a/1440/en/students_id.png",
+     "docs/ux-audit/shots/admin/1440/en/teams_id.png",
+     "docs/ux-audit/shots/admin/390/en/students_id.png",
+     "docs/ux-audit/shots/admin/390/en/_nav_more_sheet.png"
+    ],
+    "note": "Instructor dashboard at 1440 shows four CTAs that redirect to /dashboard: Quick Register, Create Payment, Quick Reports and the TopNavbar New Enrollment. At 390 the BottomNav shows the Directory and Finance tabs. On /students/:id the instructor sees 'Back to Directory', a 'Directory' breadcrumb and a Payments tab, all leading to blocked areas. The manifest confirms 8 routes redirect to /dashboard. Active-state drift: /teams/:id highlights no sidebar item although the breadcrumb says Competitions; on /students/:id at 390 the 'More' tab is active instead of Directory. Item-set drift: Capabilities is in the mobile More sheet but not in the desktop sidebar (Sidebar.tsx:41 has it commented out). The instructor sidebar itself is correctly filtered."
+   },
+   {
+    "slice": "mobile-390",
+    "status": "confirmed_visually",
+    "evidence": [],
+    "note": "The instructor BottomNav shows Directory and Finance. The manifest shows both routes redirect the instructor to /dashboard, so these tabs are dead ends."
+   },
+   {
+    "slice": "tablet-1024",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/instructor_a/1024/en/dashboard.png",
+     "docs/ux-audit/shots/instructor_a/1024/en/teams_id.png"
+    ],
+    "note": "Instructor sees the TopNavbar 'New Enrollment' CTA, plus Quick Register, Create Payment and Quick Reports dashboard cards. All of them lead to routes that bounce the instructor to /dashboard (manifest: /enrollments, /finance, /reports finalUrl=/dashboard). The Sidebar itself is role-filtered correctly."
+   },
+   {
+    "slice": "a11y-feedback-public",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/instructor_a/1440/en/_focus_tab3.png",
+     "docs/ux-audit/shots/instructor_a/1440/en/groups.png",
+     "docs/ux-audit/shots/instructor_a/1440/en/teams_id.png"
+    ],
+    "note": "The instructor sidebar is filtered correctly, but the same instructor dashboard still shows the 'New Enrollment' button in the TopNavbar and the 'Create Payment' and 'Quick Reports' quick actions. All three lead to InstructorBlockedRoute paths (/enrollments, /finance, /reports). 'New Enrollment' also appears on every instructor page."
+   }
+  ],
+  "UX-16": [
+   {
+    "slice": "nav-roles",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/admin/1440/en/courses_id.png",
+     "docs/ux-audit/shots/admin/1440/en/students_id.png",
+     "docs/ux-audit/shots/admin/1440/en/competitions_id.png",
+     "docs/ux-audit/shots/instructor_a/1440/en/groups_id.png"
+    ],
+    "note": "/courses/:id uses a blue-50 pill ('Details'). /students/:id and /competitions/:id use a teal underline. /groups/:id stacks three tab styles on one page: metric cards as tabs (Levels & Sessions / History / Competitions), a level pill strip, and a white segmented control (Attendance & Sessions / Payments)."
+   },
+   {
+    "slice": "mobile-390",
+    "status": "confirmed_visually",
+    "evidence": [],
+    "note": "The 7-tab student bar does not scroll and widens the page to 926px. Settings tabs are 4 tall stacked cards (about 500px before any content) with mismatched eyebrow and title pairs (NAME/Name, SETTINGS/Language, USERS/Accounts). The Reports tabs wrap onto 2 lines."
+   },
+   {
+    "slice": "tablet-1024",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/admin/1024/en/courses_id.png",
+     "docs/ux-audit/shots/admin/1024/en/students_id.png",
+     "docs/ux-audit/shots/admin/1024/en/reports.png",
+     "docs/ux-audit/shots/admin/1024/en/settings.png"
+    ],
+    "note": "Four tab styles at 1024: blue-50 pill on /courses/:id, teal underline on /students/:id, blue segmented track on /reports, and metric cards on /settings, /notifications, /finance and /groups/:id. The /settings cards also use three different value colours (green Devices, grey Language, blue Accounts)."
+   },
+   {
+    "slice": "components-tokens",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/admin/1440/en/finance.png",
+     "docs/ux-audit/shots/admin/1440/en/students_id.png",
+     "docs/ux-audit/shots/admin/1440/en/courses_id.png",
+     "docs/ux-audit/shots/admin/1440/en/reports.png",
+     "docs/ux-audit/shots/admin/1440/en/groups_id.png"
+    ],
+    "note": "At least four tab styles are visible at 1440: big card tiles (finance, enrollments, settings, notifications, groups_id), underline tabs (students_id, competitions_id), a blue pill (courses_id) and a segmented bar (reports, groups)."
+   }
+  ],
+  "UX-39": [
+   {
+    "slice": "nav-roles",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/instructor_a/1440/en/groups_id.png",
+     "docs/ux-audit/shots/admin/390/en/groups_id.png",
+     "docs/ux-audit/shots/admin/1440/en/teams_id.png",
+     "docs/ux-audit/shots/admin/1440/en/competitions_id.png",
+     "docs/ux-audit/shots/admin/1440/en/courses_id.png",
+     "docs/ux-audit/shots/instructor_a/390/en/courses_id.png"
+    ],
+    "note": "/groups/:id has no back link. /teams/:id shows a bare 'Back' (history) where /competitions/:id shows 'Back to Competitions'. The /courses/:id back link sits in the body above the card, with no header band. In the /courses/:id error state (instructor 390, staging 502) the back link disappears entirely and the user is stranded."
+   }
+  ],
+  "UX-41": [
+   {
+    "slice": "nav-roles",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/admin/390/en/dashboard.png",
+     "docs/ux-audit/shots/admin/390/en/groups_id.png",
+     "docs/ux-audit/shots/admin/390/en/groups.png",
+     "docs/ux-audit/shots/admin/390/en/courses.png"
+    ],
+    "note": "Only the 390 Dashboard shows the dark MobileTopBar ('TechnoTerminal' / 'Dashboard'). Every other page shows the white desktop breadcrumb bar with the 'New Enrollment' button."
+   },
+   {
+    "slice": "mobile-390",
+    "status": "confirmed_visually",
+    "evidence": [],
+    "note": "Every non-dashboard page at 390 shows the desktop TopNavbar (a 'Home / X' breadcrumb plus a 'New Enrollment' button). Only /dashboard shows the dark MobileTopBar ('TechnoTerminal / Dashboard'). In ar the breadcrumb leaf stays English ('Courses', 'Directory', 'Finance', 'Competitions')."
+   },
+   {
+    "slice": "tablet-1024",
+    "status": "not_visible",
+    "evidence": [
+     "docs/ux-audit/shots/admin/1024/en/groups.png"
+    ],
+    "note": "At 1024 only the TopNavbar shows, as intended (this pattern is about 390)."
+   }
+  ],
+  "UX-55": [
+   {
+    "slice": "nav-roles",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/admin/1440/en/teams_id.png",
+     "docs/ux-audit/shots/admin/1440/en/parents_id.png",
+     "docs/ux-audit/shots/instructor_a/1440/en/groups_id.png"
+    ],
+    "note": "The breadcrumb is always two flat levels and shows no detail level: /teams/:id reads 'Home / Competitions' with no competition or team, and /parents/:id reads 'Home / Directory'. 'Home' is styled as plain grey text, not a link. Clickability cannot be checked from a static shot."
+   }
+  ],
+  "UX-34": [
+   {
+    "slice": "nav-roles",
+    "status": "not_visible",
+    "evidence": [],
+    "note": "No shot in this slice is captured after scrolling, so the stacked sticky headers cannot be seen."
+   },
+   {
+    "slice": "mobile-390",
+    "status": "confirmed_visually",
+    "evidence": [],
+    "note": "On the scrolled full-page capture of /enrollments, the page header ('Enrollments ...') is stuck mid-page and covers the '1. Select Student' section. The unscrolled flow shot shows the section exists. The capture mode may exaggerate this."
+   }
+  ],
+  "UX-17": [
+   {
+    "slice": "nav-roles",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/admin/390/en/groups_id.png",
+     "docs/ux-audit/shots/admin/390/en/dashboard.png",
+     "docs/ux-audit/shots/instructor_a/390/en/dashboard.png"
+    ],
+    "note": "In the full-page 390 captures the closed More sheet is still painted just below the viewport; on /groups/:id the whole sheet appears mid-page. So 'closed' means only translated off-screen: it stays rendered and reachable. Part of what the captures show is a full-page capture artifact; the underlying state is real."
+   },
+   {
+    "slice": "mobile-390",
+    "status": "confirmed_visually",
+    "evidence": [],
+    "note": "After 3 Tab presses on /dashboard the focus ring is on 'Competitions' inside the More sheet, which was closed. The closed sheet is still rendered right under BottomNav: dashboard.png is 908px tall against an 844px viewport, the sheet's 'MORE' header peeks out, and tall full-page shots show the whole sheet mid-page."
+   },
+   {
+    "slice": "a11y-feedback-public",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/admin/390/en/_focus_tab3.png",
+     "docs/ux-audit/shots/admin/390/ar/_focus_tab3.png",
+     "docs/ux-audit/shots/instructor_a/390/en/_focus_tab3.png"
+    ],
+    "note": "The capture leaves the sheet open after _nav_more_sheet, so the 'focusable when closed' half can't be seen here. The open-sheet half is confirmed: focus is not moved into the sheet when it opens. It stays on the More button behind the backdrop, so the sheet's first item gets focus only on Tab 1, and Tab 3 lands on the third tile (Competitions / Certificates). The focus ring itself (white outline) is visible. The capture script's own comment (e2e/ux-audit/capture.ts:228) also notes that the closed sheet keeps role=dialog."
+   },
+   {
+    "slice": "flows (orchestrator)",
+    "status": "confirmed_visually",
+    "evidence": [],
+    "note": "At 390 the closed MobileNavSheet still exposes role=dialog: Playwright found two visible dialogs after a modal closed, so dialog-based automation (and assistive tech) cannot tell which dialog is open."
+   }
+  ],
+  "UX-13": [
+   {
+    "slice": "nav-roles",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/admin/1440/en/courses.png",
+     "docs/ux-audit/shots/instructor_a/1440/en/courses.png"
+    ],
+    "note": "/courses has an 'ACTIONS' column that is blank in every row because the actions only appear on hover (common/datatable/TableActions.tsx:19 opacity-0 group-hover)."
+   },
+   {
+    "slice": "mobile-390",
+    "status": "confirmed_visually",
+    "evidence": [],
+    "note": "The /courses table shows an 'ACTIONS' column header, but every row's cell is empty at 390. TableActions.tsx:19 uses 'opacity-0 group-hover/row:opacity-100', so touch users have no visible view/edit/delete control."
+   },
+   {
+    "slice": "a11y-feedback-public",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/flows/1440/en/course_create_success.png"
+    ],
+    "note": "In the Courses table the view/edit/delete actions show only on the hovered row (Course-4f7dabaa). Every other row has an empty ACTIONS column."
+   },
+   {
+    "slice": "flows (orchestrator)",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/flows/1440/en/course_create_success.png"
+    ],
+    "note": "Courses table ACTIONS column is empty except on the hovered row."
+   }
+  ],
+  "UX-51": [
+   {
+    "slice": "nav-roles",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/admin/1440/en/groups_id.png",
+     "docs/ux-audit/shots/admin/390/en/groups_id.png"
+    ],
+    "note": "The desktop sidebar is navy primary-container; the 390 BottomNav and More sheet are near-black slate-950 with a teal-400 active colour."
+   },
+   {
+    "slice": "mobile-390",
+    "status": "confirmed_visually",
+    "evidence": [],
+    "note": "BottomNav and More sheet are near-black slate-950 with teal accents. The desktop Sidebar is the navy primary-container colour."
+   }
+  ],
+  "UX-38": [
+   {
+    "slice": "nav-roles",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/admin/390/en/groups.png",
+     "docs/ux-audit/shots/admin/390/en/courses.png"
+    ],
+    "note": "At 390 the /groups header squeezes the title to 'Groups / (0)' on two lines, and the Group-by bar clips 'Filter Groups'. The bigger cause at 390 is page-level horizontal overflow; see the new finding on AppLayout min-w-0."
+   },
+   {
+    "slice": "mobile-390",
+    "status": "confirmed_visually",
+    "evidence": [],
+    "note": "Header rows stay side by side at 390px. The /groups title breaks into 'Groups / (0)' and the description is squeezed into a narrow column. On /certificates the search and the black Generate button push the page to 611px wide. On /competitions/3 the title '1790438969111' runs under the Edit button. Parent and team titles wrap onto 2 lines beside the actions."
+   },
+   {
+    "slice": "tablet-1024",
+    "status": "not_visible",
+    "evidence": [
+     "docs/ux-audit/shots/admin/1024/en/directory.png",
+     "docs/ux-audit/shots/admin/1024/en/groups.png"
+    ],
+    "note": "No clipping at 1024, but header CTAs wrap inside the button ('Create / Group', 'Add / Student') because the row is squeezed next to the sidebar."
+   },
+   {
+    "slice": "a11y-feedback-public",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/admin/390/en/courses.png",
+     "docs/ux-audit/shots/admin/390/en/students_id.png",
+     "docs/ux-audit/shots/admin/390/en/notifications.png"
+    ],
+    "note": "Pixel widths only; these shots were not opened. The full-page captures at 390 are wider than the viewport on 16 admin routes (courses 1012px, students_id 926px, notifications 694px, reports 653px, directory 619px, certificates 611px). That means horizontal page overflow, consistent with non-wrapping header rows (and possibly tables)."
+   }
+  ],
+  "UX-35": [
+   {
+    "slice": "nav-roles",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/admin/1440/ar/groups_id.png"
+    ],
+    "note": "In AR the sidebar stays pinned on the physical left while the content mirrors."
+   },
+   {
+    "slice": "rtl-1440",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/admin/1440/ar/dashboard.png",
+     "docs/ux-audit/shots/admin/1440/ar/finance.png",
+     "docs/ux-audit/shots/admin/1440/ar/groups_id.png"
+    ],
+    "note": "In every AR page the sidebar stays pinned on the physical left, while the content, breadcrumb and header button are mirrored (breadcrumb on the right, 'New Enrollment' on the left). The sidebar contents are right-aligned inside a left-docked rail. The sidebar also stops at 900px on tall captures (groups_id, settings, notifications), but EN does the same, so that is a capture artifact."
+   },
+   {
+    "slice": "mobile-390",
+    "status": "confirmed_visually",
+    "evidence": [],
+    "note": "In en the FAB sits at the right edge (x\u2248346). In ar it floats near the middle (x\u2248254): it is neither mirrored to the left nor at the right edge. MobileDashboardFAB.tsx:41 uses 'fixed right-4 ... items-end'. Under RTL, items-end pushes the button to the left side of a wide container. BottomNav and MobileNavSheet grid order mirror correctly."
+   },
+   {
+    "slice": "tablet-1024",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/admin/1024/ar/dashboard.png",
+     "docs/ux-audit/shots/admin/1024/ar/groups_id.png",
+     "docs/ux-audit/shots/admin/1024/ar/courses.png"
+    ],
+    "note": "In AR the Sidebar stays on the physical left while content is RTL. On /courses this combines with the overflow bug below, and the sidebar covers page content."
+   },
+   {
+    "slice": "a11y-feedback-public",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/admin/1440/ar/_focus_tab3.png",
+     "docs/ux-audit/shots/admin/1440/ar/parents_id.png"
+    ],
+    "note": "In Arabic the sidebar stays on the physical left while the content, breadcrumb and quick actions mirror."
+   }
+  ],
+  "UX-20": [
+   {
+    "slice": "nav-roles",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/instructor_a/390/en/courses_id.png"
+    ],
+    "note": "/courses/:id shows a hand-rolled red 'Error' box with no retry and no way back. The trigger was a staging 502."
+   },
+   {
+    "slice": "components-tokens",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/admin/1440/en/certificates.png"
+    ],
+    "note": "The certs backend was blocked on purpose; only how the error is shown is being judged. It is a hand-rolled red banner with no retry, and the header '(0)' and 'Showing 0 of 0 certificates' still show next to it, so the page also reads as genuinely empty."
+   },
+   {
+    "slice": "a11y-feedback-public",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/admin/1440/en/parents_id.png",
+     "docs/ux-audit/shots/admin/1440/ar/parents_id.png",
+     "docs/ux-audit/shots/instructor_a/1440/en/teams_id.png"
+    ],
+    "note": "The Parent page swallows a load error and shows it as an empty state (see new finding). The instructor /teams/1 403 renders a different hand-rolled grey centred error with a 'Back' button and no Retry."
+   }
+  ],
+  "UX-42": [
+   {
+    "slice": "nav-roles",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/instructor_a/1440/en/directory.png"
+    ],
+    "note": "For an instructor, /directory, /enrollments, /finance, /reports, /staff, /tasks, /settings and /notifications all render the dashboard with no access-denied message. By contrast /teams/:id shows a proper 'Access denied' state (instructor_a/1440/en/teams_id.png)."
+   },
+   {
+    "slice": "a11y-feedback-public",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/instructor_a/1440/en/teams_id.png"
+    ],
+    "note": "Instructors reach /teams/1 from Competitions. Instead of an AccessDenied screen, the page shows the raw backend 403 message 'Access denied. Admin or team coach required.', and the breadcrumb reads 'Competitions'."
+   }
+  ],
+  "UX-40": [
+   {
+    "slice": "rtl-1440",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/admin/1440/ar/students_id.png",
+     "docs/ux-audit/shots/admin/1440/en/students_id.png",
+     "docs/ux-audit/shots/admin/1440/ar/courses_id.png",
+     "docs/ux-audit/shots/admin/1440/ar/dashboard.png"
+    ],
+    "note": "The students_id 'back to directory' arrow points left in both EN and AR, so it is not flipped. The courses_id back arrow does point right in AR, so the two detail pages disagree. The Sign Out icon in the sidebar footer is unflipped in AR. The dashboard quick-action arrows do flip correctly."
+   }
+  ],
+  "UX-27": [
+   {
+    "slice": "rtl-1440",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/admin/1440/ar/notifications.png",
+     "docs/ux-audit/shots/admin/1440/ar/finance.png"
+    ],
+    "note": "Column order mirrors in the Additional Recipients table (ACTIONS on the left, EMAIL on the right), but header labels and cell text stay left-aligned inside each column instead of start (right) aligned. The Finance receipts table shows the same: TIME, AMOUNT and METHOD are left-aligned and only PAYER is on the right."
+   },
+   {
+    "slice": "tablet-1024",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/admin/1024/ar/finance.png"
+    ],
+    "note": "The AR receipts table keeps TIME/AMOUNT/METHOD clustered on the left and PAYER on the right, and the payer name collides with the Cash chip."
+   }
+  ],
+  "UX-05": [
+   {
+    "slice": "rtl-1440",
+    "status": "not_visible",
+    "evidence": [
+     "docs/ux-audit/shots/admin/1440/ar/notifications.png"
+    ],
+    "note": "The Add Session and Progress Level dialogs were not captured. The /notifications preference toggles render intact in AR: the knob stays inside the track. The ON state still puts the knob on the physical right, so it is not mirrored, but the switch does not look broken."
+   }
+  ],
+  "UX-06": [
+   {
+    "slice": "rtl-1440",
+    "status": "not_visible",
+    "evidence": [
+     "docs/ux-audit/shots/admin/1440/ar/enrollments.png"
+    ],
+    "note": "No create-receipt form with a typed amount appears in this slice. The amount inputs on Enrollments have no adornment and show no overlap."
+   }
+  ],
+  "UX-28": [
+   {
+    "slice": "rtl-1440",
+    "status": "not_visible",
+    "evidence": [
+     "docs/ux-audit/shots/admin/1440/ar/dashboard.png"
+    ],
+    "note": "The dashboard has no groups scheduled on the captured day, so no attendance grid renders."
+   }
+  ],
+  "UX-56": [
+   {
+    "slice": "rtl-1440",
+    "status": "not_visible",
+    "evidence": [
+     "docs/ux-audit/shots/admin/1440/ar/notifications.png"
+    ],
+    "note": "The Logs detail was not captured. Only the font-mono emails in the recipients table appear, and they are Latin-only."
+   }
+  ],
+  "UX-54": [
+   {
+    "slice": "mobile-390",
+    "status": "confirmed_visually",
+    "evidence": [],
+    "note": "The FAB renders as a rounded square (squircle), not a circle."
+   }
+  ],
+  "UX-22": [
+   {
+    "slice": "mobile-390",
+    "status": "confirmed_visually",
+    "evidence": [],
+    "note": "Primary and danger buttons look different from page to page at 390. Certificates uses a black 'Generate' button. Tasks uses a lighter teal 'New Task'. Team and competition detail use a solid red Delete, while student and parent detail use an outlined red Delete."
+   },
+   {
+    "slice": "tablet-1024",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/admin/1024/en/tasks.png",
+     "docs/ux-audit/shots/admin/1024/en/competitions.png",
+     "docs/ux-audit/shots/admin/1024/en/courses.png"
+    ],
+    "note": "'New Task' is a lighter teal-600 next to the dark secondary 'Create Course' and 'Create Competition'. Competition cards use a third style: mint/cyan 'View Details' pills."
+   },
+   {
+    "slice": "components-tokens",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/admin/1440/en/certificates.png",
+     "docs/ux-audit/shots/admin/1440/en/tasks.png",
+     "docs/ux-audit/shots/admin/1440/en/competitions_id.png",
+     "docs/ux-audit/shots/admin/1440/en/courses_id.png",
+     "docs/ux-audit/shots/admin/1440/en/students_id.png",
+     "docs/ux-audit/shots/admin/1440/en/parents_id.png",
+     "docs/ux-audit/shots/admin/1440/en/competitions.png"
+    ],
+    "note": "Primary is black on Certificates ('Generate'), lighter teal on Tasks ('New Task'), dark teal elsewhere. Delete looks different on each page: solid red (competitions_id, teams_id), red-tinted (courses_id), red outline (students_id, parents_id). The 'View Details' mint pill on competitions is a fourth style."
+   }
+  ],
+  "UX-25": [
+   {
+    "slice": "mobile-390",
+    "status": "confirmed_visually",
+    "evidence": [],
+    "note": "The 'View Details' pill on competition cards is a bright cyan fill that matches no other button."
+   },
+   {
+    "slice": "tablet-1024",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/admin/1024/en/dashboard.png",
+     "docs/ux-audit/shots/admin/1024/en/finance.png",
+     "docs/ux-audit/shots/admin/1024/en/reports.png",
+     "docs/ux-audit/shots/admin/1024/en/groups.png"
+    ],
+    "note": "Day bars and segmented selectors use bg-blue-50/border-blue-100 on dashboard, finance, reports and groups, next to the teal brand."
+   },
+   {
+    "slice": "components-tokens",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/admin/1440/en/courses_id.png",
+     "docs/ux-audit/shots/admin/1440/en/dashboard.png",
+     "docs/ux-audit/shots/admin/1440/en/finance.png",
+     "docs/ux-audit/shots/admin/1440/en/reports.png",
+     "docs/ux-audit/shots/admin/1440/en/groups.png",
+     "docs/ux-audit/shots/admin/1440/en/competitions.png"
+    ],
+    "note": "The course detail 'Details' tab is active in blue, while every other active tab is teal. The day/date bars (dashboard, finance, reports) and the groups toolbar sit on blue-50/blue-100. Competitions uses a bright mint/cyan 'View Details' pill."
+   }
+  ],
+  "UX-24": [
+   {
+    "slice": "mobile-390",
+    "status": "confirmed_visually",
+    "evidence": [],
+    "note": "Each page builds its own empty state: a large icon with grey text on /groups, plain 'No students linked' text on the parent page, and a small centred 'No parent linked / Link a parent' on the student page."
+   },
+   {
+    "slice": "tablet-1024",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/admin/1024/en/dashboard.png",
+     "docs/ux-audit/shots/admin/1024/en/groups.png",
+     "docs/ux-audit/shots/admin/1024/en/reports.png",
+     "docs/ux-audit/shots/instructor_a/1024/en/groups_id.png"
+    ],
+    "note": "Four different empty-state looks: a boxed grey calendar icon (dashboard), a pale grid icon with no container (groups), an icon inside a card (reports), and plain faint text (group detail)."
+   },
+   {
+    "slice": "components-tokens",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/admin/1440/en/dashboard.png",
+     "docs/ux-audit/shots/admin/1440/en/groups.png",
+     "docs/ux-audit/shots/admin/1440/en/reports.png",
+     "docs/ux-audit/shots/admin/1440/en/parents_id.png",
+     "docs/ux-audit/shots/admin/1440/en/students_id.png",
+     "docs/ux-audit/shots/admin/1440/en/groups_id.png"
+    ],
+    "note": "Empty states come in at least four styles: dark-grey icon and dark text in a card (dashboard), very pale icon and slate-400 text with no card (groups), plain left-aligned text (parents_id 'No students linked'), and centred faint two-line text (groups_id 'No students enrolled')."
+   }
+  ],
+  "UX-03": [
+   {
+    "slice": "mobile-390",
+    "status": "not_visible",
+    "evidence": [],
+    "note": "All three 390 flow shots are byte-identical captures of /enrollments with no dialog open. The capture script did not navigate or open the dialogs, so no overlay can be checked against BottomNav in this slice."
+   },
+   {
+    "slice": "components-tokens",
+    "status": "not_visible",
+    "evidence": [],
+    "note": "All 11 *_dialog.png files are byte-identical (same md5): each shows the Enrollments page, not a dialog. The capture clicked the global 'New Enrollment' button. Only course_delete_confirm.png shows a real modal."
+   },
+   {
+    "slice": "flows (orchestrator)",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/flows/390/en/courses_dialog_viewport.png"
+    ],
+    "note": "At 390 the Create Course modal is laid out partly off-screen (see UX-57), and its submit button is covered by the modal backdrop. Playwright reports \"<div class=absolute inset-0 bg-black/50 backdrop-blur-sm> intercepts pointer events\"."
+   }
+  ],
+  "UX-21": [
+   {
+    "slice": "mobile-390",
+    "status": "confirmed_visually",
+    "evidence": [],
+    "note": "'Active' renders 4 ways: a green pill with a dot (courses), green text with a dot (staff), a teal-grey pill (notifications), and a larger green pill (group detail)."
+   },
+   {
+    "slice": "components-tokens",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/admin/1440/en/groups_id.png",
+     "docs/ux-audit/shots/admin/1440/en/courses_id.png",
+     "docs/ux-audit/shots/admin/1440/en/staff.png"
+    ],
+    "note": "On one page (groups_id), the group header shows 'Active' as a green pill with a dot, but the Level 1 card shows 'Active' in amber/yellow. Courses uses a green chip with a dot. Staff uses a dot plus green text with no chip."
+   }
+  ],
+  "UX-23": [
+   {
+    "slice": "tablet-1024",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/admin/1024/en/tasks.png",
+     "docs/ux-audit/shots/admin/1024/en/finance.png",
+     "docs/ux-audit/shots/admin/1024/ar/finance.png"
+    ],
+    "note": "Tasks h1 is visibly smaller than the Finance/Reports h1. The Finance title stays English 'Finance' in AR. The px-8 gutters themselves look fine at 1024; the drift shows only in h1 size."
+   },
+   {
+    "slice": "components-tokens",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/admin/1440/en/groups.png",
+     "docs/ux-audit/shots/admin/1440/en/directory.png",
+     "docs/ux-audit/shots/admin/1440/en/tasks.png",
+     "docs/ux-audit/shots/admin/1440/en/courses_id.png",
+     "docs/ux-audit/shots/admin/1440/en/groups_id.png"
+    ],
+    "note": "Tasks h1 is visibly smaller and has no white header band. Courses puts an icon before its h1. Directory and Certificates show the count in grey parentheses, while Groups puts it inside the h1 at full weight. courses_id and groups_id have no page header band at all. Staff, Reports, Settings, Notifications and Directory have a faint '$ # >' pattern behind the header that the other pages lack."
+   }
+  ],
+  "UX-32": [
+   {
+    "slice": "components-tokens",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/admin/1440/en/tasks.png",
+     "docs/ux-audit/shots/admin/1440/en/notifications.png",
+     "docs/ux-audit/shots/admin/1440/en/finance.png"
+    ],
+    "note": "Tasks table headers are Title Case, medium weight, with no uppercase. Courses and Notifications use uppercase tracked headers. Finance uses a third, lighter uppercase style with right-aligned columns."
+   }
+  ],
+  "UX-37": [
+   {
+    "slice": "components-tokens",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/admin/1440/en/groups_id.png",
+     "docs/ux-audit/shots/admin/1440/en/courses_id.png",
+     "docs/ux-audit/shots/admin/1440/en/settings.png"
+    ],
+    "note": "groups_id level cards use about 10px uppercase labels (START DATE, PAID STUDENTS) next to about 12px uppercase labels (INSTRUCTOR, GROUP NOTES). Settings uses uppercase field labels, while other forms (competitions_id_edit) use sentence-case labels."
+   }
+  ],
+  "UX-33": [
+   {
+    "slice": "components-tokens",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/admin/1440/en/dashboard.png",
+     "docs/ux-audit/shots/admin/1440/en/staff.png",
+     "docs/ux-audit/shots/admin/1440/en/groups_id.png"
+    ],
+    "note": "Subtle but visible: dashboard quick-action cards are almost square-cornered, while staff and competition cards and the groups_id level panel are noticeably rounder."
+   }
+  ],
+  "UX-36": [
+   {
+    "slice": "components-tokens",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/admin/1440/en/groups_id.png",
+     "docs/ux-audit/shots/admin/1440/en/groups.png"
+    ],
+    "note": "On groups_id the 'Attendance & Sessions' tab icon (filled Material 'groups') sits beside thin Lucide outline icons. The groups empty state uses the Material grid_view glyph."
+   }
+  ],
+  "UX-02": [
+   {
+    "slice": "components-tokens",
+    "status": "not_visible",
+    "evidence": [],
+    "note": "Only one confirm dialog was captured (course delete, ConfirmDialog), so the four different confirm approaches cannot be compared from screenshots. That one dialog has its own bug (raw key, see new findings)."
+   }
+  ],
+  "UX-50": [
+   {
+    "slice": "components-tokens",
+    "status": "not_visible",
+    "evidence": [
+     "docs/ux-audit/shots/admin/1440/en/competitions_id_edit.png"
+    ],
+    "note": "No modal footers to compare, because the dialog captures are defective. The edit-competition page footer (grey Cancel button, teal primary, top divider) differs from the ConfirmDialog footer (text-only Cancel on a grey band)."
+   }
+  ],
+  "UX-08": [
+   {
+    "slice": "components-tokens",
+    "status": "not_visible",
+    "evidence": [],
+    "note": "Every capture was taken after the page settled, so no loading states appear."
+   }
+  ],
+  "UX-31": [
+   {
+    "slice": "components-tokens",
+    "status": "not_visible",
+    "evidence": [],
+    "note": "Transient loading state, not captured."
+   }
+  ],
+  "UX-18": [
+   {
+    "slice": "a11y-feedback-public",
+    "status": "not_visible",
+    "evidence": [
+     "docs/ux-audit/shots/admin/1440/en/_focus_tab3.png",
+     "docs/ux-audit/shots/admin/1440/ar/_focus_tab3.png",
+     "docs/ux-audit/shots/admin/1024/en/_focus_tab3.png"
+    ],
+    "note": "After 3 Tabs at 1440/1024, focus is on the Dashboard sidebar item and has a clear white focus ring in en and ar, so keyboard focus visibility on the sidebar is fine. aria-current and the nav label are accessibility-tree problems that screenshots can't show."
+   },
+   {
+    "slice": "flows (orchestrator)",
+    "status": "confirmed_visually",
+    "evidence": [],
+    "note": "The accessibility tree names the Course detail Delete button \"delete Delete\" (CourseInfoCard.tsx:46-47; the icon ligature is not aria-hidden), so exact-name lookups for \"Delete\" fail. The same problem as the Sidebar, outside the nav."
+   }
+  ],
+  "UX-12": [
+   {
+    "slice": "a11y-feedback-public",
+    "status": "not_visible",
+    "evidence": [
+     "docs/ux-audit/shots/flows/1440/en/course_create_success.png"
+    ],
+    "note": "No toast appears in the shot. CoursesPage.tsx:93-96 calls showToast only after `await refresh()` (the list refetch), and the shot was taken 300 ms after the POST returned. So success feedback is delayed until the refetch finishes, but toast contrast couldn't be checked. The create toast string is also hardcoded English (see new finding)."
+   }
+  ],
+  "UX-29": [
+   {
+    "slice": "a11y-feedback-public",
+    "status": "not_visible",
+    "evidence": [
+     "docs/ux-audit/shots/flows/1440/en/course_create_success.png"
+    ],
+    "note": "At capture time the modal had closed and no success message of any kind was on screen. The user gets no feedback until the refetch-gated toast appears."
+   }
+  ],
+  "UX-30": [
+   {
+    "slice": "a11y-feedback-public",
+    "status": "contradicted",
+    "evidence": [
+     "docs/ux-audit/shots/public/1440/en/login_empty_submit.png",
+     "docs/ux-audit/shots/public/1440/ar/login_empty_submit.png",
+     "docs/ux-audit/shots/public/390/en/login.png"
+    ],
+    "note": "Not a banner on auth pages: the empty login submit shows no validation at all. The submit button is disabled while the fields are empty (LoginPage.tsx:111 isSubmitDisabled), so clicking it does nothing and nothing explains why. Logged as a new finding."
+   },
+   {
+    "slice": "flows (orchestrator)",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/flows/1440/en/competitions_empty_submit.png",
+     "docs/ux-audit/shots/flows/1440/en/groups_empty_submit.png",
+     "docs/ux-audit/shots/flows/1440/en/tasks_empty_submit.png"
+    ],
+    "note": "At runtime, validation uses a third and fourth mechanism. The Create Competition and Create Group forms fall back to the browser-native \"Please fill out this field.\" bubble, which the app neither styles nor translates. Create Task and the auth forms keep submit disabled with no hint. Neither shows inline field errors."
+   }
+  ],
+  "UX-09": [
+   {
+    "slice": "a11y-feedback-public",
+    "status": "not_visible",
+    "evidence": [
+     "docs/ux-audit/shots/public/1440/en/login_empty_submit.png"
+    ],
+    "note": "No error banner renders on the auth pages in these captures. LoginPage's banners already have role=alert (lines 118, 126)."
+   }
+  ],
+  "UX-10": [
+   {
+    "slice": "a11y-feedback-public",
+    "status": "not_visible",
+    "evidence": [
+     "docs/ux-audit/shots/public/1440/en/register.png"
+    ],
+    "note": "Auth labels look associated (LoginPage uses htmlFor at lines 134 and 153). The UX-10 examples (staff, enrollments forms) are outside this slice."
+   }
+  ]
+ },
+ "i18n_handoff": [
+  {
+   "title": "English-only Capabilities page rendered RTL: punctuation jumps to the wrong end",
+   "why": "The whole document is English but inherits dir=rtl, so sentences show '.Platform', 'Core Modules .1', ':Workflow Highlights', '.(WhatsApp was removed)'. It reads as broken text.",
+   "source": "src/pages/CapabilitiesPage.tsx:90 (page root)",
+   "evidence": [
+    "docs/ux-audit/shots/admin/1440/ar/capabilities.png"
+   ]
+  },
+  {
+   "title": "Untranslated English blocks inside AR pages (string)",
+   "why": "Whole surfaces stay English under AR, and bidi then scrambles the mixed fragments ('years 14', 'sessions 4', 'EGP per 0 student', 'weeks 3 :\u0627\u0644\u0645\u062f\u0629', 'receipt 1'). Affected: Finance header, KPI cards and table; student detail tabs and the Parent card; group detail labels (ADD LEVEL, Level 1 CURRENT, Active); Notifications preferences and recipients; Reports cards; course detail KPI labels and Edit/Delete; competition cards; task status chips. The i18n tracker owns the strings.",
+   "source": "src/pages/FinancePage.tsx:49-70,119; src/components/finance/TodayReceiptsList.tsx:253,268; src/pages/CoursesPage.tsx:135; src/components/courses/courseColumns.tsx:7-46; src/components/competitions/CompetitionCard.tsx:21,41,46-51; src/components/groups/detail/LevelSelector.tsx:34,62; src/components/groups/LevelsTab.tsx:199,344",
+   "evidence": [
+    "docs/ux-audit/shots/admin/1440/ar/finance.png",
+    "docs/ux-audit/shots/admin/1440/ar/students_id.png",
+    "docs/ux-audit/shots/admin/1440/ar/notifications.png",
+    "docs/ux-audit/shots/admin/1440/ar/reports.png",
+    "docs/ux-audit/shots/admin/1440/ar/courses_id.png",
+    "docs/ux-audit/shots/admin/1440/ar/competitions.png",
+    "docs/ux-audit/shots/admin/1440/ar/tasks.png"
+   ]
+  },
+  {
+   "title": "Arabic plural built by appending English 's': '\u0637\u0627\u0644\u0628s 0'",
+   "why": "The Paid/Unpaid students cards render the count plus t('levelsTab.student') plus 's' when count != 1. Under ar this shows a Latin 's' glued to the Arabic word.",
+   "source": "src/components/groups/LevelsTab.tsx:373,387 ({t('levelsTab.student')}{count !== 1 ? 's' : ''})",
+   "evidence": []
+  },
+  {
+   "title": "Hardcoded Arabic currency '\u062c.\u0645' in the English Enrollments UI",
+   "why": "Net Amount shows '0 \u062c.\u0645' in EN, while every other surface writes 'EGP'. The Modify/Drop panels hardcode the same suffix.",
+   "source": "src/components/enrollments/EnrollPanel.tsx:258; ModifyEnrollmentPanel.tsx:180,200,206,244,262; DropEnrollmentPanel.tsx:181,201,207",
+   "evidence": [
+    "docs/ux-audit/shots/admin/1024/en/enrollments.png"
+   ]
+  },
+  {
+   "title": "Count strings don't pluralize and some are hardcoded English ('50 course available', '1 channels', '1 payments')",
+   "why": "Plain grammar errors on main list pages. 'channels' in the notifications table is not translated at all.",
+   "source": "src/locales/en/courses.json:96; src/components/notifications/tabs/AdminSettingsTab.tsx:182,213,224",
+   "evidence": [
+    "docs/ux-audit/shots/admin/1440/en/notifications.png",
+    "docs/ux-audit/shots/admin/1440/en/reports.png"
+   ]
+  },
+  {
+   "title": "Arabic 'Sign in' link on Forgot Password reads '\u062a\u0633\u062c\u064a\u0644 \u062f\u062e\u0648\u0644\u0644 \u062f\u062e\u0648\u0644' (garbled duplicate)",
+   "why": "The forgot-password footer link shows a typo and duplicated word on a public page. The prompt next to it is also misspelled ('\u0641\u062a\u0643\u0631\u062a' should be '\u0627\u0641\u062a\u0643\u0631\u062a').",
+   "source": "src/locales/ar/common.json:136-137 (signIn '\u062a\u0633\u062c\u064a\u0644 \u062f\u062e\u0648\u0644\u0644 \u062f\u062e\u0648\u0644', rememberPassword '\u0641\u062a\u0643\u0631\u062a...')",
+   "evidence": [
+    "docs/ux-audit/shots/public/1440/ar/forgot-password.png"
+   ]
+  },
+  {
+   "title": "Hardcoded English in Arabic UI: TopNavbar breadcrumb (activePage) and success toasts",
+   "why": "22 TopNavbar usages pass literal English page names ('Directory', 'Courses', 'Competitions', 'Finance', 'Certificates'), so the Arabic breadcrumb shows '\u0627\u0644\u0631\u0626\u064a\u0633\u064a\u0629 / Directory'. showToast is called with English literals in 11 source files ('Course created successfully', etc.), so Arabic users get English confirmations.",
+   "source": "activePage literals e.g. src/pages/ParentDetailPage.tsx:130, src/pages/CoursesPage.tsx:74,96,113; showToast English literals in ~11 files",
+   "evidence": [
+    "docs/ux-audit/shots/admin/1440/ar/parents_id.png",
+    "docs/ux-audit/shots/flows/1440/en/course_create_success.png"
+   ]
+  }
+ ],
+ "doc_conflicts": [
+  "Sticky navigation: DESIGN.md l.25 asks for `surface` at 80% opacity with a 20px backdrop blur. Every sticky header in the app is solid bg-white with border-b border-slate-200. Decision needed: adopt the glass header or drop the rule.",
+  "No-Line rule: DESIGN.md l.11 bans 1px section borders. Yet design-system.html's own sample cards are `bg-white rounded border border-slate-200`, its sidebar uses slate-500 and hover:bg-slate-50, and the code follows the HTML (border-slate-200 420 uses in 133 files vs border-outline-variant 16). Decision needed: is the border+shadow card the standard?",
+  "Sidebar: design-system.html l.60-77 shows a light sidebar of <a> links with the active item as bg-secondary/5, text-secondary and border-r-2. The app Sidebar is a dark bg-primary-container column of <button>s with a secondary-container active item. DESIGN.md is silent. Decision needed on which sidebar is canonical.",
+  "Button radius: DESIGN.md asks for md = 0.375rem. tailwind.config.js remaps rounded-lg to 0.25rem and leaves rounded-md at 0.375rem. The code majority is rounded-lg (0.25rem; ActionButton md and 49 of 75 bg-secondary buttons), and the spec value is also written as rounded-md (87) and rounded-[6px] (108). Decision needed: pick one radius token.",
+  "Modals: DESIGN.md \u00a72/\u00a74 asks for glassmorphism (surface 80%, 20px blur) and the ambient shadow 0 12px 40px rgba(11,28,48,.06). common/Modal uses bg-white rounded-xl shadow-xl over bg-black/50 backdrop-blur-sm, and its header and footer use border-b/border-t dividers that DESIGN forbids. Decision needed.",
+  "Tables: DESIGN.md asks for no dividers and a surface_container_low header. No table meets this; DataTable uses a sticky bg-slate-50/80 header. Decision needed.",
+  "Missing tokens: DESIGN.md names secondary-fixed (#89f5e7; config has secondary-container #86f2e4), tertiary, tertiary-container, on-error-container and surface-variant, none of which exist in tailwind.config.js. The documented Debt chip (error_container + on_error_container) cannot be built. Decision: add the tokens or amend the doc.",
+  "Status chips: DESIGN.md \u00a75 says Active/Paid = secondary-container. The code majority for active is bg-green-100 text-green-700 (8 maps). Decide before UX-21.",
+  "Error palette: DESIGN.md says error_container. The code majority is Tailwind red (bg-red-50 85 uses in 59 files, text-red-* 218), and danger buttons are bg-red-600 (~10) vs bg-error (2). Decide before UX-26 and UX-22.",
+  "Neutrals: DESIGN.md asks for on-surface / on-surface-variant / outline-variant. slate-* appears in 199 of 227 files (text-slate-500 480, text-slate-900 77 vs text-on-surface 417). Decide whether slate is accepted before UX-46 step 2.",
+  "DESIGN.md 'spacing-3 = 0.6rem' and the 'Ghost Input' (bottom border only, l.54) match no Tailwind token and nothing in the code; all inputs are fully bordered. Decision: drop or implement.",
+  "rounded-full is remapped to 0.75rem in tailwind.config.js, so large circles render as squircles. Neither doc says whether that is intended (UX-54). design-system.html only sets borderRadius.DEFAULT and has no type scale."
+ ],
+ "issues": {
+  "UX-01": "65",
+  "UX-02": "66",
+  "UX-03": "67",
+  "UX-04": "68",
+  "UX-05": "69",
+  "UX-06": "70",
+  "UX-07": "71",
+  "UX-08": "72",
+  "UX-09": "74",
+  "UX-10": "76",
+  "UX-11": "78",
+  "UX-12": "80",
+  "UX-13": "82",
+  "UX-14": "83",
+  "UX-15": "84",
+  "UX-16": "85",
+  "UX-17": "86",
+  "UX-18": "87",
+  "UX-19": "88",
+  "UX-20": "89",
+  "UX-21": "90",
+  "UX-22": "91",
+  "UX-23": "92",
+  "UX-24": "93",
+  "UX-25": "94",
+  "UX-26": "95",
+  "UX-27": "96",
+  "UX-28": "97",
+  "UX-29": "98",
+  "UX-30": "99",
+  "UX-31": "100",
+  "UX-32": "101",
+  "UX-33": "102",
+  "UX-34": "103",
+  "UX-35": "104",
+  "UX-36": "105",
+  "UX-37": "106",
+  "UX-38": "107",
+  "UX-39": "108",
+  "UX-40": "109",
+  "UX-41": "110",
+  "UX-42": "111",
+  "UX-43": "112",
+  "UX-44": "113",
+  "UX-45": "114",
+  "UX-46": "115",
+  "UX-47": "116",
+  "UX-48": "117",
+  "UX-49": "118",
+  "UX-50": "119",
+  "UX-51": "120",
+  "UX-52": "121",
+  "UX-53": "122",
+  "UX-54": "123",
+  "UX-55": "124",
+  "UX-56": "125",
+  "UX-57": "134",
+  "UX-58": "135",
+  "UX-59": "136",
+  "UX-60": "137",
+  "UX-61": "138",
+  "UX-62": "139",
+  "UX-63": "140",
+  "UX-64": "141",
+  "UX-65": "142",
+  "UX-66": "143",
+  "UX-67": "144",
+  "UX-68": "145",
+  "UX-69": "146",
+  "UX-70": "147",
+  "UX-71": "148",
+  "UX-72": "149",
+  "UX-73": "150",
+  "UX-74": "151",
+  "UX-75": "152",
+  "I18N": "153"
+ }
 }
