@@ -43,7 +43,10 @@
     "invalid_date_format": "Invalid date format.",
     "activity_updated": "Activity updated.",
     "activity_logged": "Activity logged.",
-    "operation_failed": "Operation failed."
+    "operation_failed": "Operation failed.",
+    "created_followup_failed": "Student created, but {{steps}} failed. Finish it from the student's page.",
+    "step_link_parent": "linking the parent",
+    "step_log_activity": "logging the first activity"
   },
   "student_form": {
     "full_name_label": "Full Name",

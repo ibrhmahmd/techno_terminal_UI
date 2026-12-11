@@ -43,7 +43,10 @@
     "invalid_date_format": "صيغة التاريخ مش صحيحة.",
     "activity_updated": "النشاط اتعدّل.",
     "activity_logged": "الностью اتتسجّل.",
-    "operation_failed": "العملية فشلت."
+    "operation_failed": "العملية فشلت.",
+    "created_followup_failed": "الطالب اتضاف، بس {{steps}} منفعش. كمّلها من صفحة الطالب.",
+    "step_link_parent": "ربط ولي الأمر",
+    "step_log_activity": "تسجيل أول نشاط"
   },
   "student_form": {
     "full_name_label": "الاسم الكامل",
