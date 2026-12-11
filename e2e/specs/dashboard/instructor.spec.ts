@@ -9,11 +9,11 @@ for (const role of ['instructor_a', 'instructor_b'] as const) {
     test.use({ role })
 
     test('sees only their own group', async ({ page, scenario }) => {
-      // Instructors get 403 on /dashboard/daily-overview today.
-      test.fail(true, 'Blocked by ibrhmahmd/techno-terminal#220 and techno_terminal_UI#34')
       await openDashboard(page)
       await expect(groupRegion(page, scenario.groups[role].name)).toBeVisible()
       await expect(groupRegion(page, scenario.groups[OTHER[role]].name)).toBeHidden()
+      await expect(page.getByText('Create Payment')).toBeHidden()
+      await expect(page.getByText('Quick Reports')).toBeHidden()
     })
 
     test('admin-only pages redirect back to the dashboard', async ({ page }) => {

@@ -1,7 +1,7 @@
 // Run with: npm run e2e:guard-test (node --test, no browser, no network)
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { assertNoApiBaseOverride, assertStagingTarget, isAllowedRequestUrl, STAGING_API_HOST } from './env.ts'
+import { assertNoApiBaseOverride, assertStagingTarget, isAllowedRequestUrl, purgeRun, runIdFromLedgerFile, STAGING_API_HOST } from './env.ts'
 
 test('allows the staging host', () => {
   assert.equal(assertStagingTarget(`https://${STAGING_API_HOST}/`), `https://${STAGING_API_HOST}`)
@@ -32,4 +32,13 @@ test('request allowlist: e2e server and fonts only', () => {
 test('refuses a VITE_API_BASE_URL override', () => {
   assert.throws(() => assertNoApiBaseOverride({ VITE_API_BASE_URL: 'https://x.dev/api/v1' }), /VITE_API_BASE_URL/)
   assert.doesNotThrow(() => assertNoApiBaseOverride({}, { VITE_API_BASE_URL: '' }))
+})
+
+test('run id is parsed from ledger filenames', () => {
+  assert.equal(runIdFromLedgerFile('e2e-20260101120000-w2.json'), '20260101120000')
+  assert.equal(runIdFromLedgerFile('notes.json'), null)
+})
+
+test('purgeRun refuses an empty run id', async () => {
+  await assert.rejects(() => purgeRun(''), /refusing to purge/)
 })

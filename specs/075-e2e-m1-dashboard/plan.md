@@ -119,3 +119,5 @@ Instructor A / B (`instructor.spec.ts`), **`test.fail()`** linking #34 / techno-
 - **Instructor names** come from `E2E_INSTRUCTOR_A_NAME` / `_B_NAME` (needed to pick them in the group form and filter tabs).
 - **EnrollPanel labels** were not changed: M1 never edits fee/discount. The retry button already has a name (`Session <id>`).
 - Extra accessible names beyond §5: each grid card is a `region` named `<group> attendance`; session notes textareas end with `(<date>)`.
+- **Purge teardown**: `e2e/global-teardown.ts` calls the staging purge endpoint (`POST /api/v1/internal/e2e/purge?run_id=<runid>`, `E2E_PURGE_SECRET`) for the current run, then deletes that run's ledgers. The sweep purges each leftover run id once and falls back to UI deletion only if the purge fails. Per-worker UI teardown now logs instead of failing.
+- **Instructor flip**: the instructor "sees only their own group" test no longer uses `test.fail` (backend #220 / UI #34 fixed); it also asserts Create Payment / Quick Reports are hidden for instructors. Roster `billing_status` may be `null` (no badge or payment strip).

@@ -1,7 +1,7 @@
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import type { Page } from '@playwright/test'
-import { instructorName, type InstructorRole } from './env'
+import { instructorName, purgeRun, runIdFromLedgerFile, type InstructorRole } from './env'
 import { archiveGroup, createCourse, createGroup, createStudent, deleteCourse, enroll, hardDeleteStudent, NotE2eRecordError } from './ui'
 
 export interface Student {
@@ -139,7 +139,8 @@ async function destroyLedger(page: Page, ledgerFile: string): Promise<string[]> 
 
 export async function destroyScenario(page: Page, scenario: Scenario): Promise<void> {
   const errors = await destroyLedger(page, `${LEDGER_DIR}${scenario.tag}.json`)
-  if (errors.length) throw new Error(`E2E teardown incomplete (run e2e:sweep):\n${errors.join('\n')}`)
+  // Not fatal: global teardown purges the whole run through the backend.
+  if (errors.length) console.warn(`E2E UI teardown incomplete for ${scenario.tag} (purge will cover it):\n${errors.join('\n')}`)
 }
 
 /**
@@ -154,9 +155,25 @@ export async function sweepLedgers(page: Page): Promise<{ swept: string[]; faile
     return { swept: [], failed: [] }
   }
   const failed: string[] = []
+  const byRun = new Map<string | null, string[]>()
   for (const file of files) {
-    const errors = await destroyLedger(page, `${LEDGER_DIR}${file}`)
-    if (errors.length) failed.push(`${file}: ${errors.join('; ')}`)
+    const runId = runIdFromLedgerFile(file)
+    byRun.set(runId, [...(byRun.get(runId) ?? []), file])
+  }
+  for (const [runId, runFiles] of byRun) {
+    try {
+      if (!runId) throw new Error('unrecognised ledger filename')
+      const counts = await purgeRun(runId)
+      console.log(`e2e sweep: purged run ${runId}`, counts)
+      for (const file of runFiles) rmSync(`${LEDGER_DIR}${file}`)
+    } catch (purgeError) {
+      // Fall back to deleting through the UI.
+      console.warn(`e2e sweep: purge failed for ${runId ?? runFiles.join(',')} (${(purgeError as Error).message}); using UI fallback`)
+      for (const file of runFiles) {
+        const errors = await destroyLedger(page, `${LEDGER_DIR}${file}`)
+        if (errors.length) failed.push(`${file}: ${errors.join('; ')}`)
+      }
+    }
   }
   return { swept: files, failed }
 }

@@ -168,7 +168,7 @@ export function CourseDetailPage() {
         <TopNavbar activePage="Courses" />
         <div className="p-8 max-w-[1400px] mx-auto">
           <div className="p-8 bg-red-50 border border-red-100 rounded-xl text-center">
-            <span className="material-symbols-outlined text-4xl text-red-500 mb-2">error</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-4xl text-red-500 mb-2">error</span>
             <h2 className="text-xl font-bold text-red-800 mb-2">{t('courseDetail.error')}</h2>
             <p className="text-red-600">{error}</p>
           </div>
@@ -201,7 +201,7 @@ export function CourseDetailPage() {
             onClick={() => navigate('/courses')}
             className="flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700 transition-colors"
           >
-            <span className="material-symbols-outlined text-sm icon-flip-rtl">arrow_back</span>
+            <span aria-hidden="true" className="material-symbols-outlined text-sm icon-flip-rtl">arrow_back</span>
             {t('courseDetail.back_to_courses')}
           </button>
 
@@ -224,7 +224,7 @@ export function CourseDetailPage() {
                     : 'text-slate-600 hover:bg-slate-50'
                 }`}
               >
-                <span className="material-symbols-outlined text-sm">info</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-sm">info</span>
                 {t('courseDetail.tab_details')}
               </button>
               <button
@@ -235,7 +235,7 @@ export function CourseDetailPage() {
                     : 'text-slate-600 hover:bg-slate-50'
                 }`}
               >
-                <span className="material-symbols-outlined text-sm">group</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-sm">group</span>
                 {t('courseDetail.tab_groups', { count: groups.length })}
               </button>
             </div>
@@ -243,7 +243,7 @@ export function CourseDetailPage() {
             <div className="p-4">
               {mutationError && (
                 <div className="mb-4 p-3 bg-red-50 border border-red-100 rounded-lg text-sm text-red-700 flex items-center gap-2">
-                  <span className="material-symbols-outlined text-lg">error</span>
+                  <span aria-hidden="true" className="material-symbols-outlined text-lg">error</span>
                   {mutationError}
                 </div>
               )}
@@ -253,7 +253,7 @@ export function CourseDetailPage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="p-4 bg-slate-50 rounded-lg">
                       <h3 className="text-sm font-semibold text-slate-900 mb-3 flex items-center gap-2">
-                        <span className="material-symbols-outlined text-slate-400">school</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-slate-400">school</span>
                         {t('courseDetail.course_information')}
                       </h3>
                       <dl className="space-y-2 text-sm">
@@ -282,7 +282,7 @@ export function CourseDetailPage() {
 
                     <div className="p-4 bg-slate-50 rounded-lg">
                       <h3 className="text-sm font-semibold text-slate-900 mb-3 flex items-center gap-2">
-                        <span className="material-symbols-outlined text-slate-400">payments</span>
+                        <span aria-hidden="true" className="material-symbols-outlined text-slate-400">payments</span>
                         {t('courseDetail.pricing_structure')}
                       </h3>
                       <dl className="space-y-2 text-sm">

@@ -2,8 +2,10 @@ import { expect, type Locator, type Page, type Response } from '@playwright/test
 
 /** Waits for one API call made by the UI and returns its `data` payload. */
 export async function captureApi<T>(page: Page, method: string, path: RegExp, action: () => Promise<void>): Promise<T> {
+  // Staging writes are slow (median ~3-7s, peaks over 15s), so allow longer than the default action timeout.
   const responsePromise = page.waitForResponse(
     (r: Response) => r.request().method() === method && path.test(new URL(r.url()).pathname),
+    { timeout: 60_000 },
   )
   await action()
   const response = await responsePromise
@@ -51,9 +53,10 @@ export async function createGroup(page: Page, input: GroupInput): Promise<{ id: 
   // Required by the form, replaced by the backend with "<Course> - <Day> <time>".
   await dialog.locator('#name').fill(`${input.courseName} group`)
   await dialog.getByPlaceholder('Search courses...').fill(input.courseName)
-  await dialog.getByRole('option').filter({ hasText: input.courseName }).first().click()
+  // Pickers load every page of courses/employees first; on staging (~474 courses) that can take well over 15s.
+  await dialog.getByRole('option').filter({ hasText: input.courseName }).first().click({ timeout: 90_000 })
   await dialog.getByPlaceholder('Search instructors...').fill(input.instructor)
-  await dialog.getByRole('option').filter({ hasText: input.instructor }).first().click()
+  await dialog.getByRole('option').filter({ hasText: input.instructor }).first().click({ timeout: 90_000 })
   await dialog.locator('#default_day').selectOption({ label: input.day })
   const start = to12h(input.startHour24)
   const end = to12h(input.startHour24 + 1)
@@ -84,7 +87,7 @@ export async function createStudent(page: Page, fullName: string): Promise<{ id:
 
 export async function fillStudentForm(dialog: ReturnType<Page['getByRole']>, fullName: string) {
   await dialog.locator('#full_name').fill(fullName)
-  await dialog.getByRole('radio', { name: 'Male' }).click()
+  await dialog.getByRole('radio', { name: 'Male', exact: true }).click()
 }
 
 export async function enroll(page: Page, studentName: string, groupName: string): Promise<void> {
@@ -92,7 +95,8 @@ export async function enroll(page: Page, studentName: string, groupName: string)
   await page.getByLabel('Search student').fill(studentName)
   await page.getByRole('listbox', { name: 'Student results' }).getByText(studentName).first().click()
   await page.getByLabel('Search group').fill(groupName)
-  await page.getByRole('listbox', { name: 'Group results' }).getByText(groupName).first().click()
+  // Wait for the debounced search result card; plain text also matches the pre-search grouped list.
+  await page.getByRole('listbox', { name: 'Group results' }).getByRole('button', { name: `Select group ${groupName}`, exact: true }).click()
   await captureApi(page, 'POST', /\/enrollments\/?$/, () =>
     page.getByRole('button', { name: 'Enroll Student' }).click(),
   )

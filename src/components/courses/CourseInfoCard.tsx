@@ -26,7 +26,7 @@ export function CourseInfoCard({ course, stats, onEdit, onDelete }: CourseInfoCa
             </div>
             {course.category && (
               <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-secondary/10 text-secondary rounded-lg">
-                <span className="material-symbols-outlined text-xs">folder</span>
+                <span aria-hidden="true" className="material-symbols-outlined text-xs">folder</span>
                 {course.category}
               </span>
             )}
@@ -36,14 +36,14 @@ export function CourseInfoCard({ course, stats, onEdit, onDelete }: CourseInfoCa
               onClick={onEdit}
               className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-slate-600 bg-slate-100 rounded-lg hover:bg-slate-200 transition-colors"
             >
-              <span className="material-symbols-outlined text-sm">edit</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-sm">edit</span>
               Edit
             </button>
             <button
               onClick={onDelete}
               className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition-colors"
             >
-              <span className="material-symbols-outlined text-sm">delete</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-sm">delete</span>
               Delete
             </button>
           </div>

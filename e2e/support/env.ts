@@ -52,6 +52,27 @@ export function instructorName(role: InstructorRole): string {
   return requireEnv(`E2E_${role.toUpperCase()}_NAME`)
 }
 
+export function purgeSecret(): string {
+  const value = process.env.E2E_PURGE_SECRET
+  if (!value) throw new Error('Missing E2E_PURGE_SECRET in .env.e2e (see .env.e2e.example); cleanup needs it')
+  return value
+}
+
+/** Run id from a ledger filename `e2e-<runid>-w<n>.json`, or null if it does not match. */
+export function runIdFromLedgerFile(file: string): string | null {
+  return /^e2e-(.+)-w\d+\.json$/.exec(file)?.[1] ?? null
+}
+
+/** Hard-deletes every staging row named `e2e-<runId>-*`. Always scoped to one run id. */
+export async function purgeRun(runId: string): Promise<Record<string, number>> {
+  if (!runId) throw new Error('purgeRun needs a run id; refusing to purge every e2e- row')
+  const url = `${apiTarget()}/api/v1/internal/e2e/purge?run_id=${encodeURIComponent(runId)}`
+  const res = await fetch(url, { method: 'POST', headers: { 'X-E2E-Purge-Secret': purgeSecret() } })
+  if (!res.ok) throw new Error(`E2E purge for run ${runId} failed: HTTP ${res.status}`)
+  const body = (await res.json()) as { data?: { counts?: Record<string, number> } }
+  return body.data?.counts ?? {}
+}
+
 export function authFile(role: Role): string {
   return fileURLToPath(new URL(`../.auth/${role}.json`, import.meta.url))
 }
