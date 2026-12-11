@@ -76,7 +76,7 @@ export interface StudentPaymentsListResponse {
 }
 
 export interface SendReceiptRequest {
-  method: 'whatsapp' | 'email'
+  method: 'email'
 }
 
 export interface SendReceiptResponse {

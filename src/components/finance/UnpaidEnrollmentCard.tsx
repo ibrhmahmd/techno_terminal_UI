@@ -3,10 +3,9 @@ import type { UnpaidEnrollment } from '../../api/crm/students/types/finance'
 interface UnpaidEnrollmentCardProps {
   enrollment: UnpaidEnrollment
   onPay: () => void
-  onRemind: () => void
 }
 
-export function UnpaidEnrollmentCard({ enrollment, onPay, onRemind }: UnpaidEnrollmentCardProps) {
+export function UnpaidEnrollmentCard({ enrollment, onPay }: UnpaidEnrollmentCardProps) {
   // Calculate days since enrollment
   const enrolledDateObj = enrollment.enrolled_at ? new Date(enrollment.enrolled_at) : null
   const today = new Date()
@@ -79,13 +78,6 @@ export function UnpaidEnrollmentCard({ enrollment, onPay, onRemind }: UnpaidEnro
         >
           <span className="material-symbols-outlined text-[18px]" aria-hidden="true">payments</span>
           Pay Now
-        </button>
-        <button
-          onClick={onRemind}
-          aria-label="Send reminder"
-          className="px-3 py-2.5 bg-slate-100 text-slate-600 rounded-lg font-medium hover:bg-slate-200 transition-colors flex items-center justify-center"
-        >
-          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
         </button>
       </div>
     </div>

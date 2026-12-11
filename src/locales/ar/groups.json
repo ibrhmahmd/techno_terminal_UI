@@ -24,7 +24,7 @@
     "day": "اليوم",
     "course": "الكورس",
     "instructor": "المهندس",
-    "search": "فلتر المجموعات", 
+    "search": "فلتر المجموعات",
     "aria_label": "ترتيب حسب"
   },
   "modal": {
@@ -134,7 +134,6 @@
     "payments": "المدفوعات",
     "no_payments": "مفيش مدفوعات مؤخراً للمستوى ده.",
     "download_pdf": "تحميل الفاتوره PDF",
-    "send_whatsapp": "إرسال عبر واتساب (قريباً)",
     "expected": "المتوقع",
     "collected": "المدفوع",
     "due": "المطلوب",
@@ -176,8 +175,7 @@
     "first_assigned": "أول تعيين",
     "last_assigned": "آخر تعيين",
     "present": "حالي",
-    "download_pdf": "تحميل الفاتوره PDF",
-    "send_whatsapp": "إرسال عبر واتساب (قريباً)"
+    "download_pdf": "تحميل الفاتوره PDF"
   },
   "addSessionDialog": {
     "title": "اضافه سيشن إضافية",

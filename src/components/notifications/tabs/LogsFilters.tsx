@@ -8,8 +8,6 @@ interface LogsFiltersProps {
   filters: {
     selectedStatuses: string[]
     setSelectedStatuses: (statuses: string[]) => void
-    selectedChannels: string[]
-    setSelectedChannels: (channels: string[]) => void
     selectedRecipientTypes: string[]
     setSelectedRecipientTypes: (types: string[]) => void
     selectedTemplateIds: string[]
@@ -26,14 +24,12 @@ interface LogsFiltersProps {
 
 const FILTER_CATEGORIES = [
   { id: 'status',    label: 'Status',         icon: 'toggle_on'      },
-  { id: 'channel',   label: 'Channel',        icon: 'chat'           },
   { id: 'recipient', label: 'Recipient Type', icon: 'group'          },
   { id: 'template',  label: 'Template',       icon: 'description'    },
   { id: 'date',      label: 'Date Range',     icon: 'date_range'     },
 ] as const
 
 const STATUSES = ['SENT', 'PENDING', 'FAILED']
-const CHANNELS = ['EMAIL', 'WHATSAPP']
 const RECIPIENT_TYPES = ['PARENT', 'EMPLOYEE', 'ADDITIONAL']
 const TEMPLATES = [
   { id: '1', label: 'Enrollment Created (#1)' },
@@ -70,7 +66,6 @@ export function LogsFilters({ isOpen, onClose, onApply, filters, activeFilterTag
   const getFilterCount = (categoryId: string): number => {
     switch (categoryId) {
       case 'status': return filters.selectedStatuses.length
-      case 'channel': return filters.selectedChannels.length
       case 'recipient': return filters.selectedRecipientTypes.length
       case 'template': return filters.selectedTemplateIds.length
       case 'date': return (filters.startDate ? 1 : 0) + (filters.endDate ? 1 : 0)
@@ -85,7 +80,6 @@ export function LogsFilters({ isOpen, onClose, onApply, filters, activeFilterTag
 
   const handleReset = () => {
     filters.setSelectedStatuses([])
-    filters.setSelectedChannels([])
     filters.setSelectedRecipientTypes([])
     filters.setSelectedTemplateIds([])
     filters.setStartDate('')
@@ -152,28 +146,6 @@ export function LogsFilters({ isOpen, onClose, onApply, filters, activeFilterTag
                     }}
                   >
                     {status.charAt(0).toUpperCase() + status.slice(1).toLowerCase()}
-                  </OptionPill>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {expandedCategory === 'channel' && (
-            <div>
-              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-2 text-center">Channel</span>
-              <div className="flex flex-wrap gap-1.5 justify-center">
-                {CHANNELS.map(channel => (
-                  <OptionPill
-                    key={channel}
-                    selected={filters.selectedChannels.includes(channel)}
-                    onClick={() => {
-                      const newIds = filters.selectedChannels.includes(channel)
-                        ? []
-                        : [channel]
-                      filters.setSelectedChannels(newIds)
-                    }}
-                  >
-                    {channel.charAt(0).toUpperCase() + channel.slice(1).toLowerCase()}
                   </OptionPill>
                 ))}
               </div>

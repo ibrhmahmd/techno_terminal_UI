@@ -137,7 +137,6 @@
     "payments": "Payments",
     "no_payments": "No recent payments found for this level.",
     "download_pdf": "Download PDF Receipt",
-    "send_whatsapp": "Send via WhatsApp (Soon)",
     "expected": "Expected",
     "collected": "Collected",
     "due": "Due",
@@ -179,8 +178,7 @@
     "first_assigned": "First Assigned",
     "last_assigned": "Last Assigned",
     "present": "Present",
-    "download_pdf": "Download PDF Receipt",
-    "send_whatsapp": "Send via WhatsApp (Soon)"
+    "download_pdf": "Download PDF Receipt"
   },
   "addSessionDialog": {
     "title": "Add Extra Session",

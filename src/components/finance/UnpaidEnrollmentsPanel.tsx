@@ -144,10 +144,6 @@ export function UnpaidEnrollmentsPanel({ onError, onPay, onNavigateToCreate }: U
     }
   }
 
-  const handleRemind = (enrollment: UnpaidEnrollment) => {
-    onError(`WhatsApp reminder would be sent to ${enrollment.student_name}`)
-  }
-
   return (
     <div className="space-y-4">
       {/* Filters */}
@@ -261,7 +257,6 @@ export function UnpaidEnrollmentsPanel({ onError, onPay, onNavigateToCreate }: U
               key={enrollment.enrollment_id}
               enrollment={enrollment}
               onPay={() => handlePay(enrollment)}
-              onRemind={() => handleRemind(enrollment)}
             />
           ))}
         </div>

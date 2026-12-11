@@ -98,7 +98,6 @@
     "searchReceipts": "Failed to search receipts.",
     "searchStudents": "Failed to search students",
     "sendReport": "Failed to send report",
-    "sendWhatsapp": "Failed to send receipt via WhatsApp",
     "unlinkParent": "Failed to unlink parent",
     "updateStudent": "Failed to update student"
   },

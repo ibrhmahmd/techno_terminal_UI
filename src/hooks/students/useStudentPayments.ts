@@ -18,7 +18,7 @@ interface UseStudentPaymentsReturn {
   fetchPayments: () => Promise<void>
   selectPayment: (paymentId: number) => Promise<void>
   clearSelectedPayment: () => void
-  sendReceipt: (paymentId: number, method: 'whatsapp' | 'email') => Promise<{ success: boolean; message: string }>
+  sendReceipt: (paymentId: number, method: 'email') => Promise<{ success: boolean; message: string }>
   downloadReceipt: (receiptId: number) => Promise<void>
 }
 
@@ -81,7 +81,7 @@ export function useStudentPayments(studentId: number | null, enabled: boolean = 
   // Send receipt to student
   const sendReceipt = useCallback(async (
     paymentId: number, 
-    method: 'whatsapp' | 'email'
+    method: 'email'
   ): Promise<{ success: boolean; message: string }> => {
     setIsSendingReceipt(true)
     
