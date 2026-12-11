@@ -65,7 +65,7 @@ Generates business intelligence, highlighting financial health, student retentio
   - Interactive charts visualizing financial collections and performance indicators.
 
 ### 1.9. Notification Engine
-Handles automated messaging, system alerts, and reports via SMTP Email and WhatsApp integration.
+Handles automated messaging, system alerts, and reports via SMTP email (WhatsApp was removed).
 - **Workflow Highlights**:
   - Configurable notification templates with variable placeholders (e.g., student name, balance due).
   - Background dispatch queue for parent alerts, enrollment confirmations, and payment receipts.

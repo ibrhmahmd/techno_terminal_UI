@@ -32,13 +32,13 @@ export async function getPaymentDetails(paymentId: number): Promise<PaymentDetai
 }
 
 /**
- * Send receipt to student via WhatsApp or Email
+ * Send receipt by email (the only channel since the backend dropped WhatsApp)
  * POST /api/v1/finance/payments/{payment_id}/send-receipt
  * Note: This is a finance endpoint, not CRM
  */
 export async function sendReceiptToStudent(
   paymentId: number,
-  method: 'whatsapp' | 'email'
+  method: 'email'
 ): Promise<SendReceiptResponse> {
   const response = await client.post<ApiResponse<SendReceiptResponse>>(
     `${FINANCE_BASE_URL}/payments/${paymentId}/send-receipt`,

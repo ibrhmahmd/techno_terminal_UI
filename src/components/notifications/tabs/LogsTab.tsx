@@ -27,7 +27,6 @@ export function LogsTab() {
   const [pageSize, setPageSize] = useState(10)
   
   const [selectedStatuses, setSelectedStatuses] = useState<string[]>([])
-  const [selectedChannels, setSelectedChannels] = useState<string[]>([])
   const [search, setSearch] = useState<string>('')
   const [selectedRecipientTypes, setSelectedRecipientTypes] = useState<string[]>([])
   const [selectedTemplateIds, setSelectedTemplateIds] = useState<string[]>([])
@@ -51,7 +50,6 @@ export function LogsTab() {
   // Fetch logs using query hook
   const { data, isLoading, error } = useNotificationLogs({
     status: selectedStatuses[0] || undefined,
-    channel: selectedChannels[0] || undefined,
     search: debouncedSearch || undefined,
     recipient_type: selectedRecipientTypes[0] || undefined,
     template_id: selectedTemplateIds[0] ? parseInt(selectedTemplateIds[0], 10) : undefined,
@@ -73,13 +71,12 @@ export function LogsTab() {
     return trimmed.startsWith('<!doctype') || trimmed.startsWith('<html') || trimmed.includes('<div') || trimmed.includes('<p')
   }
 
-  const hasActiveFilters = search !== '' || selectedStatuses.length > 0 || selectedChannels.length > 0 || selectedRecipientTypes.length > 0 || selectedTemplateIds.length > 0 || startDate !== '' || endDate !== ''
+  const hasActiveFilters = search !== '' || selectedStatuses.length > 0 || selectedRecipientTypes.length > 0 || selectedTemplateIds.length > 0 || startDate !== '' || endDate !== ''
 
   const activeFilterTags = useMemo(() => {
     const tags: { id: string; label: string; value: string }[] = []
     
     selectedStatuses.forEach(s => tags.push({ id: `status-${s}`, label: 'Status', value: s.charAt(0).toUpperCase() + s.slice(1).toLowerCase() }))
-    selectedChannels.forEach(c => tags.push({ id: `channel-${c}`, label: 'Channel', value: c.charAt(0).toUpperCase() + c.slice(1).toLowerCase() }))
     selectedRecipientTypes.forEach(r => tags.push({ id: `recipient-${r}`, label: 'Recipient Type', value: r.charAt(0).toUpperCase() + r.slice(1).toLowerCase() }))
     
     selectedTemplateIds.forEach(t => {
@@ -91,11 +88,10 @@ export function LogsTab() {
     if (endDate) tags.push({ id: 'enddate', label: 'To Date', value: endDate })
 
     return tags
-  }, [selectedStatuses, selectedChannels, selectedRecipientTypes, selectedTemplateIds, startDate, endDate])
+  }, [selectedStatuses, selectedRecipientTypes, selectedTemplateIds, startDate, endDate])
 
   const handleRemoveFilter = (id: string) => {
     if (id.startsWith('status-')) setSelectedStatuses([])
-    if (id.startsWith('channel-')) setSelectedChannels([])
     if (id.startsWith('recipient-')) setSelectedRecipientTypes([])
     if (id.startsWith('template-')) setSelectedTemplateIds([])
     if (id === 'startdate') setStartDate('')
@@ -105,7 +101,6 @@ export function LogsTab() {
 
   const handleClearAllFilters = () => {
     setSelectedStatuses([])
-    setSelectedChannels([])
     setSelectedRecipientTypes([])
     setSelectedTemplateIds([])
     setStartDate('')
@@ -172,7 +167,7 @@ export function LogsTab() {
         {log.subject ? (
           <span className="font-medium text-slate-800">{log.subject}</span>
         ) : (
-          <span className="text-slate-400 italic">No Subject (WhatsApp)</span>
+          <span className="text-slate-400 italic">No Subject</span>
         )}
         <span className="block text-xs text-slate-400 truncate mt-0.5">
           {log.body}
@@ -245,7 +240,6 @@ export function LogsTab() {
           onApply={() => setPage(1)}
           filters={{
             selectedStatuses, setSelectedStatuses,
-            selectedChannels, setSelectedChannels,
             selectedRecipientTypes, setSelectedRecipientTypes,
             selectedTemplateIds, setSelectedTemplateIds,
             startDate, setStartDate,

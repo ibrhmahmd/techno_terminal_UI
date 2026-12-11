@@ -15,7 +15,7 @@ interface PaymentDetailsDialogProps {
   isLoading: boolean
   isSendingReceipt: boolean
   onClose: () => void
-  onSendReceipt: (paymentId: number, method: 'whatsapp' | 'email') => Promise<{ success: boolean; message: string }>
+  onSendReceipt: (paymentId: number, method: 'email') => Promise<{ success: boolean; message: string }>
 }
 
 export function PaymentDetailsDialog({
@@ -57,7 +57,7 @@ export function PaymentDetailsDialog({
     }
   }
 
-  const handleSendReceipt = async (method: 'whatsapp' | 'email') => {
+  const handleSendReceipt = async (method: 'email') => {
     if (!payment) return
 
     const result = await onSendReceipt(payment.id, method)
@@ -292,14 +292,6 @@ export function PaymentDetailsDialog({
               <div className="relative flex-1">
                 {showSendOptions ? (
                   <div className="flex gap-2">
-                    <ActionButton
-                      onClick={() => handleSendReceipt('whatsapp')}
-                      disabled={isSendingReceipt || !payment.parent.phone}
-                      variant="primary"
-                      className="flex-1"
-                    >
-                      {isSendingReceipt ? 'Sending...' : 'WhatsApp'}
-                    </ActionButton>
                     <ActionButton
                       onClick={() => handleSendReceipt('email')}
                       disabled={isSendingReceipt || !payment.parent.full_name}

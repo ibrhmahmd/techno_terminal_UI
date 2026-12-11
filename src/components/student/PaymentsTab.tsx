@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CreditCard, ArrowUpRight, FileDown, MessageCircle } from 'lucide-react'
+import { CreditCard, ArrowUpRight, FileDown } from 'lucide-react'
 import type { StudentBalance } from '../../api/crm/students/types/finance'
 import type { PaymentListItem } from '../../api/crm/students/types/payments'
 import { LoadingSpinner } from '../common'
@@ -55,11 +55,6 @@ export function PaymentsTab({ studentId, balance, loading: balanceLoading, error
     if (payment.receipt_id) {
       await downloadReceipt(payment.receipt_id)
     }
-  }
-
-  const handleSendWhatsApp = async (payment: PaymentListItem, e: React.MouseEvent) => {
-    e.stopPropagation()
-    await sendReceipt(payment.id, 'whatsapp')
   }
 
   const getStatusColor = (status: string) => {
@@ -171,13 +166,6 @@ export function PaymentsTab({ studentId, balance, loading: balanceLoading, error
             title="Download PDF"
           >
             <FileDown className="w-4 h-4" />
-          </button>
-          <button
-            onClick={(e) => handleSendWhatsApp(payment, e)}
-            className="p-1.5 text-slate-400 hover:text-green-600 rounded-lg hover:bg-green-50 transition-colors"
-            title="Send via WhatsApp"
-          >
-            <MessageCircle className="w-4 h-4" />
           </button>
         </div>
       )

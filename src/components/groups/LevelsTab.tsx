@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { BookOpen, GraduationCap, CheckCircle, XCircle, AlertCircle, Edit3, FileDown, MessageCircle, Calendar, Trash2 } from 'lucide-react'
+import { BookOpen, GraduationCap, CheckCircle, XCircle, AlertCircle, Edit3, FileDown, Calendar, Trash2 } from 'lucide-react'
 import type { LevelDetailDTO, LevelPaymentsDTO, CourseInfoDTO, InstructorInfoDTO, PaymentDetailDTO } from '../../api/academics'
 import { LevelSelector } from './detail/LevelSelector'
 import { useGroupAttendance } from '../../hooks/useGroupAttendance'
@@ -8,7 +8,6 @@ import { AttendanceGrid } from '../attendance/AttendanceGrid'
 import { transformRoster, transformSessions } from '../../utils/attendanceTransforms'
 import { LoadingSpinner } from '../common/LoadingSpinner'
 import { downloadReceiptPdf } from '../../api/finance/receipts'
-import { sendReceiptToStudent } from '../../api/crm/students/payments'
 import { useToast } from '../common/useToast'
 import { formatDate } from '../../utils/formatting'
 import { useAuthStore } from '../../store/authStore'
@@ -16,7 +15,6 @@ import { useGroupMutations } from '../../hooks/useGroupMutations'
 import { EditGroupLevelDialog } from './detail/EditGroupLevelDialog'
 import { ConfirmDialog } from '../common/ConfirmDialog'
 import { extractErrorMessage } from '../../utils/apiErrors'
-import i18n from '../../i18n'
 
 const formatCurrency = (amount: number) => {
   return `${amount.toLocaleString()} EGP`
@@ -26,7 +24,6 @@ function LevelPaymentsPanel({ payments }: { payments: LevelPaymentsDTO['payments
   const { t } = useTranslation('groups')
   const { showToast } = useToast()
   const [downloadingId, setDownloadingId] = useState<number | null>(null)
-  const [sendingId, setSendingId] = useState<number | null>(null)
 
   if (!payments || payments.length === 0) {
     return (
@@ -58,23 +55,6 @@ function LevelPaymentsPanel({ payments }: { payments: LevelPaymentsDTO['payments
       showToast(extractErrorMessage(err), 'error')
     } finally {
       setDownloadingId(null)
-    }
-  }
-
-  const handleSendWhatsApp = async (payment: PaymentDetailDTO, e: React.MouseEvent) => {
-    e.stopPropagation()
-    setSendingId(payment.payment_id)
-    try {
-      const result = await sendReceiptToStudent(payment.payment_id, 'whatsapp')
-      if (result.success) {
-        showToast(result.message || 'Receipt sent via WhatsApp successfully', 'success')
-      } else {
-        showToast(result.message || i18n.t('common:errors.sendWhatsapp'), 'error')
-      }
-    } catch (err) {
-      showToast(extractErrorMessage(err), 'error')
-    } finally {
-      setSendingId(null)
     }
   }
 
@@ -120,14 +100,6 @@ function LevelPaymentsPanel({ payments }: { payments: LevelPaymentsDTO['payments
                     title={t('levelsTab.download_pdf')}
                   >
                     <FileDown className="w-4 h-4" aria-hidden="true" />
-                  </button>
-                  <button
-                    onClick={(e) => handleSendWhatsApp(payment, e)}
-                    disabled={sendingId === payment.payment_id}
-                    className="p-1.5 text-slate-400 hover:text-green-600 rounded-lg hover:bg-green-50 transition-colors disabled:opacity-50"
-                    title={t('levelsTab.send_whatsapp')}
-                  >
-                    <MessageCircle className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </div>
               )}
