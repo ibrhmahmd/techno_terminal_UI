@@ -6,10 +6,9 @@ import { StatWidget } from './StatWidget'
 import { Modal } from '../common'
 import { StudentForm } from '../crm/StudentForm'
 import { useCreateStudent } from '../../hooks/useDirectory'
-import { linkParentToStudent } from '../../api/crm'
+import { runStudentFollowUps } from '../../hooks/directory/studentFollowUps'
 import { useToast } from '../common/useToast'
 import type { ParentListItem, CreateStudentDTO, StudentStatus } from '../../api/crm'
-import { logActivity } from '../../api/crm/students/activity'
 
 interface QuickActionsGridProps {
   todaySessionCount: number
@@ -33,28 +32,17 @@ export function QuickActionsGrid({ todaySessionCount }: QuickActionsGridProps) {
     status: StudentStatus,
     initialActivity?: { activity_type: string; description: string }
   ) => {
+    let newStudent
     try {
-      const newStudent = await createStudentMutation.mutateAsync({
-        ...data,
-        status,
-      })
-
-      if (selectedParent) {
-        await linkParentToStudent(newStudent.id, selectedParent.id)
-      }
-
-      if (initialActivity && initialActivity.description) {
-        await logActivity(newStudent.id, {
-          activity_type: initialActivity.activity_type,
-          description: initialActivity.description,
-        })
-      }
-
-      showToast(t('quick_actions.student_registered_success'), 'success')
-      setIsQuickRegisterOpen(false)
+      newStudent = await createStudentMutation.mutateAsync({ ...data, status })
     } catch {
       showToast(t('quick_actions.student_register_failed'), 'error')
+      return
     }
+
+    const { warning } = await runStudentFollowUps(newStudent.id, selectedParent?.id ?? null, initialActivity)
+    showToast(warning ?? t('quick_actions.student_registered_success'), warning ? 'error' : 'success')
+    setIsQuickRegisterOpen(false)
   }
 
   return (

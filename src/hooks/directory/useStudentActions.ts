@@ -19,7 +19,7 @@ import {
   type UpdateStudentDTO,
   type StudentStatus,
 } from '../../api/crm'
-import { logActivity } from '../../api/crm/students/activity'
+import { runStudentFollowUps } from './studentFollowUps'
 import i18n from '../../i18n'
 
 interface UseStudentActionsReturn {
@@ -65,33 +65,27 @@ export function useStudentActions(
     ) => {
       setIsLoading(true)
       try {
-        const newStudent = await createStudentMutation.mutateAsync({
-          ...data,
-          status,
-        })
+        let newStudent
+        try {
+          newStudent = await createStudentMutation.mutateAsync({ ...data, status })
+        } catch (err: unknown) {
+          // Only a failed create keeps the modal open for a retry.
+          showToast(extractErrorMessage(err), 'error')
+          return
+        }
 
-        const postCreationCalls: Promise<unknown>[] = []
-        if (selectedParent) {
-          postCreationCalls.push(linkParentToStudent(newStudent.id, selectedParent.id))
-        }
-        if (initialActivity && initialActivity.description) {
-          postCreationCalls.push(logActivity(newStudent.id, {
-            activity_type: initialActivity.activity_type,
-            description: initialActivity.description,
-          }))
-        }
-        await Promise.all(postCreationCalls)
-        if (selectedParent) {
+        const { parentLinked, warning } = await runStudentFollowUps(
+          newStudent.id,
+          selectedParent?.id ?? null,
+          initialActivity,
+        )
+        if (parentLinked) {
           queryClient.invalidateQueries({ queryKey: queryKeys.directory.parents.all })
         }
 
-        showToast('Student created successfully', 'success')
+        showToast(warning ?? i18n.t('directory:toast.student_created'), warning ? 'error' : 'success')
         closeCreateModal()
         clearSearch()
-      } catch (err: unknown) {
-        const message = extractErrorMessage(err)
-
-        showToast(message, 'error')
       } finally {
         setIsLoading(false)
       }
