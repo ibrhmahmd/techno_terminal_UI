@@ -1,0 +1,2235 @@
+{
+ "baseline_summary": "56 patterns merged from 74 findings across 5 areas: 19 high, 25 medium, 12 low. Every input finding was used at least once. The canonical rule comes from docs/design/DESIGN.md where it speaks; otherwise from AGENTS.md (logical RTL utilities, icon-flip-rtl, z-[60] overlays, extractErrorMessage), then from shared primitives in src/components/common (Modal used by 29 files, ConfirmDialog 9, LoadingSpinner 58, useToast 23-26, EmptyState 14, ErrorState 7, PageHeader 6, SearchBar 3, ActionButton 10 call sites against 384 raw buttons), then from majority counts. To fit the output size, each pattern lists up to 4 representative occurrences. The canonical field gives the total count. The full deduplicated occurrence lists, with original notes, are at /tmp/claude-1000/s/539018521854/scratchpad/merge/patterns.json (same ids and order). The builder script is /tmp/claude-1000/s/539018521854/scratchpad/merge/build.py with pats.py. Merge decisions: (1) Shared z-[60] for Modal is merged with porting hand-rolled overlays (UX-03), because porting is what fixes their z-index. (2) Inline form errors with role=alert (UX-09), load-error ErrorState (UX-20), the error token palette (UX-26) and extractErrorMessage (UX-49) stay separate: combined they exceed 25 occurrences and need different fixes. (3) Page-header h1, gutter and max-width findings merged into UX-23. Sticky headers (UX-34) stay separate. (4) The currency-overlap finding merged with the physical input adornments (UX-06), since it is the same swap. (5) Toast contrast was split out of the slate-400 finding and merged with error-toast timing (UX-12, one file). (6) Text-align (UX-27) and margins/space-x (UX-45) stay separate: 32 occurrences combined. Near-duplicate lines (same block, within 3-5 lines) were collapsed in UX-02 and UX-24.",
+ "doc_conflicts": [
+  "Sticky navigation: DESIGN.md l.25 asks for `surface` at 80% opacity with a 20px backdrop blur. Every sticky header in the app is solid bg-white with border-b border-slate-200. Decision needed: adopt the glass header or drop the rule.",
+  "No-Line rule: DESIGN.md l.11 bans 1px section borders. Yet design-system.html's own sample cards are `bg-white rounded border border-slate-200`, its sidebar uses slate-500 and hover:bg-slate-50, and the code follows the HTML (border-slate-200 420 uses in 133 files vs border-outline-variant 16). Decision needed: is the border+shadow card the standard?",
+  "Sidebar: design-system.html l.60-77 shows a light sidebar of <a> links with the active item as bg-secondary/5, text-secondary and border-r-2. The app Sidebar is a dark bg-primary-container column of <button>s with a secondary-container active item. DESIGN.md is silent. Decision needed on which sidebar is canonical.",
+  "Button radius: DESIGN.md asks for md = 0.375rem. tailwind.config.js remaps rounded-lg to 0.25rem and leaves rounded-md at 0.375rem. The code majority is rounded-lg (0.25rem; ActionButton md and 49 of 75 bg-secondary buttons), and the spec value is also written as rounded-md (87) and rounded-[6px] (108). Decision needed: pick one radius token.",
+  "Modals: DESIGN.md \u00a72/\u00a74 asks for glassmorphism (surface 80%, 20px blur) and the ambient shadow 0 12px 40px rgba(11,28,48,.06). common/Modal uses bg-white rounded-xl shadow-xl over bg-black/50 backdrop-blur-sm, and its header and footer use border-b/border-t dividers that DESIGN forbids. Decision needed.",
+  "Tables: DESIGN.md asks for no dividers and a surface_container_low header. No table meets this; DataTable uses a sticky bg-slate-50/80 header. Decision needed.",
+  "Missing tokens: DESIGN.md names secondary-fixed (#89f5e7; config has secondary-container #86f2e4), tertiary, tertiary-container, on-error-container and surface-variant, none of which exist in tailwind.config.js. The documented Debt chip (error_container + on_error_container) cannot be built. Decision: add the tokens or amend the doc.",
+  "Status chips: DESIGN.md \u00a75 says Active/Paid = secondary-container. The code majority for active is bg-green-100 text-green-700 (8 maps). Decide before UX-21.",
+  "Error palette: DESIGN.md says error_container. The code majority is Tailwind red (bg-red-50 85 uses in 59 files, text-red-* 218), and danger buttons are bg-red-600 (~10) vs bg-error (2). Decide before UX-26 and UX-22.",
+  "Neutrals: DESIGN.md asks for on-surface / on-surface-variant / outline-variant. slate-* appears in 199 of 227 files (text-slate-500 480, text-slate-900 77 vs text-on-surface 417). Decide whether slate is accepted before UX-46 step 2.",
+  "DESIGN.md 'spacing-3 = 0.6rem' and the 'Ghost Input' (bottom border only, l.54) match no Tailwind token and nothing in the code; all inputs are fully bordered. Decision: drop or implement.",
+  "rounded-full is remapped to 0.75rem in tailwind.config.js, so large circles render as squircles. Neither doc says whether that is intended (UX-54). design-system.html only sets borderRadius.DEFAULT and has no type scale."
+ ],
+ "patterns": [
+  {
+   "id": "UX-01",
+   "title": "Nav surfaces ignore role guards and disagree on items and active state",
+   "severity": "high",
+   "areas": [
+    "nav"
+   ],
+   "why": "Instructors see Directory, Finance and New enrollment entry points that InstructorBlockedRoute bounces to /dashboard. The nav surfaces keep separate item lists and different isActive rules, so detail pages such as /students/:id highlight no item.",
+   "canonical": "Role-filtered nav as in Sidebar.tsx:64-78 and MobileNavSheet.tsx:61-71 (2 of 4 surfaces). Target is one shared nav config.",
+   "occurrences": [
+    {
+     "file": "src/components/layout/BottomNav.tsx",
+     "line": 16,
+     "note": "/directory (and /finance at 17) tab in PRIMARY_TABS for every role; both are InstructorBlockedRoute paths (App.tsx:113-116)"
+    },
+    {
+     "file": "src/components/dashboard/TopNavbar.tsx",
+     "line": 28,
+     "note": "New enrollment CTA navigates to /enrollments, no role check"
+    },
+    {
+     "file": "src/components/dashboard/QuickActionsGrid.tsx",
+     "line": 77,
+     "note": "Finance quick action navigates to /finance unconditionally; rendered on DashboardPage:143"
+    },
+    {
+     "file": "src/components/layout/Sidebar.tsx",
+     "line": 53,
+     "note": "prefix isActive; no /students item exists (student detail sits under /directory), so /students/:id highlights nothing"
+    }
+   ],
+   "fix_sketch": "Create src/components/layout/nav.ts with NAV_ITEMS {path, icon, labelKey, roles, matches[]}, canAccess(path, role) mirroring the App.tsx guards, and one isActive(). Use it in Sidebar, BottomNav, MobileNavSheet, the TopNavbar CTA, QuickActionsGrid, MobileDashboardFAB and the student/parent back targets.",
+   "screenshot_check": "/dashboard and /students/:id, instructor, 390 and 1440, en",
+   "merged_from": [
+    "nav: Instructor sees navigation that silently redirects",
+    "nav: Desktop and mobile nav item sets drift"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "All claims hold. Line numbers were off by 1: BottomNav /directory is at 16 (15 is /groups), the TopNavbar onClick is at 28, the QuickActionsGrid onClick is at 77. Sidebar and MobileNavSheet both use startsWith for isActive (MobileNavSheet:58). Sidebar has no /students entry, so 'misses /students/:id' is accurate. The '18 occurrences' total was not recounted."
+  },
+  {
+   "id": "UX-02",
+   "title": "Destructive actions: some fire with no confirm, the rest confirm four different ways",
+   "severity": "high",
+   "areas": [
+    "components",
+    "a11y_feedback"
+   ],
+   "why": "Removing a team member, unlinking a parent and deleting a notification recipient happen in one click with no undo. Other deletes use a native confirm(), a Modal with a hand-made footer, a raw overlay, or ConfirmDialog.",
+   "canonical": "common/ConfirmDialog variant=danger (role=alertdialog), used in 9 files (11 <ConfirmDialog> usages).",
+   "occurrences": [
+    {
+     "file": "src/pages/TeamDetailPage.tsx",
+     "line": 404,
+     "note": "remove member, handleRemoveMember (183) calls removeMember directly, no confirm"
+    },
+    {
+     "file": "src/components/crm/LinkParentModal.tsx",
+     "line": 191,
+     "note": "unlink parent, handleUnlinkParent (83) has no confirm"
+    },
+    {
+     "file": "src/components/notifications/tabs/AdminSettingsTab.tsx",
+     "line": 250,
+     "note": "deleteRecipient.mutate on click, no confirm"
+    },
+    {
+     "file": "src/components/tasks/SubtaskChecklist.tsx",
+     "line": 31,
+     "note": "window.confirm with hardcoded English text"
+    },
+    {
+     "file": "src/components/tasks/CommentsFeed.tsx",
+     "line": 28,
+     "note": "window.confirm"
+    },
+    {
+     "file": "src/pages/StudentDetailPage.tsx",
+     "line": 361,
+     "note": "delete confirm built from Modal"
+    }
+   ],
+   "fix_sketch": "Put every destructive action behind <ConfirmDialog variant=\"danger\" disabled={isPending}>. Add confirms where none exist. Replace the 2 window.confirm calls, the Modal+footer confirms and the raw-overlay confirms. Add a 'success' variant for the StaffPage restore.",
+   "screenshot_check": "/teams/:id remove member; /tasks drawer subtask delete (ar); /students/:id delete; admin 1440",
+   "merged_from": [
+    "components: Destructive actions fire with no confirm",
+    "a11y_feedback: Destructive actions confirm four ways",
+    "components: Confirmations bypass ConfirmDialog"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "Every cited line checked out. I added the AdminSettingsTab:250 recipient delete and CommentsFeed:28 window.confirm; the 'why' already mentioned both, they were just missing from occurrences. There are exactly 2 window.confirm calls. ConfirmDialog has 9 importing files and 11 JSX usages; '16 occurrences' was the pattern total, not a usage count. The 7 Modal-footer and 3 raw-overlay counts were not recounted."
+  },
+  {
+   "id": "UX-03",
+   "title": "Overlays bypass common/Modal: missing dialog semantics and stacked under BottomNav",
+   "severity": "high",
+   "areas": [
+    "components",
+    "a11y_feedback",
+    "rtl_mobile"
+   ],
+   "why": "Hand-rolled overlays pick their own styling, and several lack a dialog role, Escape or a focus trap. Modal, ConfirmDialog and most overlays sit at z-50, level with the BottomNav, so on mobile it can cover their Save/Confirm footers.",
+   "canonical": "common/Modal.tsx (17 importing files: dialog role, trap, Escape, focus restore). AGENTS.md section 5 says z-[60]; only 2 fixed-inset overlays use z-[60] (3 more use z-[70]).",
+   "occurrences": [
+    {
+     "file": "src/components/finance/CreateReceiptPanel.tsx",
+     "line": 598,
+     "note": "payment confirm overlay: no role, Escape or trap (it is z-[70], so it does sit above BottomNav)"
+    },
+    {
+     "file": "src/components/finance/ReceiptDetailPanel.tsx",
+     "line": 27,
+     "note": "has role=dialog/aria-modal, but no Escape and no focus trap; root z-50"
+    },
+    {
+     "file": "src/components/common/Modal.tsx",
+     "line": 73,
+     "note": "shared root z-50"
+    },
+    {
+     "file": "src/components/tasks/TaskDetailDrawer.tsx",
+     "line": 77,
+     "note": "backdrop z-40, below BottomNav z-50"
+    }
+   ],
+   "fix_sketch": "Raise the Modal.tsx and ConfirmDialog.tsx roots and the TaskDetailDrawer to z-[60]. Port EditGroupDialog, EditGroupLevelDialog, ProgressLevelDialog, ReceiptDetailPanel and the UsersTab/SessionsActivityTab overlays to <Modal>, deleting their per-file focus traps. Add a closeDisabled prop to Modal. Make the payment confirm a ConfirmDialog.",
+   "screenshot_check": "/groups/:id Edit dialog; /settings Users invite; /tasks drawer; admin 390 en+ar",
+   "merged_from": [
+    "components: Hand-rolled modal overlays",
+    "a11y_feedback: Hand-rolled dialogs miss semantics",
+    "rtl_mobile: Modals share z-50 with BottomNav"
+   ],
+   "verdict": "partially_confirmed",
+   "verify_notes": "Modal has 17 importing files by grep, not 29. CreateReceiptPanel's overlay starts at 598, not 599, and it is z-[70], so it is not hidden by BottomNav; the semantics gap is still real. ReceiptDetailPanel does have role=dialog, so only the Escape and focus-trap claims hold. A same-z-index sibling stacks by DOM order, so whether BottomNav actually covers Modal needs the screenshot. The '3 of 15' figure is really 2 at z-[60] plus 3 at z-[70]."
+  },
+  {
+   "id": "UX-04",
+   "title": "Mutations that fail silently",
+   "severity": "high",
+   "areas": [
+    "a11y_feedback"
+   ],
+   "why": "When a subtask, comment, time log, task status or notification recipient change fails, the user sees nothing. The recipient modal closes before the save resolves, so the typed input is lost.",
+   "canonical": "showToast(... extractErrorMessage(err) ..., 'error') in about 13 files; the modal stays open until success (EditEnrollmentModal.tsx:63-66 awaits the mutation and then calls onClose).",
+   "occurrences": [
+    {
+     "file": "src/components/tasks/SubtaskChecklist.tsx",
+     "line": 25,
+     "note": "addMutation onSuccess only; toggle (20) and delete also have no error handling"
+    },
+    {
+     "file": "src/components/tasks/TaskDetailDrawer.tsx",
+     "line": 71,
+     "note": "status change, no onError"
+    },
+    {
+     "file": "src/components/notifications/tabs/AdminSettingsTab.tsx",
+     "line": 277,
+     "note": "setIsRecipientModalOpen(false) runs right after mutate(), before the result"
+    },
+    {
+     "file": "src/hooks/useTasks.ts",
+     "line": 34,
+     "note": "8 useMutation hooks (34-107), none with onError"
+    }
+   ],
+   "fix_sketch": "Add a MutationCache onError in src/lib/queryClient.ts that toasts extractErrorMessage(err) unless meta.silent is set. In AdminSettingsTab, close the modal only in onSuccess.",
+   "screenshot_check": "code-only (needs a forced failure); /tasks drawer, /notifications admin settings",
+   "merged_from": [
+    "a11y_feedback: Mutations that fail silently"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "Behavior is confirmed. The canonical count was overstated: about 13 files pair showToast/'error' with extractErrorMessage, not 26. TaskDetailDrawer mutate is at 71 (70 is the handler line). There is no MutationCache in the code yet."
+  },
+  {
+   "id": "UX-05",
+   "title": "Toggle switches break in RTL",
+   "severity": "high",
+   "areas": [
+    "rtl_mobile"
+   ],
+   "why": "In Arabic the switch knob starts on the ON side and slides out of the track when switched on. Two of these switches set the substitute instructor and enrollment migration, so a misread state leads to a wrong action.",
+   "canonical": "AGENTS.md section 2 logical layout; 0 of 5 switches are RTL-safe (no rtl: variants anywhere in src).",
+   "occurrences": [
+    {
+     "file": "src/components/groups/detail/AddSessionDialog.tsx",
+     "line": 413,
+     "note": "translate-x-5 knob"
+    },
+    {
+     "file": "src/components/attendance/EditSessionModal.tsx",
+     "line": 320,
+     "note": "translate-x-5 knob"
+    },
+    {
+     "file": "src/components/groups/detail/ProgressLevelDialog.tsx",
+     "line": 345,
+     "note": "translate-x-4 knob (auto_migrate_enrollments)"
+    },
+    {
+     "file": "src/components/groups/detail/ProgressLevelDialog.tsx",
+     "line": 377,
+     "note": "translate-x-4 knob (complete_current_level)"
+    },
+    {
+     "file": "src/components/notifications/tabs/AdminSettingsTab.tsx",
+     "line": 158,
+     "note": "peer-checked:after:translate-x-full with after:left-[2px], not mirrored"
+    }
+   ],
+   "fix_sketch": "Extract one <Switch> (after:start-[2px] with rtl:-translate-x-*) and use it in all 5 places, or add rtl:-translate-x-N next to each translate-x-N.",
+   "screenshot_check": "/groups/:id Add Session and Progress Level dialogs, admin, 1440+390, ar vs en",
+   "merged_from": [
+    "rtl_mobile: Toggle switches wrong in RTL"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "All lines are exact. I added the 5th switch (ProgressLevelDialog:377), which the count included but the list omitted. grep finds no rtl: variants in src."
+  },
+  {
+   "id": "UX-06",
+   "title": "Input adornments use physical sides: EGP overlaps the amount in RTL",
+   "severity": "high",
+   "areas": [
+    "rtl_mobile"
+   ],
+   "why": "On the receipt form the EGP label is pinned right while the padding is logical (pe-12), so in Arabic it sits over the amount being charged. More inputs put icons, suffixes and the password eye on physical sides.",
+   "canonical": "start-N/end-N with ps-N/pe-N, used by adornments in StudentCombobox, GroupCombobox and ModifyEnrollmentPanel.",
+   "occurrences": [
+    {
+     "file": "src/components/finance/CreateReceiptPanel.tsx",
+     "line": 445,
+     "note": "currency span right-3.5 vs input pe-12 (435)"
+    },
+    {
+     "file": "src/components/finance/CreateReceiptPanel.tsx",
+     "line": 486,
+     "note": "EGP right-3.5 vs input pe-12 (484)"
+    },
+    {
+     "file": "src/pages/LoginPage.tsx",
+     "line": 172,
+     "note": "password eye right-2.5"
+    },
+    {
+     "file": "src/components/enrollments/EditEnrollmentModal.tsx",
+     "line": 108,
+     "note": "EGP right-3 with pl-3 pr-10 (106); consistent physical, so no overlap, but not mirrored in RTL"
+    }
+   ],
+   "fix_sketch": "Mechanical swap on the listed lines: right-N\u2192end-N, left-N\u2192start-N, pl\u2192ps, pr\u2192pe. Start with CreateReceiptPanel:445/486.",
+   "screenshot_check": "/finance create receipt, type 1500, admin, 1440+390, ar",
+   "merged_from": [
+    "rtl_mobile: Currency suffix overlaps in RTL",
+    "rtl_mobile: Input icons use physical sides"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "Lines are exact. EditEnrollmentModal uses physical sides throughout, so it does not overlap; it just doesn't mirror in RTL (lower impact). I did not recount the '21 adornments' and '15 occurrences' totals."
+  },
+  {
+   "id": "UX-07",
+   "title": "SlideToConfirm: chevron flips in RTL but the drag direction does not",
+   "severity": "high",
+   "areas": [
+    "rtl_mobile"
+   ],
+   "why": "In Arabic the payment slider's arrow points left, but only a left-to-right drag works, so users are told to swipe the wrong way to confirm a payment.",
+   "canonical": "Icon direction must match the movement.",
+   "occurrences": [
+    {
+     "file": "src/components/finance/CreateReceipt/SlideToConfirm.tsx",
+     "line": 107,
+     "note": "chevron_right with icon-flip-rtl"
+    },
+    {
+     "file": "src/components/finance/CreateReceipt/SlideToConfirm.tsx",
+     "line": 89,
+     "note": "fill left-0"
+    },
+    {
+     "file": "src/components/finance/CreateReceipt/SlideToConfirm.tsx",
+     "line": 98,
+     "note": "translateX(dragX) always positive"
+    },
+    {
+     "file": "src/components/finance/CreateReceiptPanel.tsx",
+     "line": 667,
+     "note": "only production consumer"
+    }
+   ],
+   "fix_sketch": "Smallest fix: remove icon-flip-rtl at SlideToConfirm.tsx:107. Fuller fix: mirror the fill, the handle and the sign of dragX using direction from settingsStore.",
+   "screenshot_check": "/finance create receipt slider, admin, 390+1440, ar",
+   "merged_from": [
+    "rtl_mobile: SlideToConfirm drag direction in RTL"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "All lines are exact. The only other importer is src/tests/SlideToConfirm.test.tsx."
+  },
+  {
+   "id": "UX-08",
+   "title": "LoadingSpinner size=lg is invisible (border-3 not generated)",
+   "severity": "high",
+   "areas": [
+    "tokens"
+   ],
+   "why": "Tailwind v3 does not generate border-3 and the config adds no borderWidth. Preflight sets the border width to 0, so the large spinner draws nothing. Every lazy route load and the student payments views show a blank area and look frozen.",
+   "canonical": "Border widths that exist: border-2 or border-4.",
+   "occurrences": [
+    {
+     "file": "src/components/common/LoadingSpinner.tsx",
+     "line": 10,
+     "note": "lg uses border-3"
+    },
+    {
+     "file": "src/App.tsx",
+     "line": 82,
+     "note": "Suspense fallback lg spinner"
+    },
+    {
+     "file": "src/components/student/PaymentsTab.tsx",
+     "line": 181,
+     "note": "lg spinner"
+    },
+    {
+     "file": "src/components/student/PaymentDetailsDialog.tsx",
+     "line": 98,
+     "note": "lg spinner"
+    }
+   ],
+   "fix_sketch": "Change border-3 to border-4 at LoadingSpinner.tsx:10.",
+   "screenshot_check": "Any route on first navigation with a throttled network, admin, 1440",
+   "merged_from": [
+    "tokens: LoadingSpinner lg border-3 invisible"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "tailwind.config.js has no borderWidth extension, and no CSS defines .border-3. All lines are exact."
+  },
+  {
+   "id": "UX-09",
+   "title": "Inline error banners not announced (no role=alert)",
+   "severity": "high",
+   "areas": [
+    "a11y_feedback"
+   ],
+   "why": "After a failed submit the error shows visually, but screen readers never announce it, so blind users don't know the save failed (WCAG 4.1.3).",
+   "canonical": "role=alert as in LoginPage.tsx:118, GroupsPage.tsx:294, GroupForm.tsx:128 (22 role=alert in src).",
+   "occurrences": [
+    {
+     "file": "src/components/certificates/CertificateForm.tsx",
+     "line": 320,
+     "note": "no role"
+    },
+    {
+     "file": "src/components/courses/CourseForm.tsx",
+     "line": 101,
+     "note": "no role; icon also lacks aria-hidden"
+    },
+    {
+     "file": "src/pages/TeamDetailPage.tsx",
+     "line": 376,
+     "note": "6 error blocks (310, 375, 560, 595, 660, 802), none with a role"
+    },
+    {
+     "file": "src/pages/StaffPage.tsx",
+     "line": 176,
+     "note": "uses common/ErrorState, which has no role; fix ErrorState itself"
+    }
+   ],
+   "fix_sketch": "Create common/FormError({message}) with role=alert and the error-token styling (UX-26), then swap it into every {error && <div>} block. Add role=alert to ErrorState.",
+   "screenshot_check": "code-only; banner visible on /courses create with an empty name, admin, 1440",
+   "merged_from": [
+    "a11y_feedback: Inline error banners not announced"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "TeamDetailPage has 6 error blocks, not 5. StaffPage:175 renders ErrorState rather than an inline div, so the fix belongs in ErrorState.tsx. I did not recount the 12-of-48 ratio; src has 22 role=alert in total."
+  },
+  {
+   "id": "UX-10",
+   "title": "Form controls whose visible label is not associated",
+   "severity": "high",
+   "areas": [
+    "a11y_feedback"
+   ],
+   "why": "Many controls have a sibling label with no htmlFor/id, or only a placeholder. Screen readers announce them as 'edit text', and clicking the label does nothing.",
+   "canonical": "<label htmlFor> + id, or aria-label (htmlFor appears in 35 files).",
+   "occurrences": [
+    {
+     "file": "src/components/crm/LogActivityModal.tsx",
+     "line": 288,
+     "note": "13 controls, 0 htmlFor in file"
+    },
+    {
+     "file": "src/components/staff/EmployeeForm/PersonalInfoSection.tsx",
+     "line": 27,
+     "note": "6 of 7 controls unassociated (only is_graduate has id)"
+    },
+    {
+     "file": "src/components/enrollments/EnrollPanel.tsx",
+     "line": 227,
+     "note": "3 controls, 0 htmlFor/aria-label"
+    },
+    {
+     "file": "src/components/crm/LogActivityModal.tsx",
+     "line": 557,
+     "note": "icon-only Trash2 button, no aria-label"
+    }
+   ],
+   "fix_sketch": "Use useId() per field with htmlFor/id; add aria-label to placeholder-only inputs and to the LogActivityModal:557 button.",
+   "screenshot_check": "code-only; Playwright getByLabel on /staff, /enrollments, admin, 1440",
+   "merged_from": [
+    "a11y_feedback: Form labels not associated"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "The cited files hold. The LogActivityModal select starts at 288 (286 is the label text). I did not recount the global 53 / 166-of-219 figures."
+  },
+  {
+   "id": "UX-11",
+   "title": "Low-contrast text-slate-400 on real text",
+   "severity": "high",
+   "areas": [
+    "a11y_feedback"
+   ],
+   "why": "slate-400 (#94a3b8) on white is 2.56:1 (AA needs 4.5:1). It is used for hints, metadata, labels and empty-state lines.",
+   "canonical": "text-on-surface-variant (#45464d, ~9:1) or text-slate-500 (4.76:1, 480 uses). text-slate-400 has 236 uses in total.",
+   "occurrences": [
+    {
+     "file": "src/components/staff/shared/FieldLabel.tsx",
+     "line": 24,
+     "note": "shared fallback text"
+    },
+    {
+     "file": "src/components/finance/CreateReceiptPanel.tsx",
+     "line": 398,
+     "note": "7 uses in file"
+    },
+    {
+     "file": "src/components/notifications/tabs/LogsTab.tsx",
+     "line": 172,
+     "note": "10 uses in file"
+    },
+    {
+     "file": "src/components/directory/StudentCard.tsx",
+     "line": 61,
+     "note": "card metadata"
+    }
+   ],
+   "fix_sketch": "Codemod text-slate-400 to text-on-surface-variant on xs/sm text; icons and placeholders can stay.",
+   "screenshot_check": "/tasks drawer empty comments, admin, 1440, en",
+   "merged_from": [
+    "a11y_feedback: Low-contrast slate-400 and toasts"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "Lines are exact. Per-file counts were low: CreateReceiptPanel has 7 (not 5) and LogsTab has 10 (not 5). There are 236 slate-400 uses in total, some of them icons."
+  },
+  {
+   "id": "UX-12",
+   "title": "Global toast: failing contrast, polite role and 3s timeout for errors",
+   "severity": "high",
+   "areas": [
+    "a11y_feedback"
+   ],
+   "why": "Every toast is white text on green-500, red-500 or blue-500 (about 2.3-3.8:1), which fails AA. Error toasts are also role=status and vanish after 3 s, before long messages can be read.",
+   "canonical": "bg-secondary / bg-error / bg-inverse-surface tokens (exist in tailwind.config.js); errors use role=alert and stay visible.",
+   "occurrences": [
+    {
+     "file": "src/components/common/Toast.tsx",
+     "line": 24,
+     "note": "green/red/blue-500 bgs"
+    },
+    {
+     "file": "src/components/common/Toast.tsx",
+     "line": 38,
+     "note": "role=status for all"
+    },
+    {
+     "file": "src/components/common/Toast.tsx",
+     "line": 11,
+     "note": "duration=3000 default; ToastHost passes no duration"
+    }
+   ],
+   "fix_sketch": "In Toast.tsx map success to bg-secondary, error to bg-error and info to bg-inverse-surface. Use role alert for errors with an ~8000ms duration (or until dismissed).",
+   "screenshot_check": "Any success toast, e.g. /groups/:id after an edit, admin, 1440+390",
+   "merged_from": [
+    "a11y_feedback: Low-contrast slate-400 and toasts",
+    "a11y_feedback: Error toast polite, 3s"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "All lines are exact. ToastHost (Toast.tsx ~line 64) passes no duration, so every toast uses 3000ms."
+  },
+  {
+   "id": "UX-13",
+   "title": "Row action buttons hand-rolled, some visible only on hover",
+   "severity": "high",
+   "areas": [
+    "rtl_mobile",
+    "components"
+   ],
+   "why": "Some edit/delete icons stay hidden until hover, so touch users can't see them, and in ActivityHistoryTab keyboard users tab onto invisible buttons. Icon size, colour and labelling also vary from row to row.",
+   "canonical": "common/RowActions (5 consumers); otherwise opacity-100 lg:opacity-0 lg:group-hover:opacity-100.",
+   "occurrences": [
+    {
+     "file": "src/components/student/ActivityHistoryTab.tsx",
+     "line": 312,
+     "note": "opacity-0 group-hover only, no focus-visible/focus-within"
+    },
+    {
+     "file": "src/components/tasks/SubtaskChecklist.tsx",
+     "line": 85,
+     "note": "hover/focus-visible only"
+    },
+    {
+     "file": "src/components/tasks/CommentsFeed.tsx",
+     "line": 63,
+     "note": "hover/focus-visible only"
+    },
+    {
+     "file": "src/pages/TeamDetailPage.tsx",
+     "line": 403,
+     "note": "title-only label, no aria-label"
+    }
+   ],
+   "fix_sketch": "Replace the hand-rolled icons with <RowActions visible=\"always\"> (add the prop if missing). At minimum, use the responsive opacity pattern.",
+   "screenshot_check": "/students/:id Activity tab and /tasks drawer, admin, 390",
+   "merged_from": [
+    "rtl_mobile: Hover-only row actions",
+    "components: Row actions not using RowActions"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "The className lines in SubtaskChecklist (85) and CommentsFeed (63) were each off by one. The RowActions consumers are EmployeeCard, CourseCard, ParentCard, GroupCard and StudentCard."
+  },
+  {
+   "id": "UX-14",
+   "title": "Clickable divs, rows and sort headers with no keyboard access",
+   "severity": "high",
+   "areas": [
+    "a11y_feedback"
+   ],
+   "why": "Certificate cards, linked students, related rows and sortable headers respond only to the mouse.",
+   "canonical": "role=button tabIndex=0 with Enter/Space, as in StudentCard.tsx:43-45.",
+   "occurrences": [
+    {
+     "file": "src/components/certificates/CertificateCard.tsx",
+     "line": 44,
+     "note": "div onClick, no tabIndex/onKeyDown"
+    },
+    {
+     "file": "src/pages/ParentDetailPage.tsx",
+     "line": 232,
+     "note": "div onClick"
+    },
+    {
+     "file": "src/components/common/lists/RelatedEntityList.tsx",
+     "line": 66,
+     "note": "shared row div onClick"
+    },
+    {
+     "file": "src/components/common/datatable/FlatTable.tsx",
+     "line": 101,
+     "note": "sortable th onClick, no aria-sort or key handler"
+    }
+   ],
+   "fix_sketch": "Use <button type=\"button\"> or the StudentCard pattern. In FlatTable, wrap the header text in a button and set aria-sort.",
+   "screenshot_check": "code-only; /certificates and /parents/:id, admin, 1440",
+   "merged_from": [
+    "a11y_feedback: Clickable divs with no keyboard"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "The onClick lines are ParentDetailPage:232 (230 is the map line) and RelatedEntityList:66. None of the cited files has onKeyDown; FlatTable only makes the whole table focusable (line 65). I did not check the status-card and receipt-item occurrences."
+  },
+  {
+   "id": "UX-15",
+   "title": "Search inputs hand-rolled: weak accessible name or no focus indicator",
+   "severity": "high",
+   "areas": [
+    "components",
+    "a11y_feedback"
+   ],
+   "why": "Search boxes look different on each page. CoursesHeader relies on the placeholder for its name, and three inputs remove the outline with no ring, so focus is invisible (WCAG 2.4.7).",
+   "canonical": "common/SearchBar (aria-label, focus ring, clear, debounce), only 3 users (StaffPage, DirectoryPage, CertificatesHeader).",
+   "occurrences": [
+    {
+     "file": "src/components/courses/CoursesHeader.tsx",
+     "line": 36,
+     "note": "no aria-label (placeholder only); does have a focus ring"
+    },
+    {
+     "file": "src/components/notifications/tabs/LogsTab.tsx",
+     "line": 229,
+     "note": "focus:outline-none focus:ring-0, no indicator; also physical pl-8/pr-3"
+    },
+    {
+     "file": "src/components/groups/GroupsHeader.tsx",
+     "line": 39,
+     "note": "outline-none, no ring, no focus-within on wrapper"
+    },
+    {
+     "file": "src/components/common/SpyCombobox.tsx",
+     "line": 274,
+     "note": "outline-none, no ring, no focus-within"
+    }
+   ],
+   "fix_sketch": "Replace the CoursesHeader, LogsTab, GroupsHeader, UsersTab and WaitingListPanel searches with <SearchBar> (add value/variant props if needed). Add focus-within:ring-2 ring-secondary/30 to the SpyCombobox wrapper.",
+   "screenshot_check": "/groups and /notifications Logs, Tab into search, admin, 1440",
+   "merged_from": [
+    "components: Hand-rolled search inputs",
+    "a11y_feedback: Search outline removed"
+   ],
+   "verdict": "partially_confirmed",
+   "verify_notes": "CoursesHeader has a placeholder, which accname uses as a fallback name, so 'no accessible name' overstates it; a missing visible or ARIA label is still a weakness. The focus-indicator claims hold, with lines shifted by one or two to the className lines. I did not verify the second unnamed input."
+  },
+  {
+   "id": "UX-16",
+   "title": "Tabs: several visual styles and two pages without tab semantics",
+   "severity": "high",
+   "areas": [
+    "nav"
+   ],
+   "why": "Course and Student detail tabs have no role=tab or aria-selected, so screen readers can't tell which tab is selected. Visually, tabs are metric cards, an underline, or blue pills depending on the page.",
+   "canonical": "CompetitionDetailPage.tsx:172-190 underline: tablist/tab, aria-selected, secondary tokens.",
+   "occurrences": [
+    {
+     "file": "src/pages/CourseDetailPage.tsx",
+     "line": 219,
+     "note": "button tabs, no role/aria-selected anywhere in file"
+    },
+    {
+     "file": "src/components/student/StudentTabs.tsx",
+     "line": 44,
+     "note": "aria-current=page, not tabs"
+    },
+    {
+     "file": "src/pages/CourseDetailPage.tsx",
+     "line": 225,
+     "note": "bg-blue-50 text-blue-700 pills instead of tokens"
+    },
+    {
+     "file": "src/components/reports/molecules/TabNavigation.tsx",
+     "line": 58,
+     "note": "blue segmented track (semantics OK: tablist/tab/aria-selected)"
+    }
+   ],
+   "fix_sketch": "Extract a shared <Tabs> from CompetitionDetailPage and use it in CourseDetailPage, StudentTabs and Reports TabNavigation. Decide separately on MetricsStripCards-as-tabs.",
+   "screenshot_check": "/courses/:id, /students/:id, /reports, admin, 1440",
+   "merged_from": [
+    "nav: Detail-page tabs without semantics",
+    "nav: Seven tab styles"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "The blue-50 class is at line 225, not 223. TabNavigation has correct ARIA; it differs only visually. I did not recount the 'seven styles' claim."
+  },
+  {
+   "id": "UX-17",
+   "title": "Mobile More sheet focusable when closed, no focus management when open",
+   "severity": "high",
+   "areas": [
+    "nav",
+    "a11y_feedback"
+   ],
+   "why": "The closed sheet is only translated off-screen, so its buttons stay in the tab order. When open, it claims aria-modal but never moves or traps focus.",
+   "canonical": "Inert when closed, focus taken and trapped when open, like common/Modal.",
+   "occurrences": [
+    {
+     "file": "src/components/layout/MobileNavSheet.tsx",
+     "line": 96,
+     "note": "closed = translate-y-full only, no inert/aria-hidden"
+    },
+    {
+     "file": "src/components/layout/MobileNavSheet.tsx",
+     "line": 92,
+     "note": "aria-modal=true, never focused"
+    },
+    {
+     "file": "src/components/layout/MobileNavSheet.tsx",
+     "line": 37,
+     "note": "comment says 'Focus trap' but the effect (38-45) only handles Escape"
+    }
+   ],
+   "fix_sketch": "Add inert and aria-hidden when closed. On open, focus the first item and reuse Modal's Tab trap. On close, return focus to the More button.",
+   "screenshot_check": "Any AppLayout page, admin, 390, Tab past BottomNav",
+   "merged_from": [
+    "nav: Mobile More sheet focus",
+    "a11y_feedback: Hand-rolled dialogs miss semantics"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "aria-modal is at line 92. I dropped the separate line-94 'no Tab trap' occurrence because it duplicates the line-37 finding. The file has no focus, inert or Tab handling."
+  },
+  {
+   "id": "UX-18",
+   "title": "Desktop Sidebar: no aria-current, unlabeled nav, icon ligatures read aloud",
+   "severity": "high",
+   "areas": [
+    "nav"
+   ],
+   "why": "Screen-reader users can't tell the active page, and items are read as 'dashboard Dashboard'. Items are buttons, so they can't be opened in a new tab.",
+   "canonical": "BottomNav.tsx:42 aria-current with aria-hidden icons.",
+   "occurrences": [
+    {
+     "file": "src/components/layout/Sidebar.tsx",
+     "line": 95,
+     "note": "nav has no aria-label (file has no aria-* at all)"
+    },
+    {
+     "file": "src/components/layout/Sidebar.tsx",
+     "line": 106,
+     "note": "button, no aria-current"
+    },
+    {
+     "file": "src/components/layout/Sidebar.tsx",
+     "line": 115,
+     "note": "icon span not aria-hidden"
+    },
+    {
+     "file": "src/components/layout/MobileNavSheet.tsx",
+     "line": 113,
+     "note": "button, no aria-current (icons there are aria-hidden)"
+    }
+   ],
+   "fix_sketch": "Use react-router <NavLink> in Sidebar and MobileNavSheet, add an aria-label to the nav, and add aria-hidden to the icon spans.",
+   "screenshot_check": "code-only; accessibility tree on /groups, admin, 1440",
+   "merged_from": [
+    "nav: Sidebar no aria-current, icon ligatures"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "Corrected line numbers: the Sidebar button is at 106, the MobileNavSheet button at 113, and BottomNav aria-current at 42. MobileNavSheet already has aria-hidden icons, so only the aria-current claim applies to it."
+  },
+  {
+   "id": "UX-19",
+   "title": "Every route has the same document title",
+   "severity": "high",
+   "areas": [
+    "nav"
+   ],
+   "why": "Every one of the 25 routes is titled 'Techno Terminal', so browser tabs, history and screen readers can't tell pages apart (WCAG 2.4.2).",
+   "canonical": "None exists (no document.title anywhere in src); 20 pages already pass activePage to TopNavbar.",
+   "occurrences": [
+    {
+     "file": "index.html",
+     "line": 8,
+     "note": "static title"
+    },
+    {
+     "file": "src/components/dashboard/TopNavbar.tsx",
+     "line": 13,
+     "note": "displayPage = activePage available"
+    }
+   ],
+   "fix_sketch": "Add a useDocumentTitle hook, called from TopNavbar and directly on Capabilities and the mobile Dashboard.",
+   "screenshot_check": "code-only (browser tab label)",
+   "merged_from": [
+    "nav: Every route same document title"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "grep finds no document.title assignments. The TopNavbar displayPage line is 13. Severity stays high because this is a WCAG 2.4.2 failure, though its practical impact is lower than the other high items."
+  },
+  {
+   "id": "UX-20",
+   "title": "Load-error states hand-rolled instead of ErrorState",
+   "severity": "medium",
+   "areas": [
+    "components"
+   ],
+   "why": "A failed load looks different from page to page. Most versions have no Retry, two reload the whole browser, and the shared ErrorState has no role=alert of its own.",
+   "canonical": "common/ErrorState with onRetry={refetch}: 9 uses in 8 files.",
+   "occurrences": [
+    {
+     "file": "src/pages/DashboardPage.tsx",
+     "line": 86,
+     "note": "red-50 box with role=alert, no retry"
+    },
+    {
+     "file": "src/pages/DirectoryPage.tsx",
+     "line": 335,
+     "note": "Retry button calls window.location.reload() (error block starts at 332)"
+    },
+    {
+     "file": "src/pages/ParentDetailPage.tsx",
+     "line": 169,
+     "note": "yellow warning box used for load_failed/update_failed errors, no role"
+    },
+    {
+     "file": "src/components/groups/LevelsTab.tsx",
+     "line": 538,
+     "note": "bare red text, hardcoded English 'Failed to load attendance'"
+    }
+   ],
+   "fix_sketch": "Use <ErrorState message={extractErrorMessage(err)} onRetry={refetch}/>, and add role=alert inside ErrorState.",
+   "screenshot_check": "code-only unless /api/v1 is aborted in the capture script",
+   "merged_from": [
+    "components: Load-error states hand-rolled"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "Moved lines to the element itself: Dashboard 85->86, Directory 330->335 (reload button), ParentDetail 168->169. The ErrorState count is 9 uses in 8 files, not 7 files. Dashboard and Directory already have role=alert, so 'most aren't announced' is weaker than stated, but ErrorState itself has no role. window.location.reload appears twice in the repo, which matches the claim."
+  },
+  {
+   "id": "UX-21",
+   "title": "Same status, different chip colours across pages",
+   "severity": "medium",
+   "areas": [
+    "tokens"
+   ],
+   "why": "Active, Due, Completed and Present change colour from page to page, so the same fact reads as a different severity.",
+   "canonical": "DESIGN.md section 5: Active/Paid = secondary-container, Debt = error-container (StudentInfo.tsx:14,26). In code, bg-green-100 has 35 uses and bg-emerald-100 has 12.",
+   "occurrences": [
+    {
+     "file": "src/components/groups/shared/GroupStatusBadge.tsx",
+     "line": 7,
+     "note": "active green-100/700; completed blue-100/700 at line 22"
+    },
+    {
+     "file": "src/components/groups/LevelsTab.tsx",
+     "line": 469,
+     "note": "Due tile in amber"
+    },
+    {
+     "file": "src/components/attendance/AttendanceCell.tsx",
+     "line": 18,
+     "note": "present icon text-green-600"
+    },
+    {
+     "file": "src/components/attendance/AttendanceMobileSheet.tsx",
+     "line": 285,
+     "note": "present emerald-100/700"
+    }
+   ],
+   "fix_sketch": "Build one StatusChip with a status-to-token map and replace the ~15 local maps. Amber stays the only warning hue. Needs the status-chip decision first.",
+   "screenshot_check": "/directory, /groups, /groups/:id Levels, admin, 1440+390",
+   "merged_from": [
+    "tokens: Same status different chip colors"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "AttendanceCell moved 17->18, where the class is. StudentInfo:14/26 confirmed using secondary-container and error-container. A grep finds 35 bg-green-100 uses, not 22. Completed blue confirmed at GroupStatusBadge:22."
+  },
+  {
+   "id": "UX-22",
+   "title": "Primary and danger buttons use six fills instead of secondary",
+   "severity": "medium",
+   "areas": [
+    "tokens",
+    "components"
+   ],
+   "why": "The main call-to-action is teal, blue, teal-600, green, navy or near-black depending on the module, so 'teal means do it' is lost. Danger buttons mix red-600 and bg-error.",
+   "canonical": "bg-secondary text-on-secondary/white: 53 class strings. ActionButton variant=primary.",
+   "occurrences": [
+    {
+     "file": "src/components/common/ModalFooter.tsx",
+     "line": 62,
+     "note": "default confirm slate-900; danger red-600 at 61"
+    },
+    {
+     "file": "src/components/common/ConfirmDialog.tsx",
+     "line": 83,
+     "note": "info confirm blue-600"
+    },
+    {
+     "file": "src/pages/TasksPage.tsx",
+     "line": 53,
+     "note": "teal-600 primary"
+    },
+    {
+     "file": "src/components/enrollments/EditEnrollmentModal.tsx",
+     "line": 152,
+     "note": "blue-600 save"
+    }
+   ],
+   "fix_sketch": "Set the ModalFooter and ConfirmDialog defaults to bg-secondary. Swap the listed primaries to <ActionButton variant=\"primary\">. Move danger to bg-error after the danger-colour decision.",
+   "screenshot_check": "/tasks, /enrollments, /finance, /directory, admin, 1440",
+   "merged_from": [
+    "tokens: Six primary button fills",
+    "components: Primary buttons hand-rolled"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "All four lines are correct. The grep count of 53 for bg-secondary + text-on-secondary/white matches. The '25 others' figure was not recounted."
+  },
+  {
+   "id": "UX-23",
+   "title": "Page headers hand-rolled: h1 drift, fixed px-8 gutters, three max-widths",
+   "severity": "medium",
+   "areas": [
+    "nav",
+    "components",
+    "tokens"
+   ],
+   "why": "Title size, font and colour change between pages, and the copy-pasted headers keep 32px gutters at 390px. Content width jumps between 1400, 1680 and 1700px.",
+   "canonical": "PageHeader.tsx:46-50: px-4 sm:px-6 lg:px-8 with h1 font-headline text-3xl font-bold text-on-surface. max-w-[1680px] (8 uses) ties max-w-[1400px] (8 uses); 1700px has 1 use.",
+   "occurrences": [
+    {
+     "file": "src/pages/FinancePage.tsx",
+     "line": 117,
+     "note": "copy-paste header, px-8, max-w-[1700px], hardcoded English title 'Finance' at 119"
+    },
+    {
+     "file": "src/pages/TasksPage.tsx",
+     "line": 47,
+     "note": "h1 text-2xl text-slate-900"
+    },
+    {
+     "file": "src/components/courses/CourseInfoCard.tsx",
+     "line": 18,
+     "note": "h1 text-2xl, no font-headline"
+    },
+    {
+     "file": "src/components/common/layout/EntityPageHeader.tsx",
+     "line": 76,
+     "note": "px-8, not responsive"
+    }
+   ],
+   "fix_sketch": "Use PageHeader on the list pages and EntityPageHeader on the detail pages. Make EntityPageHeader padding responsive, change body p-8 to p-4 md:p-8, and choose a single max width. 1680 and 1400 are tied, so this needs a decision.",
+   "screenshot_check": "/finance, /tasks, /courses/:id, /competitions, admin, 1440+390",
+   "merged_from": [
+    "nav: Five page-header implementations",
+    "components: Page titles hand-rolled",
+    "tokens: Page title h1 drift",
+    "tokens: Fixed px-8 gutters, three max-widths"
+   ],
+   "verdict": "partially_confirmed",
+   "verify_notes": "All lines hold. The max-width counting claim is wrong: 1680px and 1400px each appear 8 times and 1700px once, so 1680 is not a majority. The fix now flags this as a decision instead of assuming 1680."
+  },
+  {
+   "id": "UX-24",
+   "title": "Empty states hand-rolled instead of EmptyState",
+   "severity": "medium",
+   "areas": [
+    "components",
+    "a11y_feedback"
+   ],
+   "why": "'Nothing here' looks different on every list: icon size, card vs bare text, padding, and often low-contrast grey.",
+   "canonical": "common/EmptyState: 20 uses in 15 files.",
+   "occurrences": [
+    {
+     "file": "src/pages/DashboardPage.tsx",
+     "line": 93,
+     "note": "bordered card with text-4xl icon"
+    },
+    {
+     "file": "src/pages/DirectoryPage.tsx",
+     "line": 488,
+     "note": "bare block, text-5xl icon, text-slate-400"
+    },
+    {
+     "file": "src/pages/TeamDetailPage.tsx",
+     "line": 382,
+     "note": "bare <p>"
+    },
+    {
+     "file": "src/components/attendance/AttendanceGrid.tsx",
+     "line": 487,
+     "note": "ad-hoc text-outline-variant (low contrast)"
+    }
+   ],
+   "fix_sketch": "Use <EmptyState icon title message> with one icon size, plus a compact size for inline lists.",
+   "screenshot_check": "/directory no-match search, /competitions empty, admin, 1440+390",
+   "merged_from": [
+    "components: Empty states hand-rolled",
+    "a11y_feedback: EmptyState vs ad-hoc grey text"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "Lines moved by 1 to the element: 92->93, 487->488, 381->382, 488->487. Importer count confirmed at 15 files (20 uses)."
+  },
+  {
+   "id": "UX-25",
+   "title": "Standard blue and off-token teal/cyan for interactive state and focus rings",
+   "severity": "medium",
+   "areas": [
+    "tokens"
+   ],
+   "why": "DESIGN forbids blue for interactive intent, yet the segmented controls use blue shells and focus rings are blue, teal-500 or cyan depending on the form.",
+   "canonical": "secondary focus ring/border: 261 uses vs teal-500 38, blue-500 12, cyan-400 12.",
+   "occurrences": [
+    {
+     "file": "src/components/dashboard/DaySelectorBar.tsx",
+     "line": 75,
+     "note": "bg-blue-50 border-blue-100 tablist shell"
+    },
+    {
+     "file": "src/components/groups/GroupBySelector.tsx",
+     "line": 47,
+     "note": "bg-blue-50 shell"
+    },
+    {
+     "file": "src/components/common/SearchBar.tsx",
+     "line": 39,
+     "note": "focus ring-cyan-400/70"
+    },
+    {
+     "file": "src/components/tasks/CreateTaskModal.tsx",
+     "line": 144,
+     "note": "focus ring/border teal-500"
+    }
+   ],
+   "fix_sketch": "Change the selector shells to bg-surface-container-low with border-secondary/20. Swap blue-500/teal-500/cyan-400 focus classes to secondary.",
+   "screenshot_check": "/dashboard day bar, /groups group-by, admin, 1440+390",
+   "merged_from": [
+    "tokens: Blue and off-token teal/cyan"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "All lines are exact. The grep count for secondary is 261 (claimed 258); teal-500 38, blue-500 12 and cyan-400 12 match."
+  },
+  {
+   "id": "UX-26",
+   "title": "Error surfaces split between Tailwind red-* and the error tokens",
+   "severity": "medium",
+   "areas": [
+    "tokens",
+    "a11y_feedback"
+   ],
+   "why": "The same failure looks slightly different from screen to screen (red-50, red-500/10, error-container), and on-error-container cannot be used because tailwind.config.js doesn't define it.",
+   "canonical": "DESIGN.md error_container + on_error_container. In code, bg-red-50 has 85 uses, bg-red-500/10 has 8 and error-container has 9.",
+   "occurrences": [
+    {
+     "file": "src/components/common/ErrorState.tsx",
+     "line": 23,
+     "note": "red-100 / red-600"
+    },
+    {
+     "file": "src/components/settings/UsersTab.tsx",
+     "line": 258,
+     "note": "bg-red-500/10"
+    },
+    {
+     "file": "src/components/enrollments/EditEnrollmentModal.tsx",
+     "line": 79,
+     "note": "bg-error-container/20 + text-error"
+    },
+    {
+     "file": "src/pages/GroupsPage.tsx",
+     "line": 294,
+     "note": "majority bg-red-50"
+    }
+   ],
+   "fix_sketch": "Add on-error-container (#93000a) to the config and use it in ErrorState and FormError. Codemod red-50/100/500-10 to error-container and red-600/700 to text-error. Needs the error-palette decision.",
+   "screenshot_check": "/settings Users invalid submit vs /courses create error, admin, 1440",
+   "merged_from": [
+    "tokens: Two error/danger palettes",
+    "a11y_feedback: Error banner styling drifts"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "All lines are exact. The config defines only error, error-container and on-error; on-error-container is absent, as claimed. bg-red-50 = 85 confirmed."
+  },
+  {
+   "id": "UX-27",
+   "title": "Physical text-left/text-right instead of text-start/text-end",
+   "severity": "medium",
+   "areas": [
+    "rtl_mobile"
+   ],
+   "why": "In Arabic, forced text-left headers and rows stay left-aligned while the surrounding content aligns right.",
+   "canonical": "text-start/text-end: 74 of 100 uses (26 physical).",
+   "occurrences": [
+    {
+     "file": "src/components/notifications/tabs/LogsTab.tsx",
+     "line": 272,
+     "note": "table text-left"
+    },
+    {
+     "file": "src/components/common/datatable/TableSkeleton.tsx",
+     "line": 18,
+     "note": "th text-left, plus text-right at 25"
+    },
+    {
+     "file": "src/components/finance/TodayReceiptsList.tsx",
+     "line": 46,
+     "note": "text-left"
+    },
+    {
+     "file": "src/components/common/SpyCombobox.tsx",
+     "line": 318,
+     "note": "text-left (with border-l-2)"
+    }
+   ],
+   "fix_sketch": "Swap text-left\u2192text-start and text-right\u2192text-end on the listed lines.",
+   "screenshot_check": "/finance, /notifications Logs, admin, 1440+390, ar",
+   "merged_from": [
+    "rtl_mobile: Physical text-left/right"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "All lines are exact. The count is 74 logical vs 26 physical, so 74 of 100, not 98."
+  },
+  {
+   "id": "UX-28",
+   "title": "Physical border-l/border-r dividers mis-draw in RTL",
+   "severity": "medium",
+   "areas": [
+    "rtl_mobile"
+   ],
+   "why": "In Arabic the attendance grid loses its student/session divider and doubles the outer edge. Segment dividers and accent stripes also land on the wrong side.",
+   "canonical": "border-s/border-e per AGENTS.md section 2: 1 logical use vs 17 physical.",
+   "occurrences": [
+    {
+     "file": "src/components/attendance/AttendanceHeader.tsx",
+     "line": 34,
+     "note": "border-r (also AttendanceTableBody:26, SessionNotesRow:19, SessionActionsRow:75)"
+    },
+    {
+     "file": "src/components/attendance/AttendanceTableBody.tsx",
+     "line": 41,
+     "note": "border-l (also SessionNotesRow:31, SessionActionsRow:83)"
+    },
+    {
+     "file": "src/components/groups/GroupBySelector.tsx",
+     "line": 55,
+     "note": "divider border-l (also :77; LogsGroupBySelector:50,72; TeamGroupBySelector:65)"
+    },
+    {
+     "file": "src/components/finance/CreateReceipt/EnrollmentSelection.tsx",
+     "line": 88,
+     "note": "border-l-4 + rounded-r-xl alert with hardcoded dir=\"rtl\" and invalid text-rose-905"
+    }
+   ],
+   "fix_sketch": "border-l\u2192border-s, border-r\u2192border-e, rounded-r\u2192rounded-e, pl\u2192ps. Remove the hardcoded dir=\"rtl\" in EnrollmentSelection. Re-run src/tests/attendance/.",
+   "screenshot_check": "/dashboard attendance grid, admin, 1440, ar",
+   "merged_from": [
+    "rtl_mobile: Physical border-l/r dividers"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "All lines are exact. The 1 vs 17 count is confirmed by grep. Added the adjacent occurrences seen in the same grep to the notes. EnrollmentSelection:88 also forces dir=\"rtl\" in English mode and uses a nonexistent class, text-rose-905."
+  },
+  {
+   "id": "UX-29",
+   "title": "Mutation success reported three ways: toast, inline banner, or nothing",
+   "severity": "medium",
+   "areas": [
+    "components",
+    "a11y_feedback"
+   ],
+   "why": "Most saves confirm with a toast, Finance and Settings use inline banners, and Teams, Competitions and Parents show nothing, so users can't tell whether those saves worked.",
+   "canonical": "showToast(msg, 'success') via ToastHost: 29 files.",
+   "occurrences": [
+    {
+     "file": "src/pages/FinancePage.tsx",
+     "line": 138,
+     "note": "green-50 banner, cleared after 5s (setTimeout at 94)"
+    },
+    {
+     "file": "src/components/settings/ProfileTab.tsx",
+     "line": 126,
+     "note": "inline secondary/15 success box with role=alert"
+    },
+    {
+     "file": "src/pages/TeamDetailPage.tsx",
+     "line": 183,
+     "note": "handleRemoveMember: error only, no success feedback; no showToast in file"
+    },
+    {
+     "file": "src/pages/ParentDetailPage.tsx",
+     "line": 78,
+     "note": "update success path closes the modal silently; no toast in file"
+    }
+   ],
+   "fix_sketch": "Replace the setXSuccess state with showToast(t(...), 'success'), and add toasts where nothing is shown. Keep the Finance PDF link in the receipt list.",
+   "screenshot_check": "/settings Profile save vs /groups/:id edit, admin, 1440",
+   "merged_from": [
+    "components: Success feedback as inline banners",
+    "a11y_feedback: Three ways to report success"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "Finance 137->138 and Profile 125->126 now point at the box element. showToast appears in 29 files, not 23-26. No toast exists in TeamDetailPage or ParentDetailPage, and CompetitionsPage only sets errors."
+  },
+  {
+   "id": "UX-30",
+   "title": "Validation errors only in a form-level banner, never on the field",
+   "severity": "medium",
+   "areas": [
+    "a11y_feedback"
+   ],
+   "why": "Required-field errors show in one red box at the top of the form. The field isn't highlighted or marked aria-invalid, so in long forms users have to hunt for it.",
+   "canonical": "No doc rule. The target is field-level text plus a red border, as in ReportEmailSender.tsx:81-86.",
+   "occurrences": [
+    {
+     "file": "src/components/groups/GroupForm.tsx",
+     "line": 93,
+     "note": "course_required goes to the form-level setError"
+    },
+    {
+     "file": "src/components/competitions/TeamRegistrationModal.tsx",
+     "line": 59,
+     "note": "team_name_required goes to the banner"
+    },
+    {
+     "file": "src/components/certificates/CertificateForm.tsx",
+     "line": 284,
+     "note": "student_name_required goes to the banner"
+    },
+    {
+     "file": "src/components/reports/molecules/ReportEmailSender.tsx",
+     "line": 82,
+     "note": "field-level outlier (border-red-300 on validationError)"
+    }
+   ],
+   "fix_sketch": "Add a shared FieldError (role=alert, aria-describedby) and a per-field errors map; set aria-invalid and border-error and focus the first invalid field.",
+   "screenshot_check": "/groups create with empty fields, admin, 1440+390, en+ar",
+   "merged_from": [
+    "a11y_feedback: Validation only in form banner"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "All lines are exact. The '5 validations' count in TeamRegistrationModal was not recounted."
+  },
+  {
+   "id": "UX-31",
+   "title": "Inline spinners and pulse skeletons instead of LoadingSpinner/Skeleton",
+   "severity": "medium",
+   "areas": [
+    "components"
+   ],
+   "why": "Hand-rolled spinners ignore reduced motion, say nothing to screen readers and vary in colour.",
+   "canonical": "LoadingSpinner (about 59 importers, motion-safe, role=status); Skeleton/CardSkeleton.",
+   "occurrences": [
+    {
+     "file": "src/components/crm/LogActivityModal.tsx",
+     "line": 410,
+     "note": "raw animate-spin, 6 in file; also physical right-8"
+    },
+    {
+     "file": "src/pages/TasksPage.tsx",
+     "line": 131,
+     "note": "raw animate-pulse rows"
+    },
+    {
+     "file": "src/components/finance/ReceiptDetailPanel.tsx",
+     "line": 53,
+     "note": "raw animate-pulse"
+    },
+    {
+     "file": "src/components/common/MetricsStripCards.tsx",
+     "line": 33,
+     "note": "raw animate-pulse inside common/"
+    }
+   ],
+   "fix_sketch": "Use <LoadingSpinner size=\"sm\"/> and Skeleton/CardSkeleton (move CardSkeleton to common/); use motion-safe:animate-pulse.",
+   "screenshot_check": "code-only (transient states)",
+   "merged_from": [
+    "components: Inline spinners and pulse skeletons"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "All lines are exact. The animate-spin count of 6 in LogActivityModal is confirmed. LoadingSpinner is referenced in 60 files, which includes its own definition."
+  },
+  {
+   "id": "UX-32",
+   "title": "Raw <table> markup instead of DataTable",
+   "severity": "medium",
+   "areas": [
+    "components"
+   ],
+   "why": "Tables in Settings, Notifications, Tasks and Reports style headers, padding and dividers differently.",
+   "canonical": "common/DataTable FlatTable (few consumers).",
+   "occurrences": [
+    {
+     "file": "src/components/tasks/TaskListTable.tsx",
+     "line": 26,
+     "note": "raw table"
+    },
+    {
+     "file": "src/components/settings/AuditLogTable.tsx",
+     "line": 36,
+     "note": "raw table (already uses text-start)"
+    },
+    {
+     "file": "src/components/notifications/tabs/LogsTab.tsx",
+     "line": 272,
+     "note": "raw table inside DataTableContainer"
+    },
+    {
+     "file": "src/components/notifications/tabs/AdminSettingsTab.tsx",
+     "line": 198,
+     "note": "raw table inside DataTableContainer"
+    }
+   ],
+   "fix_sketch": "Migrate TaskListTable, AuditLogTable, SessionsActivityTab, LogsTab and the AdminSettingsTab recipients to <DataTable>. AttendanceGrid and ReportHtmlTable are exempt.",
+   "screenshot_check": "/tasks table, /settings Audit, /notifications Logs, admin, 1440",
+   "merged_from": [
+    "components: Raw table markup"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "All lines are exact. LogsTab and AdminSettingsTab already use DataTableContainer, so only the inner markup is hand-rolled. The consumer count was not recounted precisely."
+  },
+  {
+   "id": "UX-33",
+   "title": "Card radius split between rounded-xl, rounded-lg and rounded-2xl",
+   "severity": "low",
+   "areas": [
+    "tokens"
+   ],
+   "why": "Card corners differ between pages and widgets. The receipt panel and auth card use rounded-2xl, which DESIGN reserves for app containers. rounded-xl and rounded-lg are standard Tailwind values here; only rounded and rounded-full are overridden.",
+   "canonical": "bg-white ... rounded-xl: about 89 class strings vs about 34 with rounded-lg; rounded-2xl 17.",
+   "occurrences": [
+    {
+     "file": "src/components/dashboard/StatWidget.tsx",
+     "line": 33,
+     "note": "rounded-lg card"
+    },
+    {
+     "file": "src/components/dashboard/QuickActionWidget.tsx",
+     "line": 31,
+     "note": "rounded-lg card (also physical text-left)"
+    },
+    {
+     "file": "src/components/finance/CreateReceiptPanel.tsx",
+     "line": 304,
+     "note": "rounded-2xl, 8 in file"
+    },
+    {
+     "file": "src/components/auth/AuthLayout.tsx",
+     "line": 63,
+     "note": "rounded-2xl"
+    }
+   ],
+   "fix_sketch": "Change the listed cards and the finance rounded-2xl to rounded-xl.",
+   "screenshot_check": "/dashboard widgets vs group cards, admin, 1440",
+   "merged_from": [
+    "tokens: Card radius split"
+   ],
+   "verdict": "partially_confirmed",
+   "verify_notes": "All lines are exact, and 8 rounded-2xl in CreateReceiptPanel is confirmed. The '71 vs 24' count could not be reproduced: the literal 'bg-white rounded-xl border' matches 74 vs 7, and a looser grep gives 89 vs 34. Severity lowered to low because the 12px vs 8px corner difference is cosmetic drift."
+  },
+  {
+   "id": "UX-34",
+   "title": "Stacked sticky headers fight for top:0",
+   "severity": "medium",
+   "areas": [
+    "nav"
+   ],
+   "why": "On several pages a second sticky z-40 header pins at top:0 under the sticky z-40 TopNavbar, so the two overlap on scroll; on other pages this doesn't happen.",
+   "canonical": "PageHeader sticky={false}, as on Notifications and Settings: only 2 pages. PageHeader defaults to sticky=true and is used in 7 files.",
+   "occurrences": [
+    {
+     "file": "src/components/dashboard/TopNavbar.tsx",
+     "line": 14,
+     "note": "sticky top-0 z-40"
+    },
+    {
+     "file": "src/pages/FinancePage.tsx",
+     "line": 117,
+     "note": "second sticky top-0 z-40 header after TopNavbar at 115"
+    },
+    {
+     "file": "src/pages/DirectoryPage.tsx",
+     "line": 347,
+     "note": "PageHeader with sticky default, after TopNavbar at 344"
+    },
+    {
+     "file": "src/components/common/layout/EntityPageHeader.tsx",
+     "line": 76,
+     "note": "second sticky top-0 z-40 header"
+    }
+   ],
+   "fix_sketch": "Default PageHeader to sticky=false and remove sticky from the ad-hoc headers, or offset them with top-16.",
+   "screenshot_check": "/finance scrolled 400px vs /tasks, admin, 1440",
+   "merged_from": [
+    "nav: Stacked sticky headers"
+   ],
+   "verdict": "partially_confirmed",
+   "verify_notes": "All lines are exact. The canonical count is wrong: sticky={false} is used only twice (NotificationsPage:69, SettingsPage:181), not on 7 of 20 pages, so it is the minority, not a canonical majority. The '13 pages' figure was not verified; 16 files under pages/components contain 'sticky top-0'."
+  },
+  {
+   "id": "UX-35",
+   "title": "App shell and fixed chrome pinned to physical sides in RTL",
+   "severity": "medium",
+   "areas": [
+    "nav",
+    "rtl_mobile"
+   ],
+   "why": "In Arabic the sidebar stays left, the drawer slides in from the right and the FAB stays bottom-right, while Toast already mirrors, so the shell is half mirrored.",
+   "canonical": "Logical positioning as in Toast.tsx:38 (end-4).",
+   "occurrences": [
+    {
+     "file": "src/components/layout/Sidebar.tsx",
+     "line": 82,
+     "note": "fixed left-0"
+    },
+    {
+     "file": "src/components/layout/AppLayout.tsx",
+     "line": 10,
+     "note": "lg:ml-64"
+    },
+    {
+     "file": "src/components/tasks/TaskDetailDrawer.tsx",
+     "line": 89,
+     "note": "fixed right-0"
+    },
+    {
+     "file": "src/components/dashboard/MobileDashboardFAB.tsx",
+     "line": 41,
+     "note": "fixed right-4"
+    }
+   ],
+   "fix_sketch": "Sidebar start-0 and text-start, AppLayout lg:ms-64 (same commit), drawer end-0, FAB end-4, skip link focus:start-4, SpyCombobox start-0.",
+   "screenshot_check": "/dashboard, admin, 1440 and 390, ar",
+   "merged_from": [
+    "nav: App shell doesn't mirror in RTL",
+    "rtl_mobile: Fixed chrome pinned to physical sides"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "All lines are exact, and Toast:38 uses end-4 as claimed."
+  },
+  {
+   "id": "UX-36",
+   "title": "Lucide and Material Symbols mixed on the same page",
+   "severity": "medium",
+   "areas": [
+    "tokens"
+   ],
+   "why": "Material Symbols is the house icon set, but student detail, the group levels tab and the shared Empty/Error states use Lucide, so mismatched icons sit side by side.",
+   "canonical": "material-symbols-outlined appears in 140 files; lucide-react in 29.",
+   "occurrences": [
+    {
+     "file": "src/components/groups/LevelsTab.tsx",
+     "line": 3,
+     "note": "Lucide imports in a file that also uses Material"
+    },
+    {
+     "file": "src/components/common/EmptyState.tsx",
+     "line": 1,
+     "note": "shared state uses Lucide"
+    },
+    {
+     "file": "src/components/common/ErrorState.tsx",
+     "line": 24,
+     "note": "Lucide AlertCircle"
+    },
+    {
+     "file": "src/pages/StudentDetailPage.tsx",
+     "line": 4,
+     "note": "Lucide icons"
+    }
+   ],
+   "fix_sketch": "Migrate the 29 Lucide files to Material Symbols, starting with the shared states and mixed files, then remove lucide-react.",
+   "screenshot_check": "/groups/:id, /students/:id, admin, 1440",
+   "merged_from": [
+    "tokens: Lucide and Material mixed"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "All lines are exact. The count is 140 Material files (claimed 139) and 29 Lucide files, which matches. Note that AGENTS.md lists both icon sets as allowed, so 'house set' is a majority inference."
+  },
+  {
+   "id": "UX-37",
+   "title": "Field labels at arbitrary 9-11px uppercase",
+   "severity": "medium",
+   "areas": [
+    "tokens"
+   ],
+   "why": "Session, activity and receipt modals use 9-11px labels that are hard to read, especially in Arabic, and look unlike other forms.",
+   "canonical": "text-sm font-medium text-on-surface on most labels. 50 class strings in the repo combine text-[9/10/11px] with uppercase; that count includes badges.",
+   "occurrences": [
+    {
+     "file": "src/components/groups/detail/AddSessionDialog.tsx",
+     "line": 235,
+     "note": "text-[9px], hardcoded English 'Hours'"
+    },
+    {
+     "file": "src/components/attendance/EditSessionModal.tsx",
+     "line": 135,
+     "note": "text-[9px]"
+    },
+    {
+     "file": "src/components/crm/LogActivityModal.tsx",
+     "line": 283,
+     "note": "text-[11px] label (9 tiny-size uses in file)"
+    },
+    {
+     "file": "src/components/finance/CreateReceiptPanel.tsx",
+     "line": 424,
+     "note": "text-[11px] label, invalid class text-slate-555"
+    }
+   ],
+   "fix_sketch": "Field labels use text-sm font-medium text-on-surface; badges use text-xs (12px minimum).",
+   "screenshot_check": "/groups/:id Add session dialog, admin, 1440+390, ar",
+   "merged_from": [
+    "tokens: 9-11px uppercase labels"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "All lines are exact. The '~125 vs 15' label split was not reproduced. A grep finds 50 tiny-size uppercase strings, which mix labels and badges, so the pattern is more widespread than 15. CreateReceiptPanel:424 uses text-slate-555, which is not a Tailwind colour and does nothing."
+  },
+  {
+   "id": "UX-38",
+   "title": "Header action rows don't wrap at 390px, clipping buttons",
+   "severity": "medium",
+   "areas": [
+    "rtl_mobile"
+   ],
+   "why": "PageHeader keeps title and actions in one non-wrapping row inside overflow-hidden, so on phones the Add and Generate buttons may be cut off.",
+   "canonical": "A row that stacks on small screens, as CoursesHeader does (flex-col md:flex-row at line 17).",
+   "occurrences": [
+    {
+     "file": "src/components/common/PageHeader.tsx",
+     "line": 48,
+     "note": "flex items-end justify-between, no wrap, parent overflow-hidden at 46"
+    },
+    {
+     "file": "src/components/common/PageHeader.tsx",
+     "line": 62,
+     "note": "actions flex gap-3, no wrap"
+    },
+    {
+     "file": "src/pages/DirectoryPage.tsx",
+     "line": 357,
+     "note": "search min-w-[220px] + action button"
+    },
+    {
+     "file": "src/components/certificates/CertificatesHeader.tsx",
+     "line": 27,
+     "note": "search w-64 + Generate button"
+    }
+   ],
+   "fix_sketch": "PageHeader row: flex-col sm:flex-row; actions: flex-wrap; search width w-full sm:w-64.",
+   "screenshot_check": "/directory, /certificates, /courses, admin, 390",
+   "merged_from": [
+    "rtl_mobile: Header rows don't wrap at 390px"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "PageHeader actions moved 61->62, the div itself. The canonical CoursesHeader reference moved 15->17. The code supports the claim; the clipping itself is unverified until a 390px screenshot. If buttons are confirmed unreachable it should be raised to high."
+  },
+  {
+   "id": "UX-39",
+   "title": "Inconsistent back navigation on detail pages",
+   "severity": "medium",
+   "areas": [
+    "nav"
+   ],
+   "why": "Detail pages put the back link in different places or leave it out. Group detail has no back link on its normal view. Team detail goes back through browser history. Course detail puts the link in the body. The Student page arrow (Lucide ArrowLeft) points the wrong way in Arabic.",
+   "canonical": "A back link in the page header that goes to a fixed parent route. 4 of 7 detail pages do this: Parent, Competition, CompetitionEdit, and Student (via EntityPageHeader). Of those, only Competition and CompetitionEdit also use Material arrow_back with icon-flip-rtl and aria-hidden.",
+   "occurrences": [
+    {
+     "file": "src/pages/GroupDetailPage.tsx",
+     "line": 210,
+     "note": "Normal view has only TopNavbar and no back link. The only back-to-groups button is in the invalid-id error state (line 155)."
+    },
+    {
+     "file": "src/pages/TeamDetailPage.tsx",
+     "line": 276,
+     "note": "The header back button uses navigate(-1). The not-found state does the same (line 252)."
+    },
+    {
+     "file": "src/components/common/layout/EntityPageHeader.tsx",
+     "line": 85,
+     "note": "Uses Lucide ArrowLeft with no icon-flip-rtl, so the Student back arrow is wrong in Arabic."
+    },
+    {
+     "file": "src/pages/CourseDetailPage.tsx",
+     "line": 202,
+     "note": "The back button sits in the page body, not the header, and its icon has no aria-hidden (line 204)."
+    },
+    {
+     "file": "src/pages/ParentDetailPage.tsx",
+     "line": 139,
+     "note": "Header back icon has no aria-hidden (adjacent, same pattern)."
+    }
+   ],
+   "fix_sketch": "Move every detail page to the EntityPageHeader backLink. Change EntityPageHeader to use Material arrow_back with icon-flip-rtl and aria-hidden. Team should go back to its competition and GroupDetail to /groups.",
+   "screenshot_check": "/groups/:id, /teams/:id, /students/:id, admin, 1440, en+ar",
+   "merged_from": [
+    "nav: Inconsistent back navigation"
+   ],
+   "verdict": "partially_confirmed",
+   "verify_notes": "The pattern is real, but every cited line was off by 1 to 2 (fixed). The canonical claim '4 of 7 with arrow_back+flip+aria-hidden' was wrong: 4 of 7 pages have a header back link to a fixed parent, but only 2 have the full icon treatment. GroupDetail does have a back button in its invalid-id error state; the normal view has none. Added ParentDetailPage:139 for the missing aria-hidden."
+  },
+  {
+   "id": "UX-40",
+   "title": "Lucide directional and logout icons missing icon-flip-rtl",
+   "severity": "medium",
+   "areas": [
+    "rtl_mobile"
+   ],
+   "why": "In Arabic, the Lucide 'go to' arrows and the logout icons point the wrong way, while every Material arrow is flipped.",
+   "canonical": "icon-flip-rtl on directional icons. All 16 Material arrow/chevron uses have it (15 static icons plus the SlideToConfirm chevron_right). No Lucide directional icon has it.",
+   "occurrences": [
+    {
+     "file": "src/components/common/cards/EntityDetailCard.tsx",
+     "line": 95,
+     "note": "ArrowRight, not flipped"
+    },
+    {
+     "file": "src/components/common/cards/FamilyCard.tsx",
+     "line": 143,
+     "note": "ArrowRight, not flipped"
+    },
+    {
+     "file": "src/components/layout/Sidebar.tsx",
+     "line": 143,
+     "note": "Material logout icon, not flipped"
+    },
+    {
+     "file": "src/components/layout/MobileNavSheet.tsx",
+     "line": 150,
+     "note": "Material logout icon, not flipped"
+    },
+    {
+     "file": "src/components/settings/SessionsActivityTab.tsx",
+     "line": 96,
+     "note": "Material logout icon, not flipped (adjacent, same pattern)"
+    }
+   ],
+   "fix_sketch": "Add icon-flip-rtl to the listed icons. The EntityPageHeader back arrow is covered by UX-39. PaymentsTab.tsx:209 ArrowUpRight is diagonal; whether to flip it is a judgement call.",
+   "screenshot_check": "/students/:id Overview, admin, 1440+390, ar",
+   "merged_from": [
+    "rtl_mobile: Lucide icons missing icon-flip-rtl"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "All cited lines are correct. Corrected the canonical count from '16 of 18' to 16 of 16 (every Material arrow is flipped). Added the third unflipped logout icon in SessionsActivityTab:96."
+  },
+  {
+   "id": "UX-41",
+   "title": "TopNavbar renders on mobile; MobileTopBar only on Dashboard",
+   "severity": "medium",
+   "areas": [
+    "nav"
+   ],
+   "why": "On phones, 19 pages show the desktop breadcrumb bar (px-8, h-16, with a button). Only the Dashboard switches to the branded MobileTopBar, and that bar's h1 is the brand name, not the page title.",
+   "canonical": "AGENTS.md section 5 says TopNavbar is desktop-only. 20 pages render TopNavbar, and only DashboardPage has an isMobile split.",
+   "occurrences": [
+    {
+     "file": "src/components/dashboard/TopNavbar.tsx",
+     "line": 16,
+     "note": "The header has no 'hidden lg:flex'."
+    },
+    {
+     "file": "src/pages/DashboardPage.tsx",
+     "line": 73,
+     "note": "The only page that uses MobileTopBar."
+    },
+    {
+     "file": "src/components/layout/MobileTopBar.tsx",
+     "line": 9,
+     "note": "The h1 is the 'TechnoTerminal' brand; the title prop renders as a span."
+    },
+    {
+     "file": "src/pages/CapabilitiesPage.tsx",
+     "line": 104,
+     "note": "Has no TopNavbar or MobileTopBar; the page draws its own gradient h1."
+    }
+   ],
+   "fix_sketch": "Render MobileTopBar once in AppLayout and give TopNavbar 'hidden lg:flex'. Make the page title the heading and remove the Dashboard isMobile branch.",
+   "screenshot_check": "/groups vs /dashboard, admin, 390, en+ar",
+   "merged_from": [
+    "nav: TopNavbar on mobile"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "The claims hold: 20 pages import TopNavbar and MobileTopBar has one consumer. Line numbers corrected by +2 or +1."
+  },
+  {
+   "id": "UX-42",
+   "title": "Dead /attendance route and silent redirects instead of not-found/access-denied",
+   "severity": "medium",
+   "areas": [
+    "nav"
+   ],
+   "why": "/attendance renders an unstyled 'Attendance' div. Unknown URLs go to /login, and PublicRoute then sends signed-in users on to /dashboard. Role guards also redirect without telling the user why.",
+   "canonical": "A NotFound/AccessDenied screen. AccessDenied is exported from RoleBasedRoute.tsx:43, but only the tests import it.",
+   "occurrences": [
+    {
+     "file": "src/App.tsx",
+     "line": 104,
+     "note": "Placeholder div"
+    },
+    {
+     "file": "src/App.tsx",
+     "line": 137,
+     "note": "The wildcard route goes to /login, which then redirects to /dashboard when the user is signed in."
+    },
+    {
+     "file": "src/components/common/RoleBasedRoute.tsx",
+     "line": 43,
+     "note": "AccessDenied is used only in tests; the guard itself uses Navigate (line 37)."
+    },
+    {
+     "file": "src/components/common/InstructorBlockedRoute.tsx",
+     "line": 10,
+     "note": "Redirects instructors with a silent Navigate."
+    }
+   ],
+   "fix_sketch": "Delete the /attendance route. Add a styled NotFound for '*' inside ProtectedRoute. Optionally render AccessDenied from the guards.",
+   "screenshot_check": "/attendance and /does-not-exist, admin, 1440",
+   "merged_from": [
+    "nav: Dead placeholder route, silent redirects"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "Behaviour confirmed. Lines corrected: App 102\u2192104 and 135\u2192137, AccessDenied 46\u219243 (the function declaration), Instructor guard 8\u219210."
+  },
+  {
+   "id": "UX-43",
+   "title": "Three different Group-by segmented selectors",
+   "severity": "medium",
+   "areas": [
+    "components"
+   ],
+   "why": "The same control is built three times. Screen readers announce it as radios on Groups and as tabs on Notifications Logs and Teams. The Teams version looks different (slate-100 instead of blue-50, smaller buttons).",
+   "canonical": "src/components/groups/GroupBySelector.tsx (radiogroup, logical ms/ps).",
+   "occurrences": [
+    {
+     "file": "src/components/notifications/tabs/LogsGroupBySelector.tsx",
+     "line": 42,
+     "note": "Near-verbatim copy with role=tablist. It uses physical ml-auto/pl-1/border-l where the original uses ms/ps (line 72)."
+    },
+    {
+     "file": "src/components/competitions/TeamGroupBySelector.tsx",
+     "line": 45,
+     "note": "Different look (bg-slate-100, rounded-xl), role=tablist, and a hardcoded 'Sub-group:' label (line 66)."
+    },
+    {
+     "file": "src/components/groups/GroupBySelector.tsx",
+     "line": 47,
+     "note": "Canonical"
+    }
+   ],
+   "fix_sketch": "Generalise GroupBySelector to take options and an end slot, then delete the two copies.",
+   "screenshot_check": "/groups vs /notifications Logs vs /competitions/:id, admin, 1440",
+   "merged_from": [
+    "components: Three Group-by selectors"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "All lines are correct. Added the physical-vs-logical drift in the Logs copy and the hardcoded English label in the Teams version."
+  },
+  {
+   "id": "UX-44",
+   "title": "Hand-rolled pagination in Settings tables",
+   "severity": "medium",
+   "areas": [
+    "components"
+   ],
+   "why": "The three Settings tables have their own 0-indexed Prev/Next buttons and a hardcoded English 'Showing X\u2013Y of Z', instead of the numbered Pagination used on 7 other surfaces.",
+   "canonical": "common/Pagination: 7 consumers (Directory, Groups, Courses, Staff, Certificates, UnpaidEnrollmentsPanel, LogsTab).",
+   "occurrences": [
+    {
+     "file": "src/components/settings/UsersTab.tsx",
+     "line": 535,
+     "note": "Own Prev/Next (lines 537\u2013538). The 'Showing' text is hardcoded English."
+    },
+    {
+     "file": "src/components/settings/AuditLogTable.tsx",
+     "line": 66,
+     "note": "Own Prev/Next"
+    },
+    {
+     "file": "src/components/settings/SessionsActivityTab.tsx",
+     "line": 238,
+     "note": "Own Prev/Next"
+    }
+   ],
+   "fix_sketch": "Use <Pagination currentPage={page+1} onPageChange={p=>setPage(p-1)}>.",
+   "screenshot_check": "/settings tabs, system_admin, 1440",
+   "merged_from": [
+    "components: Hand-rolled Settings pagination"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "The consumer count of 7 is correct. Line numbers adjusted slightly to the button start. Added the untranslated 'Showing' string."
+  },
+  {
+   "id": "UX-45",
+   "title": "Physical margins/padding and space-x instead of logical spacing",
+   "severity": "low",
+   "areas": [
+    "rtl_mobile",
+    "nav"
+   ],
+   "why": "In Arabic, gaps fall on the wrong side, ml-auto items sit next to the label instead of at the row end, and space-x tab rows lose their gap between items.",
+   "canonical": "Logical ms/me/ps/pe: 82 of about 120 margin/padding-x uses (38 are physical). gap-* for rows.",
+   "occurrences": [
+    {
+     "file": "src/pages/TeamDetailPage.tsx",
+     "line": 720,
+     "note": "ml-auto"
+    },
+    {
+     "file": "src/components/notifications/tabs/LogsFilters.tsx",
+     "line": 115,
+     "note": "ml-auto"
+    },
+    {
+     "file": "src/components/common/Toast.tsx",
+     "line": 48,
+     "note": "ml-2"
+    },
+    {
+     "file": "src/components/student/StudentTabs.tsx",
+     "line": 30,
+     "note": "space-x-1"
+    },
+    {
+     "file": "src/components/student/ActivityHistoryTab.tsx",
+     "line": 94,
+     "note": "space-x-1 (the only other space-x use)"
+    }
+   ],
+   "fix_sketch": "Change ml-auto\u2192ms-auto, ml/mr\u2192ms/me, pl/pr\u2192ps/pe and space-x-1\u2192gap-1 on the listed lines.",
+   "screenshot_check": "/teams/:id, /notifications Logs, admin, 390+1440, ar",
+   "merged_from": [
+    "rtl_mobile: Physical ml/mr/pl/pr",
+    "rtl_mobile: space-x without reverse",
+    "nav: App shell doesn't mirror in RTL"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "All lines are exact. The 82 logical vs 38 physical count matches. Added the second space-x use."
+  },
+  {
+   "id": "UX-46",
+   "title": "Neutral colours mix slate/gray with on-surface tokens",
+   "severity": "low",
+   "areas": [
+    "tokens"
+   ],
+   "why": "Within one component, text and surfaces switch between token colours and slate/gray shades. The shared ConfirmDialog is one example.",
+   "canonical": "on-surface tokens per the design doc. In practice slate is the majority (197 files), tokens appear in 98 files, and gray-* in only 12 files.",
+   "occurrences": [
+    {
+     "file": "src/components/common/ConfirmDialog.tsx",
+     "line": 100,
+     "note": "5 gray-* uses in the shared dialog"
+    },
+    {
+     "file": "src/components/student/PaymentDetailsDialog.tsx",
+     "line": 109,
+     "note": "44 gray-* uses"
+    },
+    {
+     "file": "src/components/common/PageHeader.tsx",
+     "line": 53,
+     "note": "slate-400 count"
+    },
+    {
+     "file": "src/components/attendance/AttendanceHeader.tsx",
+     "line": 48,
+     "note": "bg-gray-200"
+    }
+   ],
+   "fix_sketch": "Codemod gray to slate. Mapping slate to tokens waits on the neutral-palette decision.",
+   "screenshot_check": "/groups delete confirm, admin, 1440",
+   "merged_from": [
+    "tokens: Neutral colors mix slate/gray/tokens"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "Lines and the 12-file gray count are correct; PaymentDetailsDialog has 44 uses, not 43. Noted that slate, not tokens, is the de facto majority."
+  },
+  {
+   "id": "UX-47",
+   "title": "rounded-[6px] and non-generated duration/scale classes",
+   "severity": "low",
+   "areas": [
+    "tokens"
+   ],
+   "why": "rounded-[6px] is written 108 times across 14 files (Settings, Notifications, Sidebar, CRM forms, PillSelector). The config only extends borderRadius, so rounded-md is still 0.375rem. duration-120 (28 uses) is not generated in v3, so transitions run at the 150ms default. scale-102/98 are not generated, so the SlideToConfirm hover/active scale does nothing.",
+   "canonical": "rounded-md, duration-150, scale-95/105.",
+   "occurrences": [
+    {
+     "file": "src/components/settings/UsersTab.tsx",
+     "line": 605,
+     "note": "rounded-[6px] (duration-120 elsewhere in the file, e.g. line 537)"
+    },
+    {
+     "file": "src/components/settings/ProfileTab.tsx",
+     "line": 157,
+     "note": "rounded-[6px], duration-120"
+    },
+    {
+     "file": "src/components/notifications/tabs/AdminSettingsTab.tsx",
+     "line": 141,
+     "note": "rounded-[6px], duration-120"
+    },
+    {
+     "file": "src/components/finance/CreateReceipt/SlideToConfirm.tsx",
+     "line": 104,
+     "note": "scale-102/98"
+    },
+    {
+     "file": "src/components/layout/Sidebar.tsx",
+     "line": 109,
+     "note": "rounded-[6px] (outside Settings/Notifications)"
+    }
+   ],
+   "fix_sketch": "Use sed: rounded-[6px]\u2192rounded-md, duration-120\u2192duration-150, scale-102/98\u2192105/95.",
+   "screenshot_check": "/settings Users and Profile vs /staff, admin, 1440",
+   "merged_from": [
+    "tokens: Settings arbitrary radius, no-op duration"
+   ],
+   "verdict": "partially_confirmed",
+   "verify_notes": "The pattern is real, but it is wider than 'Settings/Notifications': 108 uses in 14 files, including Sidebar, CRM and PillSelector. Title scope adjusted. UsersTab:605 has rounded-[6px] but no duration-120. Confirmed that borderRadius sits under extend, so rounded-md = 6px. Note: rounded-lg is overridden to 0.25rem, which is smaller than md."
+  },
+  {
+   "id": "UX-48",
+   "title": "Dead common components muddy which primitive is canonical",
+   "severity": "low",
+   "areas": [
+    "components"
+   ],
+   "why": "Eight common components have no users outside their own file and index. ErrorMessage and SuccessBanner duplicate live primitives with off-token styling.",
+   "canonical": "Keep ErrorState, useToast and EmptyState. The dead files are ActiveFilterTag, ErrorMessage, FloatingActionBar, SuccessBanner, ContactCard, EntitySelectionDialog, ItemDetailDialog and RelatedEntityList.",
+   "occurrences": [
+    {
+     "file": "src/components/common/ErrorMessage.tsx",
+     "line": 5,
+     "note": "0 users"
+    },
+    {
+     "file": "src/components/common/SuccessBanner.tsx",
+     "line": 7,
+     "note": "0 users"
+    },
+    {
+     "file": "src/components/common/FloatingActionBar.tsx",
+     "line": 17,
+     "note": "0 users"
+    },
+    {
+     "file": "src/components/common/index.ts",
+     "line": 9,
+     "note": "Exports dead items (also lines 20, 29, 32\u201333, 36)"
+    }
+   ],
+   "fix_sketch": "Delete the files and their exports, then run the build and tests.",
+   "screenshot_check": "code-only",
+   "merged_from": [
+    "components: Dead common components",
+    "components: Success feedback as inline banners"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "Grep confirms exactly 8 unused components. FloatingActionBar line moved to its export (17)."
+  },
+  {
+   "id": "UX-49",
+   "title": "Error text read from err.message instead of extractErrorMessage",
+   "severity": "low",
+   "areas": [
+    "a11y_feedback"
+   ],
+   "why": "Many call sites read err.message by hand, and the three report tabs fall back to checking message text for '404'. Both go against the AGENTS.md rule. The user-facing effect is small because the normalizer already fills err.message.",
+   "canonical": "extractErrorMessage / getErrorStatus (37 non-test files). There are about 41 raw err/error.message reads.",
+   "occurrences": [
+    {
+     "file": "src/pages/GroupDetailPage.tsx",
+     "line": 80,
+     "note": "5 call sites (80, 90, 101, 114, 131)"
+    },
+    {
+     "file": "src/components/settings/UsersTab.tsx",
+     "line": 229,
+     "note": "setError(err.message), plus lines 396 and 415"
+    },
+    {
+     "file": "src/components/reports/organisms/WeeklyReportTab.tsx",
+     "line": 36,
+     "note": "Uses the axios status first and falls back to message.includes('404'). Same in the Daily and Monthly tabs."
+    },
+    {
+     "file": "src/pages/StaffPage.tsx",
+     "line": 127,
+     "note": "6 call sites (127, 145, 178, 262, 292, 307)"
+    }
+   ],
+   "fix_sketch": "Replace these with extractErrorMessage(err). In the report tabs use getErrorStatus(err) === 404.",
+   "screenshot_check": "code-only",
+   "merged_from": [
+    "a11y_feedback: err.message instead of extractErrorMessage"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "StaffPage has 6 call sites, not 3. The report tabs check the status code first, so the message-text branch is only a fallback. Low severity is right."
+  },
+  {
+   "id": "UX-50",
+   "title": "Modal footers hand-rolled instead of ModalFooter",
+   "severity": "low",
+   "areas": [
+    "components"
+   ],
+   "why": "17 modal footer props re-type the Cancel/Confirm buttons, and the copies have drifted: the Cancel button is white-bordered in one place and slate-100 in another, and some footers use rounded-[6px] or hardcoded English 'Cancel'.",
+   "canonical": "common/ModalFooter, used only by CertificateForm.",
+   "occurrences": [
+    {
+     "file": "src/components/staff/CreateAccountModal.tsx",
+     "line": 65,
+     "note": "White bordered cancel"
+    },
+    {
+     "file": "src/components/notifications/tabs/AdminSettingsTab.tsx",
+     "line": 323,
+     "note": "rounded-[6px], duration-120, hardcoded 'Cancel'"
+    },
+    {
+     "file": "src/components/student/EnrollmentsTab.tsx",
+     "line": 57,
+     "note": "slate-100 cancel"
+    },
+    {
+     "file": "src/pages/TeamDetailPage.tsx",
+     "line": 574,
+     "note": "4 hand-rolled footers (536, 574, 631, 776)"
+    }
+   ],
+   "fix_sketch": "Use footer={<ModalFooter .../>}.",
+   "screenshot_check": "/staff create account, admin, 1440",
+   "merged_from": [
+    "components: Modal footers hand-rolled"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "There are 17 footer= props and 1 ModalFooter consumer. TeamDetailPage has 4 footers, not 3. Minor line adjustments. The 'exact copy' note on EnrollmentsTab was not verified, so it was reworded."
+  },
+  {
+   "id": "UX-51",
+   "title": "Mobile nav chrome uses raw slate/teal instead of Sidebar tokens",
+   "severity": "low",
+   "areas": [
+    "nav"
+   ],
+   "why": "The desktop sidebar uses navy primary-container (#131b2e) with secondary-container (#86f2e4) for the active item. The mobile bars use slate-950 with teal-400, so nav colours change by breakpoint.",
+   "canonical": "Sidebar.tsx:82/111: primary-container + secondary-container.",
+   "occurrences": [
+    {
+     "file": "src/components/layout/BottomNav.tsx",
+     "line": 31,
+     "note": "bg-slate-950; teal-400 active state on lines 46\u201390"
+    },
+    {
+     "file": "src/components/layout/MobileNavSheet.tsx",
+     "line": 94,
+     "note": "bg-slate-950 panel"
+    },
+    {
+     "file": "src/components/layout/MobileNavSheet.tsx",
+     "line": 118,
+     "note": "teal-400 active state"
+    },
+    {
+     "file": "src/components/layout/MobileTopBar.tsx",
+     "line": 7,
+     "note": "bg-slate-950, teal-400 title (line 11)"
+    }
+   ],
+   "fix_sketch": "slate-950\u2192primary-container, teal\u2192secondary-container, border-slate-800\u2192border-white/10.",
+   "screenshot_check": "/groups, admin, 1440 vs 390",
+   "merged_from": [
+    "nav: Mobile nav chrome raw slate/teal"
+   ],
+   "verdict": "partially_confirmed",
+   "verify_notes": "Dropped Sidebar.tsx:109 'rounded-[6px]'. It is the canonical component, and the radius issue belongs to UX-47. Added MobileNavSheet:94. The other lines are correct."
+  },
+  {
+   "id": "UX-52",
+   "title": "Hardcoded hex colours in charts and inline styles",
+   "severity": "low",
+   "areas": [
+    "tokens"
+   ],
+   "why": "Hardcoded hex values won't follow palette changes. The chart's 'Behind' colour (#ef4444) differs from the theme error token (#ba1a1a), although it matches the red-500 used elsewhere.",
+   "canonical": "Theme tokens from tailwind.config.js.",
+   "occurrences": [
+    {
+     "file": "src/components/reports/StudentProgressChart.tsx",
+     "line": 19,
+     "note": "#f59e0b/#ef4444 (4 hexes)"
+    },
+    {
+     "file": "src/components/reports/RevenueChart.tsx",
+     "line": 38,
+     "note": "#e2e8f0 grid (7 hexes in the file)"
+    },
+    {
+     "file": "src/components/notifications/tabs/LogsTab.tsx",
+     "line": 429,
+     "note": "#334155 in an inline CSS string"
+    },
+    {
+     "file": "src/components/common/TerminalPattern.tsx",
+     "line": 1,
+     "note": "9 hexes (adjacent, same pattern)"
+    }
+   ],
+   "fix_sketch": "Export a src/theme/colors.ts and use it in the recharts props and inline styles.",
+   "screenshot_check": "/reports charts, admin, 1440",
+   "merged_from": [
+    "tokens: Hardcoded hex colors"
+   ],
+   "verdict": "partially_confirmed",
+   "verify_notes": "Dropped CertificateForm:389. It is the default value of an <input type=color>, which requires a hex. Softened 'don't match the rest of the app': amber-500/red-500 appear in 55 files, so the mismatch is only with the error token. Added TerminalPattern."
+  },
+  {
+   "id": "UX-53",
+   "title": "Material icon sizes written two ways and in many arbitrary steps",
+   "severity": "low",
+   "areas": [
+    "tokens"
+   ],
+   "why": "Material icon sizes are written as both scale classes (~220 uses) and arbitrary px values (~121 uses). Together they span 20 distinct sizes, so neighbouring icons end up a pixel or two apart.",
+   "canonical": "Tailwind scale classes text-sm/base/lg (the majority, ~220 vs ~121).",
+   "occurrences": [
+    {
+     "file": "src/components/groups/LevelsTab.tsx",
+     "line": 423,
+     "note": "text-[18px]"
+    },
+    {
+     "file": "src/components/attendance/PaymentSummaryStrip.tsx",
+     "line": 25,
+     "note": "text-[15px] (also lines 30 and 36)"
+    },
+    {
+     "file": "src/components/attendance/StudentInfo.tsx",
+     "line": 15,
+     "note": "text-[12px]"
+    }
+   ],
+   "fix_sketch": "Codemod [14px]\u2192sm, [16px]\u2192base, [18px]\u2192lg, [20px]\u2192xl; round the odd sizes.",
+   "screenshot_check": "code-only",
+   "merged_from": [
+    "tokens: Material icon sizes two ways"
+   ],
+   "verdict": "partially_confirmed",
+   "verify_notes": "Dropped AttendanceHeader:54. Its text-[17px] is a session-number badge, not an icon. PaymentSummaryStrip line 26\u219225. There are 20 distinct sizes, not 13."
+  },
+  {
+   "id": "UX-54",
+   "title": "rounded-full is 0.75rem, so large circles render as squircles",
+   "severity": "low",
+   "areas": [
+    "tokens"
+   ],
+   "why": "Elements up to 24px still render round, because a 12px radius covers half their width. Larger ones do not: the 32/48px spinners, 40px avatars, the 56px FAB and the 64px empty-state disc render as rounded squares.",
+   "canonical": "Needs a design decision. If real circles are wanted, add borderRadius.circle: 9999px.",
+   "occurrences": [
+    {
+     "file": "src/components/common/LoadingSpinner.tsx",
+     "line": 20,
+     "note": "Spinner squircle at md/lg; sm (16px) stays round"
+    },
+    {
+     "file": "src/components/dashboard/MobileDashboardFAB.tsx",
+     "line": 81,
+     "note": "56px FAB"
+    },
+    {
+     "file": "src/components/crm/StudentMobileCard.tsx",
+     "line": 49,
+     "note": "40px avatar"
+    },
+    {
+     "file": "src/components/common/EmptyState.tsx",
+     "line": 40,
+     "note": "64px disc"
+    }
+   ],
+   "fix_sketch": "Add circle: '9999px' to the config and use rounded-circle on spinners, avatars and the FAB.",
+   "screenshot_check": "/dashboard FAB, admin, 390",
+   "merged_from": [
+    "tokens: rounded-full squircles"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "Config confirmed (extend.borderRadius.full = 0.75rem) and all lines are correct. Side finding: the LoadingSpinner lg size uses border-3, which v3 does not generate."
+  },
+  {
+   "id": "UX-55",
+   "title": "Breadcrumb is decorative only",
+   "severity": "low",
+   "areas": [
+    "nav"
+   ],
+   "why": "'Home / Groups' looks like a breadcrumb, but nothing in it is clickable and the nav has no label or current item.",
+   "canonical": "nav aria-label=Breadcrumb with links and aria-current.",
+   "occurrences": [
+    {
+     "file": "src/components/dashboard/TopNavbar.tsx",
+     "line": 17,
+     "note": "<nav> has no aria-label"
+    },
+    {
+     "file": "src/components/dashboard/TopNavbar.tsx",
+     "line": 18,
+     "note": "Home is a span, not a link"
+    },
+    {
+     "file": "src/components/dashboard/TopNavbar.tsx",
+     "line": 20,
+     "note": "Current page span has no aria-current"
+    }
+   ],
+   "fix_sketch": "Make Home a Link, add a parent {label,to} prop, an aria-label and aria-current.",
+   "screenshot_check": "/groups/:id, admin, 1440",
+   "merged_from": [
+    "nav: Breadcrumb decorative only"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "All three lines are exact."
+  },
+  {
+   "id": "UX-56",
+   "title": "font-mono/font-sans bypass the Arabic font stack on user text",
+   "severity": "low",
+   "areas": [
+    "rtl_mobile"
+   ],
+   "why": "The body font stack is Inter \u2192 Noto Sans Arabic. font-sans and font-mono replace it with Tailwind's default system stacks, so notification bodies, change summaries and the custom activity input render Arabic in a system fallback font.",
+   "canonical": "font-body (Inter \u2192 Noto Sans Arabic); mono only for IDs.",
+   "occurrences": [
+    {
+     "file": "src/components/notifications/tabs/LogsTab.tsx",
+     "line": 444,
+     "note": "pre with font-sans"
+    },
+    {
+     "file": "src/components/student/ActivityHistoryTab.tsx",
+     "line": 300,
+     "note": "font-mono on free text"
+    },
+    {
+     "file": "src/components/crm/LogActivityModal.tsx",
+     "line": 326,
+     "note": "font-mono input"
+    },
+    {
+     "file": "src/components/notifications/tabs/LogsTab.tsx",
+     "line": 378,
+     "note": "font-mono error text"
+    }
+   ],
+   "fix_sketch": "Use font-body on these lines, or add Noto Sans Arabic to fontFamily.mono.",
+   "screenshot_check": "/notifications Logs detail, admin, 1440, ar",
+   "merged_from": [
+    "rtl_mobile: font-mono/sans bypass Arabic stack"
+   ],
+   "verdict": "confirmed",
+   "verify_notes": "All lines are exact. The config defines only headline/body families, so sans and mono are Tailwind defaults."
+  }
+ ],
+ "unverified_ids": []
+}
