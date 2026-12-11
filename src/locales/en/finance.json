@@ -43,7 +43,9 @@
     "select_payment_method": "Please select a payment method",
     "select_student": "Please select a student",
     "amount_required": "Amount must be greater than 0",
-    "select_enrollment": "Please select an enrollment for each line item (click on student first)"
+    "select_enrollment": "Please select an enrollment for each line item (click on student first)",
+    "discount_negative": "Discount can't be negative",
+    "discount_too_high": "Discount can't be more than the remaining balance ({{amount}} EGP)"
   },
   "enrollment": {
     "title": "Enrollment",

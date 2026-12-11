@@ -11,6 +11,7 @@ import type { Student } from '../../api/crm'
 import { ReceiptLineItemRow } from './CreateReceipt/ReceiptLineItemRow'
 import type { ReceiptLineItem } from './CreateReceipt/ReceiptLineItemRow'
 import { SlideToConfirm } from './CreateReceipt/SlideToConfirm'
+import { extractErrorMessage } from '../../utils/apiErrors'
 
 function usePaymentMethods(): PillOption[] {
   const { t } = useTranslation('finance')
@@ -211,6 +212,17 @@ export function CreateReceiptPanel({ isLoading, onSuccess, onError, initialData,
     }))
   }
 
+  // The input's min=0 doesn't stop a typed '-50', so check the value itself (#42).
+  const discountError = (item: ReceiptLineItem): string | undefined => {
+    const discount = item.discount || 0
+    if (discount < 0) return t('receipt.discount_negative')
+    const remaining = item.selectedEnrollment?.remaining_balance
+    if (remaining != null && discount > remaining) {
+      return t('receipt.discount_too_high', { amount: Math.max(0, remaining).toFixed(0) })
+    }
+    return undefined
+  }
+
   const validate = (): boolean => {
     let valid = true
 
@@ -234,10 +246,17 @@ export function CreateReceiptPanel({ isLoading, onSuccess, onError, initialData,
         itemErrors.amount = t('receipt.amount_required')
         valid = false
       }
+      if (discountError(item)) {
+        itemErrors.discount = discountError(item)
+        valid = false
+      }
       if (Object.keys(itemErrors).length > 0) {
         newErrors[item.id] = itemErrors
       }
     })
+    // Show the first line with a bad discount, so its inline error is visible.
+    const badDiscount = lineItems.find(item => newErrors[item.id]?.discount)
+    if (badDiscount) setActiveLineItemId(badDiscount.id)
 
     return valid
   }
@@ -293,7 +312,7 @@ export function CreateReceiptPanel({ isLoading, onSuccess, onError, initialData,
       setLineItems([{ ...emptyLineItem(), id: '1' }])
       setActiveLineItemId('1')
     } catch (err) {
-      onError(err instanceof Error ? err.message : t('receipt.receipt_failed'))
+      onError(extractErrorMessage(err) || t('receipt.receipt_failed'))
     }
   }
 
@@ -481,10 +500,17 @@ export function CreateReceiptPanel({ isLoading, onSuccess, onError, initialData,
                     onWheel={(e) => (e.target as HTMLInputElement).blur()}
                     onKeyDown={(e) => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') e.preventDefault() }}
                     placeholder="0.00"
+                    aria-invalid={!!discountError(activeItemForSidebar)}
+                    aria-describedby={discountError(activeItemForSidebar) ? 'sidebar-discount-error' : undefined}
                     className="w-full py-2 px-3 pe-12 border border-slate-200 rounded-xl text-base font-bold focus:outline-none focus:ring-2 focus:ring-secondary/20 text-slate-900 bg-white transition-all text-start"
                   />
                   <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-450">EGP</span>
                 </div>
+                {discountError(activeItemForSidebar) && (
+                  <p id="sidebar-discount-error" role="alert" className="text-[10px] text-rose-600 mt-1.5 font-semibold leading-tight text-start">
+                    {discountError(activeItemForSidebar)}
+                  </p>
+                )}
               </div>
             </div>
           ) : (
