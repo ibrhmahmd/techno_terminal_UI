@@ -159,8 +159,6 @@
     "registerPage": {
       "title": "Create Account",
       "subtitle": "Set up your account to get started",
-      "username": "Username",
-      "usernamePlaceholder": "Choose a username",
       "password": "Password",
       "passwordPlaceholder": "At least 12 characters",
       "confirmPassword": "Confirm Password",

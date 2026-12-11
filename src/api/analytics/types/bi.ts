@@ -39,7 +39,7 @@ export interface ScheduleUtilizationDTO {
   time_start: string
   total_enrolled: number
   total_capacity: number
-  utilization_pct: number
+  utilization_pct: number | null // null for a slot with no capacity (backend #224)
 }
 
 export interface FlightRiskStudentDTO {
