@@ -70,7 +70,6 @@ export async function resetPassword(userId: number, request: ResetPasswordReques
 
 export interface RegisterRequest {
   token: string
-  username: string
   password: string
 }
 

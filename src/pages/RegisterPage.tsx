@@ -12,7 +12,6 @@ export function RegisterPage() {
   const token = searchParams.get('token')
   const registerMutation = useRegister()
 
-  const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -37,7 +36,7 @@ export function RegisterPage() {
     }
 
     try {
-      await registerMutation.mutateAsync({ token, username, password })
+      await registerMutation.mutateAsync({ token, password })
       navigate('/login')
     } catch {
       setError(t('auth.registerPage.registrationFailed'))
@@ -53,22 +52,6 @@ export function RegisterPage() {
             <span>{error}</span>
           </div>
         )}
-
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="username" className="text-sm font-medium text-on-surface">
-            {t('auth.registerPage.username')}
-          </label>
-          <input
-            id="username"
-            type="text"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            placeholder={t('auth.registerPage.usernamePlaceholder')}
-            required
-            disabled={registerMutation.isPending}
-            className="w-full bg-transparent border-0 border-b border-slate-300 focus:border-secondary focus:ring-0 px-1 py-1.5 text-sm rounded-none outline-none transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          />
-        </div>
 
         <div className="flex flex-col gap-1.5">
           <label htmlFor="password" className="text-sm font-medium text-on-surface">
@@ -106,7 +89,7 @@ export function RegisterPage() {
 
         <button
           type="submit"
-          disabled={registerMutation.isPending || !username || !password || !confirmPassword}
+          disabled={registerMutation.isPending || !password || !confirmPassword}
           className="w-full flex items-center justify-center gap-2 px-4 py-2.5 mt-2 text-sm font-semibold text-white bg-secondary rounded-lg hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:ring-offset-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {registerMutation.isPending ? (

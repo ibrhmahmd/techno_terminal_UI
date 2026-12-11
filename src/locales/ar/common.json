@@ -159,8 +159,6 @@
     "registerPage": {
       "title": "اضافه حساب",
       "subtitle": "عرّف حسابك عشان تبدأ",
-      "username": "اسم المستخدم",
-      "usernamePlaceholder": "اختار اسم مستخدم",
       "password": "كلمة المرور",
       "passwordPlaceholder": "12 حرف على الأقل",
       "confirmPassword": "أكّد كلمة المرور",
