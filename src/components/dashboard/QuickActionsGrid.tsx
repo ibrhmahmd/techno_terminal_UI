@@ -7,6 +7,7 @@ import { Modal } from '../common'
 import { StudentForm } from '../crm/StudentForm'
 import { useCreateStudent } from '../../hooks/useDirectory'
 import { runStudentFollowUps } from '../../hooks/directory/studentFollowUps'
+import { useAuthStore } from '../../store/authStore'
 import { useToast } from '../common/useToast'
 import type { ParentListItem, CreateStudentDTO, StudentStatus } from '../../api/crm'
 
@@ -20,6 +21,8 @@ export function QuickActionsGrid({ todaySessionCount }: QuickActionsGridProps) {
   const { showToast, ToastComponent } = useToast()
   const [isQuickRegisterOpen, setIsQuickRegisterOpen] = useState(false)
   
+  const isInstructor = useAuthStore((s) => s.user?.role) === 'instructor'
+
   const createStudentMutation = useCreateStudent()
 
   const handleQuickRegister = () => {
@@ -56,6 +59,7 @@ export function QuickActionsGrid({ todaySessionCount }: QuickActionsGridProps) {
           onClick={handleQuickRegister}
         />
 
+        {!isInstructor && (
         <QuickActionWidget
           icon="payment"
           title={t('quick_actions.create_payment')}
@@ -63,6 +67,7 @@ export function QuickActionsGrid({ todaySessionCount }: QuickActionsGridProps) {
           variant="secondary"
           onClick={() => navigate('/finance')}
         />
+        )}
 
         <StatWidget
           value={todaySessionCount}
@@ -71,6 +76,7 @@ export function QuickActionsGrid({ todaySessionCount }: QuickActionsGridProps) {
           trend="neutral"
         />
 
+        {!isInstructor && (
         <QuickActionWidget
           icon="analytics"
           title={t('quick_actions.quick_reports')}
@@ -78,6 +84,7 @@ export function QuickActionsGrid({ todaySessionCount }: QuickActionsGridProps) {
           variant="accent"
           onClick={() => navigate('/reports')}
         />
+        )}
       </div>
 
       {/* Quick Register Modal */}

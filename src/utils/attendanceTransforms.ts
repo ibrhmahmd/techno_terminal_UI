@@ -17,7 +17,7 @@ export function transformRoster(
     student_id: r.student_id,
     student_name: r.student_name,
     gender: "male" as const, // Default fallback
-    billing_status: r.billing_status === "paid" ? "paid" : "due",
+    billing_status: r.billing_status == null ? null : r.billing_status === "paid" ? "paid" : "due",
     balance: r.balance,
   }));
 }

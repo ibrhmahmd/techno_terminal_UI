@@ -10,8 +10,11 @@ export function PaymentSummaryStrip({ roster, className = '' }: PaymentSummarySt
   const { t } = useTranslation('attendance')
   if (!roster || roster.length === 0) return null
 
+  // Instructors get billing_status: null for every student; nothing to summarise.
+  if (roster.every(r => r.billing_status == null)) return null
+
   const paidCount = roster.filter(r => r.billing_status === 'paid').length
-  const dueCount = roster.filter(r => r.billing_status !== 'paid').length
+  const dueCount = roster.filter(r => r.billing_status === 'due').length
 
   // Only display balance if it is known (i.e. not -1 sentinel)
   const isBalanceKnown = roster.some(r => r.balance !== -1)

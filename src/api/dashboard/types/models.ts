@@ -47,7 +47,7 @@ export interface StudentRosterDTO {
   student_id: number
   student_name: string
   gender: 'male' | 'female'
-  billing_status: 'paid' | 'due'
+  billing_status: 'paid' | 'due' | null
   balance: number
 }
 
