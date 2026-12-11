@@ -73,7 +73,7 @@ export interface AttendanceRosterDTO {
   student_id: number
   student_name: string
   enrollment_id: number
-  billing_status: 'paid' | 'due' | 'partial'
+  billing_status: 'paid' | 'due' | 'partial' | null
   balance: number
   joined_at: string
 }

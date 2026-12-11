@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 interface StudentInfoProps {
   fullName: string
-  billingStatus: 'paid' | 'due'
+  billingStatus: 'paid' | 'due' | null
   balance?: number
 }
 
@@ -34,7 +34,7 @@ export const StudentInfo = React.memo(function StudentInfo({ fullName, billingSt
   return (
     <div className="flex items-center justify-between gap-2">
       <span className="text-sm font-bold text-slate-900">{fullName}</span>
-      <BillingBadge status={billingStatus} balance={balance} />
+      {billingStatus && <BillingBadge status={billingStatus} balance={balance} />}
     </div>
   )
 })

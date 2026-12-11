@@ -311,7 +311,7 @@ export function AttendanceMobileSheet({
                                   : t('billing.due')}
                               </span>
                             </span>
-                          ) : (
+                          ) : student.billing_status === 'paid' && (
                             <span className="inline-flex items-center gap-0.5 text-[9px] font-bold text-on-secondary-container bg-secondary-container px-1.5 py-0.5 rounded-md uppercase tracking-wider shrink-0 animate-fadeIn motion-reduce:animate-none">
                               <span className="material-symbols-outlined text-[10px] font-bold text-secondary" aria-hidden="true">check</span>
                               <span>{t('billing.paid')}</span>
