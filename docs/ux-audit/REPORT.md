@@ -6,7 +6,7 @@ Tracking: #60 · Branch: `docs/60-ux-audit`. Scope was agreed in the audit grill
 
 **75 inconsistency patterns** (24 high, 33 medium, 18 low).
 - **Code pass (UX-01 to UX-56).** A static scan of the code produced 74 raw findings. They were merged into patterns, and every cited line was re-checked by a separate agent: 46 confirmed as written, 10 confirmed after corrections, none refuted.
-- **Live pass (UX-57 to UX-75).** 462 screenshots of staging were taken (25 pages × admin/system_admin/instructor × 1440/1024/390 × EN/AR, plus public pages and form flows) and reviewed by 6 agents. A skeptic agent then re-checked every new finding. 28 of the 56 code-pass patterns are **visible at runtime**. The review added **19 runtime-only patterns** and **7 translation-string issues**, which are handed to the i18n tracker.
+- **Live pass (UX-57 to UX-75).** 462 screenshots of staging were taken (25 pages × admin/system_admin/instructor × 1440/1024/390 × EN/AR, plus public pages and form flows) and reviewed by 6 agents. A skeptic agent then re-checked every new finding. 32 of the 56 code-pass patterns are **visible at runtime**. The review added **19 runtime-only patterns** and **7 translation-string issues**, which are handed to the i18n tracker.
 
 The biggest themes are:
 - **Mobile layout (UX-57).** `<main>` can't shrink, so at 390px and 1024px every page with a wide child scrolls sideways. On a phone the Create Course modal's submit button sits off-screen and can't be tapped.
@@ -22,12 +22,14 @@ The biggest themes are:
 - **Live capture.** Script: `e2e/ux-audit/capture.ts` (`npx playwright test -c playwright.ux-audit.config.ts`), run against staging only.
   - Every non-GET API call was aborted, except one `e2e-…-ux-` course that the script created and deleted. Those courses were purged through the staging e2e purge endpoint; nothing from this audit remains on staging.
   - The full screenshot set is gitignored (`docs/ux-audit/shots/`). The shots cited below are committed as reduced JPEGs under `docs/ux-audit/evidence/`.
-- **Live-pass gaps.**
-  - Shots were taken without scrolling, so sticky-header stacking (UX-34) is only partly visible.
-  - Most error, toast, toggle and RTL-input states need interaction that the capture did not do (see the *not visible* entries).
-  - The certificates backend was blocked on purpose, so its load error is an artifact of the capture.
-  - In some full-page captures the Material Symbols font loaded late, so a few shots show icon names as words. This is not an app bug.
-  - Empty-submit states were captured for 5 dialogs on desktop. On mobile only one dialog could be opened (see UX-57).
+- **Gap capture.** A second targeted script (`e2e/ux-audit/gaps.ts`, project `gaps`) reached the states the page capture could not: viewport shots after scrolling, Arabic toggles and input adornments, a failed mutation, remove-member, mobile dialogs at 390, and accessibility-tree snapshots of the nav. Its results are filed under *gap capture* in each live check.
+- **Still not observed.** These code-pass findings still stand; the capture just could not reach them:
+  - The translate-x switches inside AddSessionDialog, EditSessionModal and ProgressLevelDialog (UX-05).
+  - The global toast timeout and role (UX-12). The failure path the capture could trigger uses an inline banner instead.
+  - The large spinner (UX-08).
+  - The TaskDetailDrawer at 390.
+  - The certificates page load error, which is an artifact: that backend was blocked on purpose.
+  - In some full-page shots the Material Symbols font loaded late, so icon names show as words. This is not an app bug.
 - **Out of scope.** Translation strings are owned by `docs/i18n-audit-tracker.md`; runtime string defects are listed in the handoff section. Non-UI code quality is also out of scope.
 - **Severity.** High means it blocks or misleads a task, or is an accessibility failure. Medium means a visible inconsistency across pages. Low means cosmetic drift.
 
@@ -53,11 +55,11 @@ In each of these, the written spec and the code (or the two docs) disagree every
 | ID | Issue | Sev | Area | Pattern | Code occurrences | Live |
 |---|---|---|---|---|---|---|
 | [UX-01](#ux-01) | #65 | High | Navigation | Nav surfaces ignore role guards and disagree on items and active state | 18 | seen |
-| [UX-02](#ux-02) | #66 | High | Components, A11y/Feedback | Destructive actions: some fire with no confirm, the rest confirm four different ways | 16 | not visible |
+| [UX-02](#ux-02) | #66 | High | Components, A11y/Feedback | Destructive actions: some fire with no confirm, the rest confirm four different ways | 16 | seen |
 | [UX-03](#ux-03) | #67 | High | Components, A11y/Feedback, RTL/Mobile | Overlays bypass common/Modal: missing dialog semantics and stacked under BottomNav | 15 | seen |
 | [UX-04](#ux-04) | #68 | High | A11y/Feedback | Mutations that fail silently | 7 | — |
-| [UX-05](#ux-05) | #69 | High | RTL/Mobile | Toggle switches break in RTL | 5 | not visible |
-| [UX-06](#ux-06) | #70 | High | RTL/Mobile | Input adornments use physical sides: EGP overlaps the amount in RTL | 15 | not visible |
+| [UX-05](#ux-05) | #69 | High | RTL/Mobile | Toggle switches break in RTL | 5 | seen |
+| [UX-06](#ux-06) | #70 | High | RTL/Mobile | Input adornments use physical sides: EGP overlaps the amount in RTL | 15 | seen |
 | [UX-07](#ux-07) | #71 | High | RTL/Mobile | SlideToConfirm: chevron flips in RTL but the drag direction does not | 4 | — |
 | [UX-08](#ux-08) | #72 | High | Tokens | LoadingSpinner size=lg is invisible (border-3 not generated) | 4 | not visible |
 | [UX-09](#ux-09) | #74 | High | A11y/Feedback | Inline error banners not announced (no role=alert) | 25 | not visible |
@@ -80,7 +82,7 @@ In each of these, the written spec and the code (or the two docs) disagree every
 | [UX-26](#ux-26) | #95 | Medium | Tokens, A11y/Feedback | Error surfaces split between Tailwind red-* and the error tokens | 12 | — |
 | [UX-27](#ux-27) | #96 | Medium | RTL/Mobile | Physical text-left/text-right instead of text-start/text-end | 15 | seen |
 | [UX-28](#ux-28) | #97 | Medium | RTL/Mobile | Physical border-l/border-r dividers mis-draw in RTL | 12 | not visible |
-| [UX-29](#ux-29) | #98 | Medium | Components, A11y/Feedback | Mutation success reported three ways: toast, inline banner, or nothing | 10 | not visible |
+| [UX-29](#ux-29) | #98 | Medium | Components, A11y/Feedback | Mutation success reported three ways: toast, inline banner, or nothing | 10 | seen |
 | [UX-30](#ux-30) | #99 | Medium | A11y/Feedback | Validation errors only in a form-level banner, never on the field | 11 | seen |
 | [UX-31](#ux-31) | #100 | Medium | Components | Inline spinners and pulse skeletons instead of LoadingSpinner/Skeleton | 13 | not visible |
 | [UX-32](#ux-32) | #101 | Medium | Components | Raw <table> markup instead of DataTable | 9 | seen |
@@ -222,6 +224,7 @@ In each of these, the written spec and the code (or the two docs) disagree every
 **Live check:**
 
 - *not visible* (components-tokens): Only one confirm dialog was captured (course delete, ConfirmDialog), so the four different confirm approaches cannot be compared from screenshots. That one dialog has its own bug (raw key, see new findings).
+- *confirmed visually* (gap capture (orchestrator)): On /teams/:id one click on the remove-member icon fires the DELETE at once, with no confirmation dialog. The audit aborted the write, so the only feedback is the "Unable to connect…" banner. Evidence: [gaps/ux02_team_before_remove_en.png](evidence/gaps/ux02_team_before_remove_en.jpg), [gaps/ux02_team_after_remove_click_en.png](evidence/gaps/ux02_team_after_remove_click_en.jpg)
 
 ### UX-03
 
@@ -265,6 +268,7 @@ In each of these, the written spec and the code (or the two docs) disagree every
 - *not visible* (mobile-390): All three 390 flow shots are byte-identical captures of /enrollments with no dialog open. The capture script did not navigate or open the dialogs, so no overlay can be checked against BottomNav in this slice.
 - *not visible* (components-tokens): All 11 *_dialog.png files are byte-identical (same md5): each shows the Enrollments page, not a dialog. The capture clicked the global 'New Enrollment' button. Only course_delete_confirm.png shows a real modal.
 - *confirmed visually* (flows (orchestrator)): At 390 the Create Course modal is laid out partly off-screen (see UX-57), and its submit button is covered by the modal backdrop. Playwright reports "<div class=absolute inset-0 bg-black/50 backdrop-blur-sm> intercepts pointer events". Evidence: [flows/390/en/courses_dialog_viewport.png](evidence/flows/390/en/courses_dialog_viewport.jpg)
+- *confirmed visually* (gap capture (orchestrator)): At 390 (viewport shots) the BottomNav (z-50) is painted over the bottom of the Add Employee modal, so its footer and submit are hidden. Create Course and Create Competition render partly off-screen with their footer cut (UX-57). Create Task fits. Evidence: [gaps/ux03_mobile_dialog_staff.png](evidence/gaps/ux03_mobile_dialog_staff.jpg), [gaps/ux03_mobile_dialog_courses.png](evidence/gaps/ux03_mobile_dialog_courses.jpg), [gaps/ux03_mobile_dialog_competitions.png](evidence/gaps/ux03_mobile_dialog_competitions.jpg), [gaps/ux03_mobile_dialog_tasks.png](evidence/gaps/ux03_mobile_dialog_tasks.jpg)
 
 **Verifier notes:** Modal has 17 importing files by grep, not 29. CreateReceiptPanel's overlay starts at 598, not 599, and it is z-[70], so it is not hidden by BottomNav; the semantics gap is still real. ReceiptDetailPanel does have role=dialog, so only the Escape and focus-trap claims hold. A same-z-index sibling stacks by DOM order, so whether BottomNav actually covers Modal needs the screenshot. The '3 of 15' figure is really 2 at z-[60] plus 3 at z-[70].
 
@@ -320,6 +324,7 @@ In each of these, the written spec and the code (or the two docs) disagree every
 **Live check:**
 
 - *not visible* (rtl-1440): The Add Session and Progress Level dialogs were not captured. The /notifications preference toggles render intact in AR: the knob stays inside the track. The ON state still puts the knob on the physical right, so it is not mirrored, but the switch does not look broken. Evidence: [admin/1440/ar/notifications.png](evidence/admin/1440/ar/notifications.jpg)
+- *confirmed visually* (gap capture (orchestrator)): Refines the code finding. In AR the Notifications (AdminSettingsTab) toggles keep the knob inside the track, but they are not mirrored: "on" still puts the knob on the physical right, the same as EN. The claimed knob-escape applies to the translate-x-5/4 switches in AddSessionDialog, EditSessionModal and ProgressLevelDialog, which the capture could not open ("Add Session" was not reachable on the first group). Evidence: [gaps/ux05_notifications_toggles_ar.png](evidence/gaps/ux05_notifications_toggles_ar.jpg), [gaps/ux05_notifications_toggles_en.png](evidence/gaps/ux05_notifications_toggles_en.jpg)
 
 ### UX-06
 
@@ -361,6 +366,7 @@ In each of these, the written spec and the code (or the two docs) disagree every
 **Live check:**
 
 - *not visible* (rtl-1440): No create-receipt form with a typed amount appears in this slice. The amount inputs on Enrollments have no adornment and show no overlap. Evidence: [admin/1440/ar/enrollments.png](evidence/admin/1440/ar/enrollments.jpg)
+- *confirmed visually* (gap capture (orchestrator)): On /login in AR, with a password typed, the right-aligned password dots run into the eye toggle, which stays at the physical right (right-2.5). In EN there is a clear gap. Evidence: [gaps/ux06_login_password_eye_ar.png](evidence/gaps/ux06_login_password_eye_ar.jpg), [gaps/ux06_login_password_eye_en.png](evidence/gaps/ux06_login_password_eye_en.jpg)
 
 ### UX-07
 
@@ -401,6 +407,7 @@ In each of these, the written spec and the code (or the two docs) disagree every
 **Live check:**
 
 - *not visible* (components-tokens): Every capture was taken after the page settled, so no loading states appear.
+- *not visible* (gap capture (orchestrator)): Capture attempt failed: the "Payments" locator hit a different control, so the delayed-payments spinner was not reached. The code finding (border-3 is not a Tailwind v3 class) stands.
 
 ### UX-09
 
@@ -558,6 +565,7 @@ In each of these, the written spec and the code (or the two docs) disagree every
 **Live check:**
 
 - *not visible* (a11y-feedback-public): No toast appears in the shot. CoursesPage.tsx:93-96 calls showToast only after `await refresh()` (the list refetch), and the shot was taken 300 ms after the POST returned. So success feedback is delayed until the refetch finishes, but toast contrast couldn't be checked. The create toast string is also hardcoded English (see new finding). Evidence: [flows/1440/en/course_create_success.png](evidence/flows/1440/en/course_create_success.jpg)
+- *not visible* (gap capture (orchestrator)): The failure path the capture could trigger (Notifications toggle) uses an inline banner, not the global toast, so the toast's 3s timeout and role were not observed. The code finding stands.
 
 ### UX-13
 
@@ -729,6 +737,7 @@ In each of these, the written spec and the code (or the two docs) disagree every
 - *confirmed visually* (mobile-390): After 3 Tab presses on /dashboard the focus ring is on 'Competitions' inside the More sheet, which was closed. The closed sheet is still rendered right under BottomNav: dashboard.png is 908px tall against an 844px viewport, the sheet's 'MORE' header peeks out, and tall full-page shots show the whole sheet mid-page.
 - *confirmed visually* (a11y-feedback-public): The capture leaves the sheet open after _nav_more_sheet, so the 'focusable when closed' half can't be seen here. The open-sheet half is confirmed: focus is not moved into the sheet when it opens. It stays on the More button behind the backdrop, so the sheet's first item gets focus only on Tab 1, and Tab 3 lands on the third tile (Competitions / Certificates). The focus ring itself (white outline) is visible. The capture script's own comment (e2e/ux-audit/capture.ts:228) also notes that the closed sheet keeps role=dialog. Evidence: [admin/390/en/_focus_tab3.png](evidence/admin/390/en/_focus_tab3.jpg), [admin/390/ar/_focus_tab3.png](evidence/admin/390/ar/_focus_tab3.jpg), [instructor_a/390/en/_focus_tab3.png](evidence/instructor_a/390/en/_focus_tab3.jpg)
 - *confirmed visually* (flows (orchestrator)): At 390 the closed MobileNavSheet still exposes role=dialog: Playwright found two visible dialogs after a modal closed, so dialog-based automation (and assistive tech) cannot tell which dialog is open.
+- *confirmed visually* (gap capture (orchestrator)): In the accessibility tree at 390, with the More sheet closed, a `dialog "More navigation"` is still exposed right after the "More navigation options" button, together with all of its items. Evidence: [gaps/aria_mobile_nav.txt](evidence/gaps/aria_mobile_nav.txt)
 
 ### UX-18
 
@@ -762,6 +771,7 @@ In each of these, the written spec and the code (or the two docs) disagree every
 
 - *not visible* (a11y-feedback-public): After 3 Tabs at 1440/1024, focus is on the Dashboard sidebar item and has a clear white focus ring in en and ar, so keyboard focus visibility on the sidebar is fine. aria-current and the nav label are accessibility-tree problems that screenshots can't show. Evidence: [admin/1440/en/_focus_tab3.png](evidence/admin/1440/en/_focus_tab3.jpg), [admin/1440/ar/_focus_tab3.png](evidence/admin/1440/ar/_focus_tab3.jpg), [admin/1024/en/_focus_tab3.png](evidence/admin/1024/en/_focus_tab3.jpg)
 - *confirmed visually* (flows (orchestrator)): The accessibility tree names the Course detail Delete button "delete Delete" (CourseInfoCard.tsx:46-47; the icon ligature is not aria-hidden), so exact-name lookups for "Delete" fail. The same problem as the Sidebar, outside the nav.
+- *confirmed visually* (gap capture (orchestrator)): The desktop accessibility tree shows an unnamed `navigation` whose items read "dashboard Dashboard", "group Groups", "person_search Directory" and so on, as buttons with no current-page state. Evidence: [gaps/aria_sidebar.txt](evidence/gaps/aria_sidebar.txt)
 
 ### UX-19
 
@@ -1289,6 +1299,7 @@ In each of these, the written spec and the code (or the two docs) disagree every
 **Live check:**
 
 - *not visible* (a11y-feedback-public): At capture time the modal had closed and no success message of any kind was on screen. The user gets no feedback until the refetch-gated toast appears. Evidence: [flows/1440/en/course_create_success.png](evidence/flows/1440/en/course_create_success.jpg)
+- *confirmed visually* (gap capture (orchestrator)): A failed Notifications toggle reports its error in an inline red banner ("Failed to toggle enrollment created"), not the global toast. The banner is still there 3.6s later, and it is English inside the AR UI. This is yet another feedback channel next to the toast. Evidence: [gaps/ux12_error_toast_t0_en.png](evidence/gaps/ux12_error_toast_t0_en.jpg), [gaps/ux12_error_toast_t3s_en.png](evidence/gaps/ux12_error_toast_t3s_en.jpg), [gaps/ux12_error_toast_t0_ar.png](evidence/gaps/ux12_error_toast_t0_ar.jpg)
 
 ### UX-30
 
@@ -1442,6 +1453,7 @@ In each of these, the written spec and the code (or the two docs) disagree every
 
 - *not visible* (nav-roles): No shot in this slice is captured after scrolling, so the stacked sticky headers cannot be seen.
 - *confirmed visually* (mobile-390): On the scrolled full-page capture of /enrollments, the page header ('Enrollments ...') is stuck mid-page and covers the '1. Select Student' section. The unscrolled flow shot shows the section exists. The capture mode may exaggerate this.
+- *confirmed visually* (gap capture (orchestrator)): After scrolling 700px on /directory (1440), the sticky "Student Directory" PageHeader sits at top:0 over the sticky TopNavbar: the breadcrumb and the New Enrollment CTA disappear under it. On /finance, /students/:id and /groups only a sliver of the TopNavbar shows at the top edge. At 390 no header stays pinned at all, so the title and actions scroll away. Evidence: [gaps/ux34_sticky_directory_1440.png](evidence/gaps/ux34_sticky_directory_1440.jpg), [gaps/ux34_sticky_finance_1440.png](evidence/gaps/ux34_sticky_finance_1440.jpg), [gaps/ux34_sticky_directory_390.png](evidence/gaps/ux34_sticky_directory_390.jpg)
 
 **Verifier notes:** All lines are exact. The canonical count is wrong: sticky={false} is used only twice (NotificationsPage:69, SettingsPage:181), not on 7 of 20 pages, so it is the minority, not a canonical majority. The '13 pages' figure was not verified; 16 files under pages/components contain 'sticky top-0'.
 

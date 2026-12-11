@@ -27,6 +27,7 @@ export default defineConfig({
   projects: [
     { name: 'setup', testMatch: /auth\.setup\.ts/ },
     { name: 'capture', testMatch: /ux-audit\/capture\.ts/, dependencies: ['setup'] },
+    { name: 'gaps', testMatch: /ux-audit\/gaps\.ts/, dependencies: ['setup'] },
   ],
   webServer: {
     command: `npx vite --config vite.e2e.config.ts --port ${PORT} --strictPort`,

@@ -2700,6 +2700,16 @@
     "status": "confirmed_visually",
     "evidence": [],
     "note": "On the scrolled full-page capture of /enrollments, the page header ('Enrollments ...') is stuck mid-page and covers the '1. Select Student' section. The unscrolled flow shot shows the section exists. The capture mode may exaggerate this."
+   },
+   {
+    "slice": "gap capture (orchestrator)",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/gaps/ux34_sticky_directory_1440.png",
+     "docs/ux-audit/shots/gaps/ux34_sticky_finance_1440.png",
+     "docs/ux-audit/shots/gaps/ux34_sticky_directory_390.png"
+    ],
+    "note": "After scrolling 700px on /directory (1440), the sticky \"Student Directory\" PageHeader sits at top:0 over the sticky TopNavbar: the breadcrumb and the New Enrollment CTA disappear under it. On /finance, /students/:id and /groups only a sliver of the TopNavbar shows at the top edge. At 390 no header stays pinned at all, so the title and actions scroll away."
    }
   ],
   "UX-17": [
@@ -2734,6 +2744,14 @@
     "status": "confirmed_visually",
     "evidence": [],
     "note": "At 390 the closed MobileNavSheet still exposes role=dialog: Playwright found two visible dialogs after a modal closed, so dialog-based automation (and assistive tech) cannot tell which dialog is open."
+   },
+   {
+    "slice": "gap capture (orchestrator)",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/gaps/aria_mobile_nav.txt"
+    ],
+    "note": "In the accessibility tree at 390, with the More sheet closed, a `dialog \"More navigation\"` is still exposed right after the \"More navigation options\" button, together with all of its items."
    }
   ],
   "UX-13": [
@@ -2953,6 +2971,15 @@
      "docs/ux-audit/shots/admin/1440/ar/notifications.png"
     ],
     "note": "The Add Session and Progress Level dialogs were not captured. The /notifications preference toggles render intact in AR: the knob stays inside the track. The ON state still puts the knob on the physical right, so it is not mirrored, but the switch does not look broken."
+   },
+   {
+    "slice": "gap capture (orchestrator)",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/gaps/ux05_notifications_toggles_ar.png",
+     "docs/ux-audit/shots/gaps/ux05_notifications_toggles_en.png"
+    ],
+    "note": "Refines the code finding. In AR the Notifications (AdminSettingsTab) toggles keep the knob inside the track, but they are not mirrored: \"on\" still puts the knob on the physical right, the same as EN. The claimed knob-escape applies to the translate-x-5/4 switches in AddSessionDialog, EditSessionModal and ProgressLevelDialog, which the capture could not open (\"Add Session\" was not reachable on the first group)."
    }
   ],
   "UX-06": [
@@ -2963,6 +2990,15 @@
      "docs/ux-audit/shots/admin/1440/ar/enrollments.png"
     ],
     "note": "No create-receipt form with a typed amount appears in this slice. The amount inputs on Enrollments have no adornment and show no overlap."
+   },
+   {
+    "slice": "gap capture (orchestrator)",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/gaps/ux06_login_password_eye_ar.png",
+     "docs/ux-audit/shots/gaps/ux06_login_password_eye_en.png"
+    ],
+    "note": "On /login in AR, with a password typed, the right-aligned password dots run into the eye toggle, which stays at the physical right (right-2.5). In EN there is a clear gap."
    }
   ],
   "UX-28": [
@@ -3109,6 +3145,17 @@
      "docs/ux-audit/shots/flows/390/en/courses_dialog_viewport.png"
     ],
     "note": "At 390 the Create Course modal is laid out partly off-screen (see UX-57), and its submit button is covered by the modal backdrop. Playwright reports \"<div class=absolute inset-0 bg-black/50 backdrop-blur-sm> intercepts pointer events\"."
+   },
+   {
+    "slice": "gap capture (orchestrator)",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/gaps/ux03_mobile_dialog_staff.png",
+     "docs/ux-audit/shots/gaps/ux03_mobile_dialog_courses.png",
+     "docs/ux-audit/shots/gaps/ux03_mobile_dialog_competitions.png",
+     "docs/ux-audit/shots/gaps/ux03_mobile_dialog_tasks.png"
+    ],
+    "note": "At 390 (viewport shots) the BottomNav (z-50) is painted over the bottom of the Add Employee modal, so its footer and submit are hidden. Create Course and Create Competition render partly off-screen with their footer cut (UX-57). Create Task fits."
    }
   ],
   "UX-21": [
@@ -3206,6 +3253,15 @@
     "status": "not_visible",
     "evidence": [],
     "note": "Only one confirm dialog was captured (course delete, ConfirmDialog), so the four different confirm approaches cannot be compared from screenshots. That one dialog has its own bug (raw key, see new findings)."
+   },
+   {
+    "slice": "gap capture (orchestrator)",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/gaps/ux02_team_before_remove_en.png",
+     "docs/ux-audit/shots/gaps/ux02_team_after_remove_click_en.png"
+    ],
+    "note": "On /teams/:id one click on the remove-member icon fires the DELETE at once, with no confirmation dialog. The audit aborted the write, so the only feedback is the \"Unable to connect\u2026\" banner."
    }
   ],
   "UX-50": [
@@ -3224,6 +3280,12 @@
     "status": "not_visible",
     "evidence": [],
     "note": "Every capture was taken after the page settled, so no loading states appear."
+   },
+   {
+    "slice": "gap capture (orchestrator)",
+    "status": "not_visible",
+    "evidence": [],
+    "note": "Capture attempt failed: the \"Payments\" locator hit a different control, so the delayed-payments spinner was not reached. The code finding (border-3 is not a Tailwind v3 class) stands."
    }
   ],
   "UX-31": [
@@ -3250,6 +3312,14 @@
     "status": "confirmed_visually",
     "evidence": [],
     "note": "The accessibility tree names the Course detail Delete button \"delete Delete\" (CourseInfoCard.tsx:46-47; the icon ligature is not aria-hidden), so exact-name lookups for \"Delete\" fail. The same problem as the Sidebar, outside the nav."
+   },
+   {
+    "slice": "gap capture (orchestrator)",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/gaps/aria_sidebar.txt"
+    ],
+    "note": "The desktop accessibility tree shows an unnamed `navigation` whose items read \"dashboard Dashboard\", \"group Groups\", \"person_search Directory\" and so on, as buttons with no current-page state."
    }
   ],
   "UX-12": [
@@ -3260,6 +3330,12 @@
      "docs/ux-audit/shots/flows/1440/en/course_create_success.png"
     ],
     "note": "No toast appears in the shot. CoursesPage.tsx:93-96 calls showToast only after `await refresh()` (the list refetch), and the shot was taken 300 ms after the POST returned. So success feedback is delayed until the refetch finishes, but toast contrast couldn't be checked. The create toast string is also hardcoded English (see new finding)."
+   },
+   {
+    "slice": "gap capture (orchestrator)",
+    "status": "not_visible",
+    "evidence": [],
+    "note": "The failure path the capture could trigger (Notifications toggle) uses an inline banner, not the global toast, so the toast's 3s timeout and role were not observed. The code finding stands."
    }
   ],
   "UX-29": [
@@ -3270,6 +3346,16 @@
      "docs/ux-audit/shots/flows/1440/en/course_create_success.png"
     ],
     "note": "At capture time the modal had closed and no success message of any kind was on screen. The user gets no feedback until the refetch-gated toast appears."
+   },
+   {
+    "slice": "gap capture (orchestrator)",
+    "status": "confirmed_visually",
+    "evidence": [
+     "docs/ux-audit/shots/gaps/ux12_error_toast_t0_en.png",
+     "docs/ux-audit/shots/gaps/ux12_error_toast_t3s_en.png",
+     "docs/ux-audit/shots/gaps/ux12_error_toast_t0_ar.png"
+    ],
+    "note": "A failed Notifications toggle reports its error in an inline red banner (\"Failed to toggle enrollment created\"), not the global toast. The banner is still there 3.6s later, and it is English inside the AR UI. This is yet another feedback channel next to the toast."
    }
   ],
   "UX-30": [
