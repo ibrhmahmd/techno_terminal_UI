@@ -35,7 +35,7 @@ export interface ReceiptListItem {
   id: number
   receipt_number: string
   payer_name: string
-  total_amount: number
+  total_amount?: number // not returned by GET /finance/receipts yet (backend #352)
   payment_method: string
   paid_at: string
 }
