@@ -1,9 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Modal, PillSelector, SearchablePillSelector } from '../../common'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { getEmployees } from '../../../api/hr'
-import type { EmployeeListItem } from '../../../api/hr'
+import { useQueryClient } from '@tanstack/react-query'
+import { useAllEmployees } from '../../../hooks/useAllEmployees'
 import { addExtraSession, updateSession } from '../../../api/academics/sessions/core'
 import { queryKeys } from '../../../hooks/queryKeys'
 import type { SessionWithAttendanceDTO } from '../../../api/dashboard'
@@ -41,14 +40,7 @@ export function AddSessionDialog({
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  // Load instructors via React Query
-  const { data: instructorsData } = useQuery({
-    queryKey: queryKeys.employees.all,
-    queryFn: () => getEmployees({ page: 1, page_size: 100 }),
-    staleTime: 10 * 60 * 1000,
-    enabled: isOpen,
-  })
-  const instructors: EmployeeListItem[] = instructorsData?.data ?? []
+  const { data: instructors = [] } = useAllEmployees(isOpen)
 
   const instructorOptions = instructors.map((inst) => ({
     id: inst.id,

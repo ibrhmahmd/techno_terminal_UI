@@ -27,7 +27,6 @@ export const queryKeys = {
   
   // Courses
   courses: ['courses'] as const,
-  coursesListSimple: ['courses', 'list-simple'] as const,
   
   // Competitions
   competitions: ['competitions'] as const,

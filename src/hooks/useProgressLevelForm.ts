@@ -1,8 +1,6 @@
 import { useState, useMemo, useCallback } from 'react'
-import { useQuery } from '@tanstack/react-query'
-import { getCoursesPaginated } from '../api/academics'
-import { getEmployees } from '../api/hr'
-import { queryKeys } from './queryKeys'
+import { useAllCourses } from './useAllCourses'
+import { useAllEmployees } from './useAllEmployees'
 import type { ProgressGroupLevelRequest } from '../api/academics'
 import type { Course } from '../api/academics/types/courses'
 import type { EmployeePublic } from '../api/hr/types'
@@ -48,27 +46,8 @@ export function useProgressLevelForm(
   initialData?: Partial<ProgressLevelFormData>,
   enabled = true
 ): UseProgressLevelFormReturn {
-  // Fetch courses for selector
-  const { data: coursesData, isLoading: isLoadingCourses } = useQuery({
-    queryKey: queryKeys.courses,
-    queryFn: async () => {
-      const result = await getCoursesPaginated({ skip: 0, limit: 100 })
-      return result.items || []
-    },
-    enabled,
-    staleTime: 5 * 60 * 1000, // 5 minutes
-  })
-
-  // Fetch employees (instructors) for selector
-  const { data: employeesData, isLoading: isLoadingEmployees } = useQuery({
-    queryKey: queryKeys.employees.all,
-    queryFn: async () => {
-      const result = await getEmployees({ page: 1, page_size: 100 })
-      return (result.data || []) as EmployeePublic[]
-    },
-    enabled,
-    staleTime: 5 * 60 * 1000, // 5 minutes
-  })
+  const { data: coursesData, isLoading: isLoadingCourses } = useAllCourses(enabled)
+  const { data: employeesData, isLoading: isLoadingEmployees } = useAllEmployees(enabled)
 
   const courses = coursesData || []
   const employees = employeesData || []

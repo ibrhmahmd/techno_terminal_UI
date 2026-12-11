@@ -1,14 +1,15 @@
 import { useQuery } from '@tanstack/react-query'
 import { getEmployees } from '../api/hr'
 import type { EmployeePublic } from '../api/hr'
+import { queryKeys } from './queryKeys'
 
 /**
  * Fetch all active employees via pagination and cache the result.
  * Used by GroupForm and EditGroupDialog to populate instructor dropdowns.
  */
-export function useAllEmployees() {
+export function useAllEmployees(enabled = true) {
   return useQuery({
-    queryKey: ['employees', 'all'],
+    queryKey: queryKeys.employees.all,
     queryFn: async () => {
       const allEmployees: EmployeePublic[] = []
       let page = 1
@@ -25,6 +26,7 @@ export function useAllEmployees() {
 
       return allEmployees.filter((e) => e.is_active !== false)
     },
+    enabled,
     staleTime: 10 * 60 * 1000,
   })
 }

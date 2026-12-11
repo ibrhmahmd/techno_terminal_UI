@@ -1,8 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { useQuery } from '@tanstack/react-query'
 import { DualNumberInput, ActiveFilterTagsList } from '../common'
-import { getCoursesPaginated } from '../../api/academics'
-import { queryKeys } from '../../hooks/queryKeys'
+import { useAllCourses } from '../../hooks/useAllCourses'
 import type { FilterState } from '../../hooks/directory/useAdvancedSearch'
 
 interface AdvancedSearchPanelProps {
@@ -38,15 +36,7 @@ export function AdvancedSearchPanel({
   activeFilters,
   onRemoveFilter,
 }: AdvancedSearchPanelProps) {
-  // Fetch courses list for inclusion/exclusion filtering
-  const { data: coursesData } = useQuery({
-    queryKey: queryKeys.coursesListSimple,
-    queryFn: async () => {
-      const res = await getCoursesPaginated({ skip: 0, limit: 150 })
-      return res.items || []
-    },
-    staleTime: 5 * 60 * 1000,
-  })
+  const { data: coursesData } = useAllCourses()
   const courses = coursesData || []
 
   // Handle Enter key to apply filters
