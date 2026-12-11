@@ -14,7 +14,8 @@ function cachedLookup(hostname: string, options: LookupOptions, callback: Lookup
   const reply = (all: LookupAddress[]) =>
     options.all ? callback(null, all) : callback(null, all[0].address, all[0].family)
   const hit = resolved.get(hostname)
-  if (hit) return reply(hit)
+  // net.connect expects an async lookup; a synchronous reply fires connect errors before the proxy listens.
+  if (hit) return void process.nextTick(reply, hit)
   lookup(hostname, { ...options, all: true }, (err, addresses) => {
     if (err?.code === 'EAI_AGAIN' && attempt < 5) {
       setTimeout(() => cachedLookup(hostname, options, callback, attempt + 1), 200 * (attempt + 1))
