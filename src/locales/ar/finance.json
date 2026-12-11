@@ -43,7 +43,9 @@
     "select_payment_method": "اختار طريقة الدفع",
     "select_student": "اختار طالب",
     "amount_required": "المبلغ لازم يكون أكبر من صفر",
-    "select_enrollment": "اختار اشتراك لكل عنصر (اضغط على الطالب الأول)"
+    "select_enrollment": "اختار اشتراك لكل عنصر (اضغط على الطالب الأول)",
+    "discount_negative": "الخصم مينفعش يكون بالسالب",
+    "discount_too_high": "الخصم مينفعش يكون أكبر من المتبقي ({{amount}} جنيه)"
   },
   "enrollment": {
     "title": "الاشتراك",
