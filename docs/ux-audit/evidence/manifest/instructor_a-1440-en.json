@@ -1,0 +1,238 @@
+[
+ {
+  "role": "instructor_a",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/dashboard",
+  "finalUrl": "/dashboard",
+  "file": "instructor_a/1440/en/dashboard.png",
+  "consoleErrors": []
+ },
+ {
+  "role": "instructor_a",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/courses",
+  "finalUrl": "/courses",
+  "file": "instructor_a/1440/en/courses.png",
+  "consoleErrors": []
+ },
+ {
+  "role": "instructor_a",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/groups",
+  "finalUrl": "/groups",
+  "file": "instructor_a/1440/en/groups.png",
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+   "[API Error] GET /hr/employees - 403 {status: 403, statusText: Forbidden, data: Object, dataStringified: {\n  \"success\": false,\n  \"error\": \"ForbiddenError\",\u2026d. Required role(s): ['admin', 'system_admin']\"\n}, headers: AxiosHeaders$1}",
+   "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+   "[API Error] GET /hr/employees - 403 {status: 403, statusText: Forbidden, data: Object, dataStringified: {\n  \"success\": false,\n  \"error\": \"ForbiddenError\",\u2026d. Required role(s): ['admin', 'system_admin']\"\n}, headers: AxiosHeaders$1}"
+  ]
+ },
+ {
+  "role": "instructor_a",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/directory",
+  "finalUrl": "/dashboard",
+  "file": "instructor_a/1440/en/directory.png",
+  "consoleErrors": []
+ },
+ {
+  "role": "instructor_a",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/enrollments",
+  "finalUrl": "/dashboard",
+  "file": "instructor_a/1440/en/enrollments.png",
+  "consoleErrors": []
+ },
+ {
+  "role": "instructor_a",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/finance",
+  "finalUrl": "/dashboard",
+  "file": "instructor_a/1440/en/finance.png",
+  "consoleErrors": []
+ },
+ {
+  "role": "instructor_a",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/reports",
+  "finalUrl": "/dashboard",
+  "file": "instructor_a/1440/en/reports.png",
+  "consoleErrors": []
+ },
+ {
+  "role": "instructor_a",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/staff",
+  "finalUrl": "/dashboard",
+  "file": "instructor_a/1440/en/staff.png",
+  "consoleErrors": []
+ },
+ {
+  "role": "instructor_a",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/tasks",
+  "finalUrl": "/dashboard",
+  "file": "instructor_a/1440/en/tasks.png",
+  "consoleErrors": []
+ },
+ {
+  "role": "instructor_a",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/settings",
+  "finalUrl": "/dashboard",
+  "file": "instructor_a/1440/en/settings.png",
+  "consoleErrors": []
+ },
+ {
+  "role": "instructor_a",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/notifications",
+  "finalUrl": "/dashboard",
+  "file": "instructor_a/1440/en/notifications.png",
+  "consoleErrors": []
+ },
+ {
+  "role": "instructor_a",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/competitions",
+  "finalUrl": "/competitions",
+  "file": "instructor_a/1440/en/competitions.png",
+  "consoleErrors": []
+ },
+ {
+  "role": "instructor_a",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/certificates",
+  "finalUrl": "/certificates",
+  "file": "instructor_a/1440/en/certificates.png",
+  "consoleErrors": [
+   "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector",
+   "Failed to load resource: net::ERR_BLOCKED_BY_CLIENT.Inspector"
+  ]
+ },
+ {
+  "role": "instructor_a",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/capabilities",
+  "finalUrl": "/capabilities",
+  "file": "instructor_a/1440/en/capabilities.png",
+  "consoleErrors": []
+ },
+ {
+  "role": "instructor_a",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/attendance",
+  "finalUrl": "/attendance",
+  "file": "instructor_a/1440/en/attendance.png",
+  "consoleErrors": []
+ },
+ {
+  "role": "instructor_a",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/courses/8",
+  "finalUrl": "/courses/8",
+  "file": "instructor_a/1440/en/courses_id.png",
+  "consoleErrors": []
+ },
+ {
+  "role": "instructor_a",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/students/45",
+  "finalUrl": "/students/45",
+  "file": "instructor_a/1440/en/students_id.png",
+  "consoleErrors": []
+ },
+ {
+  "role": "instructor_a",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/parents/66",
+  "finalUrl": "/parents/66",
+  "file": "instructor_a/1440/en/parents_id.png",
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
+   "[API Error] GET /crm/students - 422 {status: 422, statusText: Unprocessable Entity, data: Object, dataStringified: {\n  \"success\": false,\n  \"error\": \"ValidationError\"\u2026x\": {\n        \"min_length\": 1\n      }\n    }\n  ]\n}, headers: AxiosHeaders$1}",
+   "Failed to load linked students: AxiosError: String should have at least 1 character\n    at settle (http://localhost:5179/node_modules/.vite/deps/axios.js?v=0d062ab1:1634:14)\n    at XMLHttpRequest.onloadend (http://localhost:5179/node_modules/.vite/deps/axios.js?v=0d062ab1:1951:4)\n    at Axios$1.requ",
+   "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
+   "[API Error] GET /crm/students - 422 {status: 422, statusText: Unprocessable Entity, data: Object, dataStringified: {\n  \"success\": false,\n  \"error\": \"ValidationError\"\u2026x\": {\n        \"min_length\": 1\n      }\n    }\n  ]\n}, headers: AxiosHeaders$1}",
+   "Failed to load linked students: AxiosError: String should have at least 1 character\n    at settle (http://localhost:5179/node_modules/.vite/deps/axios.js?v=0d062ab1:1634:14)\n    at XMLHttpRequest.onloadend (http://localhost:5179/node_modules/.vite/deps/axios.js?v=0d062ab1:1951:4)\n    at Axios$1.requ"
+  ]
+ },
+ {
+  "role": "instructor_a",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/competitions/3",
+  "finalUrl": "/competitions/3",
+  "file": "instructor_a/1440/en/competitions_id.png",
+  "consoleErrors": []
+ },
+ {
+  "role": "instructor_a",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/competitions/3/edit",
+  "finalUrl": "/competitions/3/edit",
+  "file": "instructor_a/1440/en/competitions_id_edit.png",
+  "consoleErrors": []
+ },
+ {
+  "role": "instructor_a",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "(3x Tab focus ring on /dashboard)",
+  "finalUrl": "/dashboard",
+  "file": "instructor_a/1440/en/_focus_tab3.png",
+  "consoleErrors": []
+ },
+ {
+  "role": "instructor_a",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/groups/1306",
+  "finalUrl": "/groups/1306",
+  "file": "instructor_a/1440/en/groups_id.png",
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+   "[API Error] GET /hr/employees - 403 {status: 403, statusText: Forbidden, data: Object, dataStringified: {\n  \"success\": false,\n  \"error\": \"ForbiddenError\",\u2026d. Required role(s): ['admin', 'system_admin']\"\n}, headers: AxiosHeaders$1}",
+   "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+   "[API Error] GET /hr/employees - 403 {status: 403, statusText: Forbidden, data: Object, dataStringified: {\n  \"success\": false,\n  \"error\": \"ForbiddenError\",\u2026d. Required role(s): ['admin', 'system_admin']\"\n}, headers: AxiosHeaders$1}"
+  ]
+ },
+ {
+  "role": "instructor_a",
+  "viewport": "1440",
+  "locale": "en",
+  "route": "/teams/1",
+  "finalUrl": "/teams/1",
+  "file": "instructor_a/1440/en/teams_id.png",
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+   "[API Error] GET /teams/1 - 403 {status: 403, statusText: Forbidden, data: Object, dataStringified: {\n  \"success\": false,\n  \"error\": \"ForbiddenError\",\u2026 \"Access denied. Admin or team coach required.\"\n}, headers: AxiosHeaders$1}",
+   "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+   "[API Error] GET /teams/1/members - 403 {status: 403, statusText: Forbidden, data: Object, dataStringified: {\n  \"success\": false,\n  \"error\": \"ForbiddenError\",\u2026 \"Access denied. Admin or team coach required.\"\n}, headers: AxiosHeaders$1}",
+   "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+   "[API Error] GET /teams/1 - 403 {status: 403, statusText: Forbidden, data: Object, dataStringified: {\n  \"success\": false,\n  \"error\": \"ForbiddenError\",\u2026 \"Access denied. Admin or team coach required.\"\n}, headers: AxiosHeaders$1}",
+   "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+   "[API Error] GET /teams/1/members - 403 {status: 403, statusText: Forbidden, data: Object, dataStringified: {\n  \"success\": false,\n  \"error\": \"ForbiddenError\",\u2026 \"Access denied. Admin or team coach required.\"\n}, headers: AxiosHeaders$1}"
+  ]
+ }
+]

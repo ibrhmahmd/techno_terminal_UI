@@ -1,0 +1,25 @@
+- complementary:
+  - button "TechnoTerminal":
+    - heading "TechnoTerminal" [level=1]
+  - navigation:
+    - paragraph: Core Operations
+    - button "dashboard Dashboard"
+    - button "group Groups"
+    - button "person_search Directory"
+    - button "school Courses"
+    - paragraph: Management
+    - button "assignment_ind Enrollments"
+    - button "payments Finance"
+    - paragraph: Programs
+    - button "emoji_events Competitions"
+    - button "verified Certificates"
+    - button "assessment Reports"
+    - paragraph: Resources
+    - button "people Staff"
+    - button "task_alt Tasks"
+    - button "notifications Notifications"
+    - button "settings Settings"
+  - text: person
+  - paragraph: admin@techno.crm
+  - paragraph: admin
+  - button "logout Sign Out"
