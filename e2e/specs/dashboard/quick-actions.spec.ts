@@ -1,8 +1,8 @@
 import { test, expect } from '../../support/test'
 import { ADMIN_ROLES } from '../../support/env'
 import { openDashboard } from '../../support/dashboard'
-import { trackStudent, untrackStudent } from '../../support/scenario'
-import { captureApi, fillStudentForm, hardDeleteStudent } from '../../support/ui'
+import { trackStudent } from '../../support/scenario'
+import { captureApi, fillStudentForm } from '../../support/ui'
 
 for (const role of ADMIN_ROLES) {
   test.describe(`dashboard quick actions (${role})`, () => {
@@ -12,9 +12,8 @@ for (const role of ADMIN_ROLES) {
       void scenario // groups with a session today must exist before reading the count
       await openDashboard(page)
       const widget = page.getByRole('region', { name: 'Quick actions' }).getByText("Today's Sessions").locator('..')
-      await expect(widget).toContainText(/\d+/)
-      const count = Number((await widget.innerText()).match(/\d+/)?.[0])
-      expect(count).toBeGreaterThanOrEqual(2)
+      // The widget shows 0 while the overview loads, so poll until the real count arrives.
+      await expect.poll(async () => Number((await widget.innerText()).match(/\d+/)?.[0] ?? 0)).toBeGreaterThanOrEqual(2)
     })
 
     test('Quick Register creates a student', async ({ page, scenario }) => {
@@ -26,14 +25,10 @@ for (const role of ADMIN_ROLES) {
       const student = await captureApi<{ id: number }>(page, 'POST', /\/crm\/students\/?$/, () =>
         dialog.getByRole('button', { name: 'Create Student' }).click(),
       )
+      // Tracked, so the run's purge removes it (a soft-deleted profile 404s, backend techno-terminal#366).
       trackStudent(scenario.tag, student.id)
-      try {
-        await expect(page.getByText('Student registered successfully')).toBeVisible()
-        await expect(dialog).toBeHidden()
-      } finally {
-        await hardDeleteStudent(page, student.id)
-        untrackStudent(scenario.tag, student.id)
-      }
+      await expect(page.getByText('Student registered successfully')).toBeVisible()
+      await expect(dialog).toBeHidden()
     })
 
     test('Create Payment opens finance and Quick Reports opens reports', async ({ page }) => {

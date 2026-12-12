@@ -1,7 +1,7 @@
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import type { Page } from '@playwright/test'
-import { instructorName, type InstructorRole } from './env'
+import { instructorName, purgeRun, runIdFromLedgerFile, type InstructorRole } from './env'
 import { archiveGroup, createCourse, createGroup, createStudent, deleteCourse, enroll, hardDeleteStudent, NotE2eRecordError } from './ui'
 
 export interface Student {
@@ -49,14 +49,6 @@ export function trackStudent(tag: string, id: number): void {
   writeFileSync(file, JSON.stringify(ledger))
 }
 
-/** Removes a student id from the worker ledger once it has been deleted. */
-export function untrackStudent(tag: string, id: number): void {
-  const file = `${LEDGER_DIR}${tag}.json`
-  const ledger = JSON.parse(readFileSync(file, 'utf8')) as Ledger
-  ledger.studentIds = ledger.studentIds.filter((x) => x !== id)
-  writeFileSync(file, JSON.stringify(ledger))
-}
-
 export async function createScenario(page: Page, workerIndex: number): Promise<Scenario> {
   const tag = `e2e-${process.env.E2E_RUN_ID ?? 'local'}-w${workerIndex}`
   const ledgerFile = `${LEDGER_DIR}${tag}.json`
@@ -70,13 +62,20 @@ export async function createScenario(page: Page, workerIndex: number): Promise<S
   ledger.courseId = course.id
   save()
 
-  // One-hour slot per worker inside the backend's 11:00-21:00 window.
+  // One-hour slots inside the backend's 11:00-21:00 window. If the backend renames a group to
+  // "<course> - <day> <time>", A and B still differ by hour.
   const startHour24 = 11 + (workerIndex % 9)
   const day = cairoWeekday()
   const groups = {} as Record<InstructorRole, Group>
   for (const role of ['instructor_a', 'instructor_b'] as const) {
     const instructor = instructorName(role)
-    const group = await createGroup(page, { courseName: course.name, instructor, day, startHour24 })
+    const group = await createGroup(page, {
+      name: `${tag}-group-${role.slice(-1)}`,
+      courseName: course.name,
+      instructor,
+      day,
+      startHour24: startHour24 + (role === 'instructor_b' ? 1 : 0),
+    })
     ledger.groupIds.push(group.id)
     save()
     const students: Student[] = []
@@ -137,11 +136,6 @@ async function destroyLedger(page: Page, ledgerFile: string): Promise<string[]> 
   return errors
 }
 
-export async function destroyScenario(page: Page, scenario: Scenario): Promise<void> {
-  const errors = await destroyLedger(page, `${LEDGER_DIR}${scenario.tag}.json`)
-  if (errors.length) throw new Error(`E2E teardown incomplete (run e2e:sweep):\n${errors.join('\n')}`)
-}
-
 /**
  * Cleans up whatever earlier, interrupted runs left behind. Ledgers that still
  * fail (e.g. a record already removed by hand) are reported and kept.
@@ -154,9 +148,25 @@ export async function sweepLedgers(page: Page): Promise<{ swept: string[]; faile
     return { swept: [], failed: [] }
   }
   const failed: string[] = []
+  const byRun = new Map<string | null, string[]>()
   for (const file of files) {
-    const errors = await destroyLedger(page, `${LEDGER_DIR}${file}`)
-    if (errors.length) failed.push(`${file}: ${errors.join('; ')}`)
+    const runId = runIdFromLedgerFile(file)
+    byRun.set(runId, [...(byRun.get(runId) ?? []), file])
+  }
+  for (const [runId, runFiles] of byRun) {
+    try {
+      if (!runId) throw new Error('unrecognised ledger filename')
+      const counts = await purgeRun(runId)
+      console.log(`e2e sweep: purged run ${runId}`, counts)
+      for (const file of runFiles) rmSync(`${LEDGER_DIR}${file}`)
+    } catch (purgeError) {
+      // Fall back to deleting through the UI.
+      console.warn(`e2e sweep: purge failed for ${runId ?? runFiles.join(',')} (${(purgeError as Error).message}); using UI fallback`)
+      for (const file of runFiles) {
+        const errors = await destroyLedger(page, `${LEDGER_DIR}${file}`)
+        if (errors.length) failed.push(`${file}: ${errors.join('; ')}`)
+      }
+    }
   }
   return { swept: files, failed }
 }
