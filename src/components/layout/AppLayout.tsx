@@ -7,7 +7,7 @@ export function AppLayout() {
     <div className="flex min-h-screen bg-surface">
       <Sidebar />
 
-      <main className="ml-0 lg:ml-64 flex-1 min-h-screen pb-16 lg:pb-0">
+      <main className="ml-0 lg:ml-64 flex-1 min-w-0 min-h-screen pb-16 lg:pb-0">
         <Outlet />
       </main>
 
