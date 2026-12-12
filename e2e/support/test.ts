@@ -1,6 +1,6 @@
 import { test as base, expect } from '@playwright/test'
 import { authFile, isAllowedRequestUrl, type Role } from './env'
-import { cairoDate, createScenario, destroyScenario, type Scenario } from './scenario'
+import { cairoDate, createScenario, type Scenario } from './scenario'
 
 interface TestFixtures {
   /** Which logged-in account the test's page uses. */
@@ -68,7 +68,7 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
       const page = await context.newPage()
       const scenario = await createScenario(page, workerInfo.workerIndex)
       await use(scenario)
-      await destroyScenario(page, scenario)
+      // No per-worker cleanup: global teardown purges the whole run through the backend.
       await context.close()
     },
     { scope: 'worker', timeout: 15 * 60_000 },

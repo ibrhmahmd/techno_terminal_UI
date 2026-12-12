@@ -49,14 +49,6 @@ export function trackStudent(tag: string, id: number): void {
   writeFileSync(file, JSON.stringify(ledger))
 }
 
-/** Removes a student id from the worker ledger once it has been deleted. */
-export function untrackStudent(tag: string, id: number): void {
-  const file = `${LEDGER_DIR}${tag}.json`
-  const ledger = JSON.parse(readFileSync(file, 'utf8')) as Ledger
-  ledger.studentIds = ledger.studentIds.filter((x) => x !== id)
-  writeFileSync(file, JSON.stringify(ledger))
-}
-
 export async function createScenario(page: Page, workerIndex: number): Promise<Scenario> {
   const tag = `e2e-${process.env.E2E_RUN_ID ?? 'local'}-w${workerIndex}`
   const ledgerFile = `${LEDGER_DIR}${tag}.json`
@@ -142,12 +134,6 @@ async function destroyLedger(page: Page, ledgerFile: string): Promise<string[]> 
   }
   if (errors.length === 0) rmSync(ledgerFile)
   return errors
-}
-
-export async function destroyScenario(page: Page, scenario: Scenario): Promise<void> {
-  const errors = await destroyLedger(page, `${LEDGER_DIR}${scenario.tag}.json`)
-  // Not fatal: global teardown purges the whole run through the backend.
-  if (errors.length) console.warn(`E2E UI teardown incomplete for ${scenario.tag} (purge will cover it):\n${errors.join('\n')}`)
 }
 
 /**

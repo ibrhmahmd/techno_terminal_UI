@@ -4,7 +4,7 @@ import { purgeRun, runIdFromLedgerFile } from './support/env'
 
 const LEDGER_DIR = fileURLToPath(new URL('./.ledger/', import.meta.url))
 
-/** Backstop for per-worker UI teardown: purge everything this run created, then drop its ledgers. */
+/** Cleanup for the run: purge everything it created, then drop its ledgers. */
 export default async function globalTeardown() {
   const runId = process.env.E2E_RUN_ID
   if (!runId) return
