@@ -47,10 +47,15 @@ export async function addExtraSession(page: Page, region: Locator, isoDate: stri
   if (opts.substitute) {
     const clear = dialog.getByRole('button', { name: /^Clear / })
     const search = dialog.getByPlaceholder('Search instructors...')
-    await expect(clear.or(search)).toBeVisible()
-    if (await clear.isVisible()) await clear.click()
-    await search.fill(opts.substitute)
-    await dialog.getByRole('option').filter({ hasText: opts.substitute }).first().click()
+    const substitute = opts.substitute
+    // The dialog pre-fills the group's instructor once the employee list loads, which can
+    // replace the search box mid-typing; retry until the substitute is picked.
+    await expect(async () => {
+      if (await clear.isVisible()) await clear.click()
+      await search.fill(substitute)
+      await dialog.getByRole('option').filter({ hasText: substitute }).first().click({ timeout: 5_000 })
+      await expect(dialog.getByText(substitute, { exact: true })).toBeVisible({ timeout: 2_000 })
+    }).toPass({ timeout: 90_000 })
     const toggle = dialog.getByRole('switch', { name: 'Toggle substitute instructor' })
     if ((await toggle.getAttribute('aria-checked')) !== 'true') await toggle.click()
   }

@@ -70,14 +70,20 @@ export async function createScenario(page: Page, workerIndex: number): Promise<S
   ledger.courseId = course.id
   save()
 
-  // One-hour slots inside the backend's 11:00-21:00 window. The backend names a group
-  // "<course> - <day> <time>", so A and B need different hours to get different names.
+  // One-hour slots inside the backend's 11:00-21:00 window. If the backend renames a group to
+  // "<course> - <day> <time>", A and B still differ by hour.
   const startHour24 = 11 + (workerIndex % 9)
   const day = cairoWeekday()
   const groups = {} as Record<InstructorRole, Group>
   for (const role of ['instructor_a', 'instructor_b'] as const) {
     const instructor = instructorName(role)
-    const group = await createGroup(page, { courseName: course.name, instructor, day, startHour24: startHour24 + (role === 'instructor_b' ? 1 : 0) })
+    const group = await createGroup(page, {
+      name: `${tag}-group-${role.slice(-1)}`,
+      courseName: course.name,
+      instructor,
+      day,
+      startHour24: startHour24 + (role === 'instructor_b' ? 1 : 0),
+    })
     ledger.groupIds.push(group.id)
     save()
     const students: Student[] = []

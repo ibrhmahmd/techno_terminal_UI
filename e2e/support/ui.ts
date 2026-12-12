@@ -40,6 +40,7 @@ export interface GroupInput {
   instructor: string
   day: string // English weekday, e.g. "Saturday"
   startHour24: number // 11..20, one-hour slot
+  name: string // must start with the run's e2e- tag so the purge finds it
 }
 
 function to12h(hour24: number): { hour: string; period: 'AM' | 'PM' } {
@@ -50,8 +51,8 @@ export async function createGroup(page: Page, input: GroupInput): Promise<{ id: 
   await page.goto('/groups')
   await page.getByRole('button', { name: 'Create Group' }).first().click()
   const dialog = page.getByRole('dialog')
-  // Required by the form, replaced by the backend with "<Course> - <Day> <time>".
-  await dialog.locator('#name').fill(`${input.courseName} group`)
+  // Staging may keep this name or replace it with "<Course> - <Day> <time>"; the caller keeps both unique.
+  await dialog.locator('#name').fill(input.name)
   await dialog.getByPlaceholder('Search courses...').fill(input.courseName)
   // Pickers load every page of courses/employees first; on staging (~474 courses) that can take well over 15s.
   await dialog.getByRole('option').filter({ hasText: input.courseName }).first().click({ timeout: 90_000 })
