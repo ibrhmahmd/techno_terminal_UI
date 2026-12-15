@@ -130,7 +130,7 @@ export function FinancePage() {
       <section className="px-8 py-6">
         <div className="max-w-[1700px] mx-auto">
           {error && (
-            <div className="mb-4 p-4 bg-red-50 border border-red-100 rounded-lg text-red-700 text-sm">
+            <div role="alert" className="mb-4 p-4 bg-red-50 border border-red-100 rounded-lg text-red-700 text-sm">
               {error}
             </div>
           )}

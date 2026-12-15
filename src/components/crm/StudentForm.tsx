@@ -120,8 +120,8 @@ export function StudentForm({ initialData, initialStatus = 'active', onSubmit, o
     <form onSubmit={handleSubmit} className="space-y-4">
       {/* Error Message */}
       {error && (
-        <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-100 rounded-lg text-sm text-red-700">
-          <span className="material-symbols-outlined text-lg">error</span>
+        <div role="alert" className="flex items-center gap-2 p-3 bg-red-50 border border-red-100 rounded-lg text-sm text-red-700">
+          <span className="material-symbols-outlined text-lg" aria-hidden="true">error</span>
           <span>{error}</span>
         </div>
       )}
@@ -129,7 +129,7 @@ export function StudentForm({ initialData, initialStatus = 'active', onSubmit, o
       {/* Warnings */}
       {warnings.length > 0 && !error && (
         <div className="flex items-start gap-2 p-3 bg-amber-50 border border-amber-100 rounded-lg text-sm text-amber-700">
-          <span className="material-symbols-outlined text-lg">warning</span>
+          <span className="material-symbols-outlined text-lg" aria-hidden="true">warning</span>
           <div>
             <span className="font-medium">{t('student_form.please_consider_adding')}</span>
             <ul className="mt-1 ml-4 list-disc">

@@ -76,7 +76,7 @@ export function EditEnrollmentModal({ isOpen, onClose, enrollmentId, studentId }
         ) : (
           <>
             {errorMsg && (
-              <div className="p-3 bg-error-container/20 border border-error/20 rounded-xl text-error text-sm">
+              <div role="alert" className="p-3 bg-error-container/20 border border-error/20 rounded-xl text-error text-sm">
                 {errorMsg}
               </div>
             )}

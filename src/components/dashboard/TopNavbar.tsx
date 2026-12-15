@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 
 interface TopNavbarProps {
   activePage?: string
@@ -9,6 +10,7 @@ export function TopNavbar({ activePage }: TopNavbarProps) {
   const navigate = useNavigate()
   const { t } = useTranslation('dashboard')
   const displayPage = activePage || t('page_title')
+  useDocumentTitle(displayPage)
 
   return (
     <header className="sticky top-0 z-40 flex items-center justify-between px-8 h-16 bg-white border-b border-slate-200">

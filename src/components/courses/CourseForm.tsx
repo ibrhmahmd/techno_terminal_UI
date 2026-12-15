@@ -98,8 +98,8 @@ export function CourseForm({ initialData, onSubmit, onCancel, mode }: CourseForm
     <form onSubmit={handleSubmit} className="space-y-4">
       {/* Error Message */}
       {error && (
-        <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-100 rounded-lg text-sm text-red-700">
-          <span className="material-symbols-outlined text-lg">error</span>
+        <div role="alert" className="flex items-center gap-2 p-3 bg-red-50 border border-red-100 rounded-lg text-sm text-red-700">
+          <span className="material-symbols-outlined text-lg" aria-hidden="true">error</span>
           <span>{error}</span>
         </div>
       )}
@@ -224,7 +224,7 @@ export function CourseForm({ initialData, onSubmit, onCancel, mode }: CourseForm
       {/* Warning for high total sessions */}
       {maxLevels * sessionsPerLevel > 300 && (
         <div className="flex items-start gap-2 p-3 bg-amber-50 border border-amber-100 rounded-lg text-sm text-amber-700">
-          <span className="material-symbols-outlined text-lg mt-0.5">warning</span>
+          <span className="material-symbols-outlined text-lg mt-0.5" aria-hidden="true">warning</span>
           <span
             dangerouslySetInnerHTML={{ __html: t('courseForm.warning_total_sessions', { total: maxLevels * sessionsPerLevel, levels: maxLevels, sessions: sessionsPerLevel }) }}
           />

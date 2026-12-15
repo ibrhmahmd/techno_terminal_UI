@@ -92,7 +92,7 @@ export function CreateAccountModal({ employee, isOpen, onClose, onSubmit, isLoad
     >
       <form id="create-account-form" onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm">
+          <div role="alert" className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm">
             {error}
           </div>
         )}

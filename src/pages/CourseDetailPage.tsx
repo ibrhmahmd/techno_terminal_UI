@@ -167,7 +167,7 @@ export function CourseDetailPage() {
       <div className="min-h-screen bg-surface">
         <TopNavbar activePage="Courses" />
         <div className="p-8 max-w-[1400px] mx-auto">
-          <div className="p-8 bg-red-50 border border-red-100 rounded-xl text-center">
+          <div role="alert" className="p-8 bg-red-50 border border-red-100 rounded-xl text-center">
             <span aria-hidden="true" className="material-symbols-outlined text-4xl text-red-500 mb-2">error</span>
             <h2 className="text-xl font-bold text-red-800 mb-2">{t('courseDetail.error')}</h2>
             <p className="text-red-600">{error}</p>
@@ -242,7 +242,7 @@ export function CourseDetailPage() {
 
             <div className="p-4">
               {mutationError && (
-                <div className="mb-4 p-3 bg-red-50 border border-red-100 rounded-lg text-sm text-red-700 flex items-center gap-2">
+                <div role="alert" className="mb-4 p-3 bg-red-50 border border-red-100 rounded-lg text-sm text-red-700 flex items-center gap-2">
                   <span aria-hidden="true" className="material-symbols-outlined text-lg">error</span>
                   {mutationError}
                 </div>

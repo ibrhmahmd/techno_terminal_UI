@@ -308,7 +308,7 @@ export function TeamDetailPage() {
 
       <section className="p-8 max-w-[1400px] mx-auto">
         {teamError && (
-          <div className="mb-6 p-4 bg-red-50 border border-red-100 rounded-lg text-red-700 text-sm">
+          <div role="alert" className="mb-6 p-4 bg-red-50 border border-red-100 rounded-lg text-red-700 text-sm">
             {teamError}
           </div>
         )}
@@ -373,7 +373,7 @@ export function TeamDetailPage() {
               </div>
 
               {removeError && (
-                <div className="mb-4 p-3 bg-red-50 border border-red-100 rounded-lg text-sm text-red-700">
+                <div role="alert" className="mb-4 p-3 bg-red-50 border border-red-100 rounded-lg text-sm text-red-700">
                   {removeError}
                 </div>
               )}
@@ -558,7 +558,7 @@ export function TeamDetailPage() {
             {t('team.delete_warning')}
           </p>
           {deleteError && (
-            <div className="p-3 bg-red-50 border border-red-100 rounded-lg text-sm text-red-700">
+            <div role="alert" className="p-3 bg-red-50 border border-red-100 rounded-lg text-sm text-red-700">
               {deleteError}
             </div>
           )}
@@ -593,7 +593,7 @@ export function TeamDetailPage() {
       >
           <div className="space-y-4">
             {addMemberError && (
-              <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-100 rounded-lg text-sm text-red-700">
+              <div role="alert" className="flex items-center gap-2 p-3 bg-red-50 border border-red-100 rounded-lg text-sm text-red-700">
                 <span className="material-symbols-outlined text-lg" aria-hidden="true">error</span>
                 <span>{addMemberError}</span>
               </div>
@@ -658,7 +658,7 @@ export function TeamDetailPage() {
         {selectedMember && (
           <div className="space-y-4">
             {payError && (
-              <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-100 rounded-lg text-sm text-red-700">
+              <div role="alert" className="flex items-center gap-2 p-3 bg-red-50 border border-red-100 rounded-lg text-sm text-red-700">
                 <span className="material-symbols-outlined text-lg" aria-hidden="true">error</span>
                 <span>{payError}</span>
               </div>
@@ -800,7 +800,7 @@ export function TeamDetailPage() {
         {selectedMember && (
           <div className="space-y-4 font-body">
             {refundError && (
-              <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-100 rounded-lg text-sm text-red-700">
+              <div role="alert" className="flex items-center gap-2 p-3 bg-red-50 border border-red-100 rounded-lg text-sm text-red-700">
                 <span className="material-symbols-outlined text-lg" aria-hidden="true">error</span>
                 <span>{refundError}</span>
               </div>
