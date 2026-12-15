@@ -269,12 +269,13 @@ export function AdminSettingsTab() {
         onClose={() => setIsRecipientModalOpen(false)}
         recipient={editingRecipient}
         onSave={(data) => {
+          // Close only on success so a failed save keeps what was typed (#68)
+          const close = { onSuccess: () => setIsRecipientModalOpen(false) }
           if (editingRecipient) {
-            updateRecipient.mutate({ id: editingRecipient.id, request: data })
+            updateRecipient.mutate({ id: editingRecipient.id, request: data }, close)
           } else {
-            addRecipient.mutate(data)
+            addRecipient.mutate(data, close)
           }
-          setIsRecipientModalOpen(false)
         }}
       />
     </div>
