@@ -10,7 +10,7 @@ import { ToastHost } from '../../components/common/Toast'
 import { useToastStore } from '../../components/common/useToast'
 import { getNextStatus } from '../../utils/attendanceStatus'
 
-// #39: a saved mark can't be cleared (no backend delete), and skipped students are reported.
+// #55: a saved mark can be cleared back to not_taken (backend #342); skipped students are reported (#39).
 const mockMarkAttendance = vi.fn()
 
 vi.mock('../../api/attendance', () => ({
@@ -76,33 +76,29 @@ beforeEach(() => {
   useToastStore.setState({ toast: null })
 })
 
-describe('getNextStatus for saved marks (#39)', () => {
-  it('flips present <-> absent and never returns not_taken', () => {
-    expect(getNextStatus('present', true)).toBe('absent')
-    expect(getNextStatus('absent', true)).toBe('present')
-  })
-
-  it('keeps the full cycle for unsaved cells', () => {
+describe('getNextStatus (#55)', () => {
+  it('cycles not_taken -> present -> absent -> not_taken', () => {
+    expect(getNextStatus('not_taken')).toBe('present')
+    expect(getNextStatus('present')).toBe('absent')
     expect(getNextStatus('absent')).toBe('not_taken')
   })
 })
 
-describe('desktop grid (#39)', () => {
+describe('desktop grid (#55)', () => {
   function renderGrid() {
     renderWithProviders(<AttendanceGrid sessions={[session]} roster={roster} groupId={5} level={1} />)
   }
 
-  it('present -> absent -> (would be not_taken) stays present, explains why, and saves a real mark', async () => {
+  it('a saved present cycles to not_taken and saves the clear', async () => {
     renderGrid()
     fireEvent.click(cell('Saved Sara'))
     expect(statusOf('Saved Sara')).toBe('absent')
     fireEvent.click(cell('Saved Sara'))
-    expect(statusOf('Saved Sara')).toBe('present')
-    expect(screen.getByRole('status')).toHaveTextContent("can't be cleared")
+    expect(statusOf('Saved Sara')).toBe('not_taken')
 
     fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
     await waitFor(() => expect(mockMarkAttendance).toHaveBeenCalled())
-    expect(mockMarkAttendance).toHaveBeenCalledWith(10, [{ student_id: String(SAVED), status: 'present' }])
+    expect(mockMarkAttendance).toHaveBeenCalledWith(10, [{ student_id: String(SAVED), status: 'not_taken' }])
   })
 
   it('an unsaved cell still cycles back to not_taken', () => {
@@ -120,7 +116,7 @@ describe('desktop grid (#39)', () => {
   })
 })
 
-describe('mobile sheet (#39)', () => {
+describe('mobile sheet (#55)', () => {
   function openSession() {
     renderWithProviders(
       <AttendanceMobileSheet
@@ -139,13 +135,13 @@ describe('mobile sheet (#39)', () => {
     fireEvent.click(button)
   }
 
-  it('a saved present never goes back to not_taken', () => {
+  it('a saved present cycles to not_taken and saves the clear', async () => {
     openSession()
     fireEvent.click(cell('Saved Sara'))
-    expect(statusOf('Saved Sara')).toBe('absent')
     fireEvent.click(cell('Saved Sara'))
-    expect(statusOf('Saved Sara')).toBe('present')
-    expect(screen.getByRole('status')).toHaveTextContent("can't be cleared")
+    expect(statusOf('Saved Sara')).toBe('not_taken')
+    fireEvent.click(screen.getByRole('button', { name: /Save Attendance/ }))
+    await waitFor(() => expect(mockMarkAttendance).toHaveBeenCalledWith(10, [{ student_id: String(SAVED), status: 'not_taken' }]))
   })
 
   it('warns about skipped students', async () => {

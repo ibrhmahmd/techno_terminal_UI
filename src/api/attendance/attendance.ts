@@ -5,12 +5,11 @@ export async function markAttendance(
   sessionId: number,
   entries: { student_id: string; status: 'present' | 'absent' | 'not_taken' }[]
 ): Promise<number[]> {
-  // not_taken only reaches here for never-saved cells, so there is nothing to send for it
-  const validEntries = entries.filter(e => e.status !== 'not_taken')
-  if (validEntries.length === 0) return []
+  if (entries.length === 0) return []
 
+  // not_taken clears a saved mark; for a student with no mark it is a no-op (backend #342)
   const response = await client.post<{ data?: { skipped?: number[] } }>(`/attendance/session/${sessionId}/mark`, {
-    entries: validEntries.map(e => ({
+    entries: entries.map(e => ({
       student_id: parseInt(e.student_id),
       status: e.status,
     }))
