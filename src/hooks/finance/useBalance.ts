@@ -24,7 +24,7 @@ export interface UseBalanceResult {
   unpaidEnrollmentsError: Error | null
 
   // Actions
-  fetchBalance: (studentId: number, useMaterialized?: boolean) => Promise<StudentBalance>
+  fetchBalance: (studentId: number) => Promise<StudentBalance>
   fetchUnpaidEnrollments: (params?: PaginationParams & { group_id?: number }) => Promise<PaginationResult<UnpaidEnrollment>>
 
   // Utils
@@ -44,11 +44,11 @@ export function useBalance(): UseBalanceResult {
   const [balanceError, setBalanceError] = useState<Error | null>(null)
   const [unpaidEnrollmentsError, setUnpaidEnrollmentsError] = useState<Error | null>(null)
 
-  const fetchBalance = useCallback(async (studentId: number, useMaterialized: boolean = true) => {
+  const fetchBalance = useCallback(async (studentId: number) => {
     setIsLoadingBalance(true)
     setBalanceError(null)
     try {
-      const data = await getStudentBalance(studentId, useMaterialized)
+      const data = await getStudentBalance(studentId)
       setBalance(data)
       return data
     } catch (err: unknown) {

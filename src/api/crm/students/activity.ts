@@ -57,7 +57,7 @@ export async function getEnrollmentHistory(
   const { skip = 0, limit = 50 } = params
   const response = await client.get<PaginatedEnrollmentHistory>(
     `/crm/students/${studentId}/enrollment-history`,
-    { params: { skip, limit } }
+    { params: { offset: skip, limit } } // backend pages with offset
   )
   return response.data
 }
