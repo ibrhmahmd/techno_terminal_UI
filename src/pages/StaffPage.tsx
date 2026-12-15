@@ -13,6 +13,7 @@ import { useToast } from '../components/common/useToast'
 import { useEmployees, useEmployee, useCreateEmployee, useUpdateEmployee, useSoftDeleteEmployee, useRestoreEmployee } from '../hooks/useStaff'
 import { useCreateEmployeeAccount } from '../hooks/useStaffAccounts'
 import type { EmployeeCreateInput, CreateEmployeeAccountRequest } from '../api/hr'
+import { extractErrorMessage } from '../utils/apiErrors'
 
 export function StaffPage() {
   const { t } = useTranslation('staff')
@@ -175,7 +176,7 @@ export function StaffPage() {
           <div className="mb-6">
             <ErrorState
               title={tCommon('errors.somethingWentWrong')}
-              message={error instanceof Error ? error.message : tCommon('errors.somethingWentWrong')}
+              message={extractErrorMessage(error)}
               onRetry={() => refetch()}
             />
           </div>

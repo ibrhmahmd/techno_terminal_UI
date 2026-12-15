@@ -212,7 +212,7 @@ queryKeys.groupAttendance(groupId, levelNumber) // ['groups', id, 'attendance', 
 
 ### Gotchas
 - **Hardcoded gender**: `transformRoster` always sets `gender: "male"`; the new API does not return gender.
-- **`markAttendance` filtering**: entries with `status: 'not_taken'` are omitted from the payload. It also re-parses `student_id` via `parseInt`; string IDs must be numeric.
+- **`markAttendance` sends `not_taken`**: every entry is sent, including `not_taken`, which clears a saved mark on the backend (#55). It also re-parses `student_id` via `parseInt`; string IDs must be numeric.
 - **Missing attendance**: missing, `null`, or `cancelled` attendance renders as `not_taken` everywhere — `AttendanceGrid` row building and toggle baseline, `AttendanceTableBody` (`?? 'not_taken'`), and `AttendanceMobileSheet` initial map + lookup (`?? 'not_taken'`). Keep them in sync.
 - **Status/billing collapse**: `mapStatus` collapses `excused`/`late` → `present`; `transformRoster` coerces `billing_status: "partial"` → `"due"`.
 - **Table min-width**: `AttendanceGrid` uses `Math.max(700, 200 + sessions.length * 160)`.

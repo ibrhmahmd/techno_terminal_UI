@@ -73,8 +73,6 @@ Get token via `POST /api/v1/auth/login`
 |----------|--------|---------|
 | `/academics/courses` | GET | List courses |
 | `/academics/courses` | POST | Create course |
-| `/academics/courses/search` | GET | Search courses |
-| `/academics/courses/stats` | GET | All course stats |
 | `/academics/courses/{id}` | GET | Course details |
 | `/academics/courses/{id}` | PATCH | Update course |
 | `/academics/courses/{id}` | DELETE | Delete course |
@@ -108,7 +106,6 @@ Get token via `POST /api/v1/auth/login`
 | `/analytics/dashboard/summary` | GET | KPI cards |
 | **Academic** | | |
 | `/analytics/academics/unpaid-attendees` | GET | Unpaid alert badges |
-| `/analytics/academics/groups/{id}/roster` | GET | Group roster |
 | `/analytics/academics/groups/{id}/heatmap` | GET | Attendance heatmap |
 | `/analytics/academics/student-progress` | GET | Student progress data |
 | `/analytics/academics/course-completion` | GET | Course completion rates |
@@ -162,7 +159,6 @@ Get token via `POST /api/v1/auth/login`
 | `/crm/students/{id}/details` | GET | Full student details |
 | `/crm/students/{id}/soft` | DELETE | Soft delete |
 | `/crm/students/{id}/restore` | POST | Restore deleted |
-| `/crm/students/{id}/hard` | DELETE | Hard delete |
 | `/crm/students/{id}/parents` | GET | Student's parents |
 | `/crm/students/{id}/parents/{parentId}` | POST | Link parent |
 | `/crm/students/{id}/parents/{parentId}` | DELETE | Unlink parent |
@@ -171,7 +167,6 @@ Get token via `POST /api/v1/auth/login`
 | `/crm/students/{id}/status` | PATCH | Update status |
 | `/crm/students/{id}/waiting-priority` | SET | Set waiting priority |
 | `/crm/students/{id}/status-history` | GET | Status history |
-| `/crm/students/{id}/attendance-history` | GET | Attendance history |
 | `/crm/students/{id}/history` | GET | Activity history |
 | `/crm/students/{id}/activity-summary` | GET | Activity summary |
 | `/crm/students/{id}/enrollment-history` | GET | Enrollment history |
@@ -213,16 +208,12 @@ Get token via `POST /api/v1/auth/login`
 | `/finance/receipts/{id}` | GET | Receipt details |
 | `/finance/receipts/{id}/pdf` | GET | Download PDF |
 | `/finance/receipts/{id}/generate` | GET | Generate receipt text |
-| `/finance/receipts/{id}/mark-sent` | POST | Mark as sent |
 | `/finance/receipts/batch-generate` | POST | Batch generate receipts |
 | **Refunds** | | |
 | `/finance/refunds` | POST | Issue refund |
-| `/finance/refunds/preview-risk` | POST | Preview refund risk |
 | `/finance/risk/overpayment` | POST | Check overpayment risk |
 | **Balance** | | |
 | `/students/{id}/balance` | GET | Student balance |
-| `/students/{id}/balance/enrollments/{eid}` | GET | Enrollment balance |
-| `/students/{id}/balance/adjust` | POST | Adjust balance |
 | `/balance/unpaid-enrollments` | GET | Unpaid enrollments |
 | **Competition Fees** | | |
 | `/finance/competition-fees` | GET | Unpaid competition fees |
@@ -333,7 +324,6 @@ Get token via `POST /api/v1/auth/login`
 | `/api/v1/academics/groups/{id}` | GET | Group details |
 | `/api/v1/academics/groups/{id}/sessions` | GET | Sessions |
 | `/api/v1/academics/groups/{id}/attendance` | GET | Attendance by level |
-| `/api/v1/analytics/academics/groups/{id}/roster` | GET | Roster |
 
 ### Attendance
 | Endpoint | Method | Purpose |

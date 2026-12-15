@@ -91,7 +91,7 @@ src/
 │   ├── competitions/          # useCompetition, useCompetitions, etc.
 │   ├── dashboard/             # useDashboard
 │   ├── directory/             # useDirectoryData, useAdvancedSearch
-│   ├── finance/               # useBalance, useReceipts, useRefunds, etc.
+│   ├── finance/               # useBalance, useReceipts, etc.
 │   ├── notifications/         # useNotificationLogs, useAdminSettings
 │   ├── students/              # useStudentDetail, useStudentPayments, etc.
 │   └── teams/                 # useTeams, useTeamMembers, etc.
