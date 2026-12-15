@@ -152,9 +152,11 @@ export async function getGroupsByCourse(
 
 // create group
 export async function createGroup(data: ScheduleGroupInput): Promise<Group> {
+  // The backend reads max_capacity; an unknown `capacity` is dropped and defaults to 15.
+  const { capacity, ...rest } = data;
   const response = await client.post<ApiResponse<Group>>(
     '/academics/groups',
-    data,
+    { ...rest, max_capacity: capacity },
   );
   return response.data.data;
 }
