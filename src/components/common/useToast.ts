@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { extractErrorMessage } from '../../utils/apiErrors'
 
 type ToastType = 'success' | 'error' | 'info'
 
@@ -22,4 +23,9 @@ export function useToast() {
   const hideToast = useToastStore((s) => s.hideToast)
   // shortcut: ToastComponent is always null now; kept so files on unmerged branches still compile. Drop once they land.
   return { showToast, hideToast, ToastComponent: null }
+}
+
+/** onError for mutations whose callers show nothing on failure (#68). */
+export function toastError(err: unknown) {
+  useToastStore.getState().showToast(extractErrorMessage(err), 'error')
 }

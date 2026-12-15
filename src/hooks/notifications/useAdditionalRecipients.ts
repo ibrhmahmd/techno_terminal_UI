@@ -9,6 +9,7 @@ import {
   type AddRecipientRequest,
   type UpdateRecipientRequest,
 } from '../../api/notifications'
+import { toastError } from '../../components/common/useToast'
 import { queryKeys } from '../queryKeys'
 const notificationKeys = queryKeys.notifications
 
@@ -20,6 +21,7 @@ export function useAddRecipient() {
   
   return useMutation({
     mutationFn: (request: AddRecipientRequest) => addRecipient(request),
+    onError: toastError,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: notificationKeys.admin.recipients() })
     },
@@ -35,6 +37,7 @@ export function useUpdateRecipient() {
   return useMutation({
     mutationFn: ({ id, request }: { id: number; request: UpdateRecipientRequest }) =>
       updateRecipient(id, request),
+    onError: toastError,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: notificationKeys.admin.recipients() })
     },
@@ -49,6 +52,7 @@ export function useDeleteRecipient() {
   
   return useMutation({
     mutationFn: (id: number) => deleteRecipient(id),
+    onError: toastError,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: notificationKeys.admin.recipients() })
     },
