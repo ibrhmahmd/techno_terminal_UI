@@ -15,17 +15,10 @@ import type { PaginatedApiResponse } from '../../types/api'
 /**
  * Get comprehensive balance information for a student
  * @param studentId - Student ID
- * @param useMaterialized - Use fast materialized balance if available
  * @see docs/api/finance/balance.md#get-student-balance
  */
-export async function getStudentBalance(
-  studentId: number,
-  useMaterialized: boolean = true
-): Promise<StudentBalance> {
-  const response = await client.get<ApiResponse<StudentBalance>>(
-    `/students/${studentId}/balance`,
-    { params: { use_materialized: useMaterialized } }
-  )
+export async function getStudentBalance(studentId: number): Promise<StudentBalance> {
+  const response = await client.get<ApiResponse<StudentBalance>>(`/students/${studentId}/balance`)
   return response.data.data
 }
 

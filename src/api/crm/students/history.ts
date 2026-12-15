@@ -18,7 +18,7 @@ export async function getStatusHistory(
   const { skip = 0, limit = 50 } = params
   const response = await client.get<PaginatedApiResponse<StatusHistoryEntry>>(
     `/crm/students/${studentId}/status-history`,
-    { params: { skip, limit } }
+    { params: { offset: skip, limit } } // backend pages with offset
   )
 
   const items = response.data.data || []
