@@ -4,6 +4,7 @@ import {
   getGroupsGrouped,
   getGroupsByCourse,
   type GroupByField,
+  type GroupGroup,
   type GroupFilterOptions,
 } from '../api/academics'
 import { queryKeys } from './queryKeys'
@@ -34,8 +35,14 @@ export function useGroupsGrouped(groupBy: Exclude<GroupByField, null>, enabled: 
   return useQuery({
     queryKey: groupKeys.grouped(groupBy),
     queryFn: async () => {
-      const result = await getGroupsGrouped(groupBy, { skip: 0, limit: 200 })
-      return result.groups
+      // The backend pages over buckets (one per course/day/...), max 200 a page; fetch them all.
+      const limit = 200
+      const buckets: GroupGroup[] = []
+      for (let skip = 0; ; skip += limit) {
+        const page = await getGroupsGrouped(groupBy, { skip, limit })
+        buckets.push(...page.groups)
+        if (page.groups.length < limit || buckets.length >= page.total) return buckets
+      }
     },
     staleTime: 5 * 60 * 1000,
     enabled,
