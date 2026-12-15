@@ -82,6 +82,9 @@ export async function getStudentsGrouped(
           activity_search_term: filters.filterParams.activity_search_term,
         } : {}),
       },
+      paramsSerializer: {
+        indexes: null, // arrays as repeated params (status=active&status=waiting), like /filter
+      },
     }
   )
 
