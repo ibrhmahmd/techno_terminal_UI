@@ -5,7 +5,8 @@ interface GroupsHeaderProps {
   totalGroups: number
   searchTerm: string
   onSearchChange: (value: string) => void
-  onCreateClick: () => void
+  /** Omitted for non-admins: only admins can create groups. */
+  onCreateClick?: () => void
 }
 
 export function GroupsHeader({ 
@@ -38,13 +39,13 @@ export function GroupsHeader({
               className="bg-transparent border-none outline-none text-sm text-on-surface min-w-[200px] placeholder-slate-400"
             />
           </div>
-          <button
+          {onCreateClick && <button
             onClick={onCreateClick}
             className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-secondary rounded-lg hover:bg-secondary/90 transition-colors"
           >
             <span className="material-symbols-outlined text-sm" aria-hidden="true">add</span>
             {t('groupsHeader.create_button')}
-          </button>
+          </button>}
         </div>
       </div>
     </header>

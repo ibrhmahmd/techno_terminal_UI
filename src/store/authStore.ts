@@ -65,3 +65,7 @@ if (typeof window !== 'undefined') {
     }
   })
 }
+
+/** Admin or system_admin: the roles the backend's require_admin accepts. */
+export const useIsAdmin = () =>
+  useAuthStore((s) => s.user?.role === 'admin' || s.user?.role === 'system_admin')

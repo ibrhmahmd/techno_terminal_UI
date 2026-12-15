@@ -30,6 +30,7 @@ import { useStudentCompetitions } from '../hooks/students/useStudentCompetitions
 import { useStudentTeams } from '../hooks/students/useStudentTeams'
 import { enrollStudent } from '../api/academics'
 import { extractErrorMessage } from '../utils/apiErrors'
+import { useIsAdmin } from '../store/authStore'
 
 
 export function StudentDetailPage() {
@@ -77,6 +78,7 @@ export function StudentDetailPage() {
   const { data: teams } = useStudentTeams(studentId, activeTab === 'teams')
   
   // Modal states
+  const isAdmin = useIsAdmin()
   const [isEditModalOpen, setIsEditModalOpen] = useState(false)
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
   const [isRestoreModalOpen, setIsRestoreModalOpen] = useState(false)
@@ -185,7 +187,7 @@ export function StudentDetailPage() {
             balance={balanceFromDetails}
             siblings={siblings}
             primaryParent={details?.primary_parent}
-            onLinkParent={() => setIsLinkParentModalOpen(true)}
+            onLinkParent={isAdmin ? () => setIsLinkParentModalOpen(true) : undefined}
           />
         )
       case 'enrollments':
@@ -289,7 +291,8 @@ export function StudentDetailPage() {
           { icon: <User className="w-4 h-4" />, value: student.gender ? student.gender.charAt(0).toUpperCase() + student.gender.slice(1) : '-' },
           { icon: <Clock className="w-4 h-4" />, value: details?.age ? `${details.age} years` : '-' }
         ]}
-        actions={studentIsDeleted ? [
+        // Edit, delete and restore are admin-only on the backend (#139)
+        actions={!isAdmin ? [] : studentIsDeleted ? [
           { label: t('studentDetail.restore'), onClick: () => setIsRestoreModalOpen(true), icon: <Edit2 className="w-4 h-4" />, variant: 'primary' },
         ] : [
           { label: t('studentDetail.edit'), onClick: () => setIsEditModalOpen(true), icon: <Edit2 className="w-4 h-4" />, variant: 'secondary' },
@@ -319,7 +322,6 @@ export function StudentDetailPage() {
             balance={balanceFromDetails}
             siblings={siblings}
             primaryParent={details?.primary_parent}
-            onLinkParent={() => {}}
           />
         ) : renderTabContent()}
       </PageSection>

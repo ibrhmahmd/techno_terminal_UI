@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { getEmployee, createEmployee, updateEmployee, fetchEmployeesPaginated, softDeleteEmployee, restoreEmployee } from '../api/hr/employees'
 import type { EmployeeCreateInput } from '../api/hr/types'
 import { queryKeys } from './queryKeys'
+import { useIsAdmin } from '../store/authStore'
 
 export const staffKeys = {
   all: ['staff', 'employees'] as const,
@@ -12,13 +13,14 @@ export const staffKeys = {
 
 export function useEmployees(search: string, page: number, pageSize: number, employmentType?: string, includeDeleted?: boolean) {
   const trimmed = search.trim()
+  const isAdmin = useIsAdmin()
   return useQuery({
     queryKey: staffKeys.list({ search: trimmed, page, pageSize, employment_type: employmentType, include_deleted: includeDeleted }),
     queryFn: async () => {
       const result = await fetchEmployeesPaginated({ skip: (page - 1) * pageSize, limit: pageSize, q: trimmed || undefined, employment_type: employmentType, include_deleted: includeDeleted })
       return result
     },
-    enabled: true,
+    enabled: isAdmin, // /hr/employees is admin-only; instructors got a 403 (#139)
     staleTime: 5 * 60 * 1000,
   })
 }
