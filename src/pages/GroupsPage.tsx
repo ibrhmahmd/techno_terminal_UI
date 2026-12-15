@@ -234,7 +234,7 @@ export function GroupsPage() {
         <div className="flex items-center gap-4 mb-4 flex-wrap">
           <div className="flex-1 min-w-0">
             <GroupBySelector
-              value={(isFiltersOpen || hasActiveFilters) && !isGroupedView ? 'search' : (groupBy ?? null)}
+              value={(isFiltersOpen || hasActiveFilters) && !isGroupedView ? 'search' : groupBy}
               onChange={(field) => {
                 if (field === 'search') {
                   // Toggle filter panel, switch to flat view
@@ -279,16 +279,7 @@ export function GroupsPage() {
             <div role="alert" className="p-4 bg-red-50 border border-red-100 rounded-lg text-red-700 text-center">{error}</div>
           )}
 
-          {groupBy === undefined && (
-            <div className="flex flex-col items-center justify-center py-28 gap-3 text-center">
-              <span className="material-symbols-outlined text-6xl text-slate-200" aria-hidden="true">grid_view</span>
-              <p className="text-slate-400 text-sm font-medium">
-                {t('empty.select_view')}
-              </p>
-            </div>
-          )}
-
-          {groupBy !== undefined && !error && (
+          {!error && (
             <div aria-live="polite">
               {mutationError && (
                 <div role="alert" className="mb-4 p-3 bg-red-50 border border-red-100 rounded-lg text-sm text-red-700 flex items-center gap-2">
