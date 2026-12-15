@@ -65,7 +65,6 @@
     "no_instructors": "No instructors available"
   },
   "empty": {
-    "select_view": "Select a view above to load groups",
     "no_groups": "No groups matched your selection",
     "no_groups_found": "No groups found",
     "filters_returned_no_results": "Your filters returned no results.",

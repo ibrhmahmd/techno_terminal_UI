@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useCallback } from 'react'
 import { useGroupsFlat, useGroupsGrouped } from './useGroupQueries'
 import {
   type GroupByField,
@@ -37,16 +37,18 @@ export function useGroups() {
   const [selectedLevels, setSelectedLevels] = useState<number[]>([])
   const [selectedStatuses, setSelectedStatuses] = useState<string[]>(['active'])
 
-  // Read last choice from localStorage on first mount
-  const [groupBy, setGroupBy] = useState<GroupByField | undefined>(() => {
+  // Last choice from localStorage; first visit (or a bad value) opens the All view (#136)
+  const [groupBy, setGroupByState] = useState<GroupByField>(() => {
     const stored = localStorage.getItem(STORAGE_KEY)
-    if (stored === null) return undefined
-    if (stored === 'null') return null
-    return isGroupByField(stored) ? stored : undefined
+    return stored !== null && isGroupByField(stored) ? stored : null
   })
-  
+  const setGroupBy = useCallback((value: GroupByField) => {
+    localStorage.setItem(STORAGE_KEY, String(value))
+    setGroupByState(value)
+  }, [])
+
   const isAllView = groupBy === null
-  const isGroupedView = groupBy !== undefined && groupBy !== null
+  const isGroupedView = groupBy !== null
 
   // Build filter options
   const filterOptions: GroupFilterOptions = useMemo(() => ({

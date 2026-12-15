@@ -13,7 +13,6 @@
     "no_instructors": "مفيش مهندسين متاحين"
   },
   "empty": {
-    "select_view": "اختار عرض من الأعلى عشان الجروبات تحمل",
     "no_groups": "مفيش مجموعات تطابق اللي اخترته",
     "no_groups_found": "مفيش مجموعات",
     "filters_returned_no_results": "الفلاتر مرجعتش حاجة.",
