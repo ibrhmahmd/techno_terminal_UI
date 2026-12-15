@@ -174,8 +174,8 @@ export function StaffPage() {
         {error && (
           <div className="mb-6">
             <ErrorState
-              title={tCommon('messages.error')}
-              message={error instanceof Error ? error.message : tCommon('messages.error')}
+              title={tCommon('errors.somethingWentWrong')}
+              message={error instanceof Error ? error.message : tCommon('errors.somethingWentWrong')}
               onRetry={() => refetch()}
             />
           </div>

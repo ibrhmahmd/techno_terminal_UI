@@ -2,7 +2,8 @@
   "buttons": {
     "cancel": "Cancel",
     "reset": "Reset",
-    "apply": "Apply"
+    "apply": "Apply",
+    "delete": "Delete"
   },
   "status": {
     "active": "Active",
@@ -14,7 +15,10 @@
   "labels": {
     "name": "Name",
     "email": "Email",
-    "password": "Password"
+    "password": "Password",
+    "status": "Status",
+    "student": "Student",
+    "searchPlaceholder": "Search..."
   },
   "messages": {
     "networkError": "Unable to connect. Please check your internet connection and try again.",

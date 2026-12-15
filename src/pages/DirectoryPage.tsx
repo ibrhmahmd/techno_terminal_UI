@@ -310,9 +310,9 @@ export function DirectoryPage() {
     return (
       <div role="alert" className="flex flex-col items-center justify-center py-16 text-red-500">
         <span className="material-symbols-outlined text-5xl mb-3" aria-hidden="true">error</span>
-        <p className="text-sm">{tCommon('messages.error')}</p>
+        <p className="text-sm">{tCommon('errors.somethingWentWrong')}</p>
         <button onClick={() => window.location.reload()} className="mt-4 px-4 py-2 bg-secondary text-white rounded-lg">
-          {tCommon('buttons.retry')}
+          {tCommon('errors.tryAgain')}
         </button>
       </div>
     )

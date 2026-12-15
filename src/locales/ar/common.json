@@ -2,7 +2,8 @@
   "buttons": {
     "cancel": "إلغاء",
     "reset": "إعادة تعيين",
-    "apply": "تطبيق"
+    "apply": "تطبيق",
+    "delete": "امسح"
   },
   "status": {
     "active": "نشط",
@@ -14,7 +15,10 @@
   "labels": {
     "name": "الاسم",
     "email": "البريد الإلكتروني",
-    "password": "كلمة المرور"
+    "password": "كلمة المرور",
+    "status": "الحالة",
+    "student": "الطالب",
+    "searchPlaceholder": "دوّر..."
   },
   "messages": {
     "networkError": "مفيش نت. تأكد من الشبكة.",
