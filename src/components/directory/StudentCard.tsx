@@ -10,7 +10,6 @@ interface StudentCardActions {
   onEdit?: () => void
   onDelete?: () => void
   onRestore?: () => void
-  onPermanentDelete?: () => void
 }
 
 export interface StudentCardProps {
@@ -91,7 +90,6 @@ export function StudentCard({ student, actions, isDeleted = false, loading = fal
             actions={[
               { icon: 'visibility', label: 'View', onClick: () => navigate(`/students/${student.id}`), variant: 'primary' },
               { icon: 'restore_from_trash', label: 'Restore', onClick: () => actions.onRestore?.() },
-              { icon: 'delete_forever', label: 'Permanently Delete', onClick: () => actions.onPermanentDelete?.(), variant: 'danger' },
             ]}
           />
         ) : (

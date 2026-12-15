@@ -23,19 +23,12 @@ export interface UpdateLevelInput {
   notes?: string | null;
 }
 
-export interface DeleteLevelResponse {
-  group_id: number;
-  level_number_deleted: number;
-  reverted_to_level: number | null;
-  group_level_number_after: number | null;
-}
-
 export interface CancelLevelResult {
   level_id: number;
   level_number: number;
   status: 'cancelled';
   cancelled_at: string;
-  reason: string;
+  reason: string | null;
 }
 
 export interface GroupLevelPublic {

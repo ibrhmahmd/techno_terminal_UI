@@ -72,11 +72,6 @@ export async function restoreStudent(id: number): Promise<Student> {
   return response.data.data
 }
 
-// Hard Delete Student (permanently removes from DB)
-export async function hardDeleteStudent(id: number): Promise<void> {
-  await client.delete(`/crm/students/${id}/hard`)
-}
-
 // Get All Soft-Deleted Students (admin only)
 export async function getDeletedStudents(
   params: PaginationParams = {}

@@ -85,7 +85,6 @@
     "addTeamMember": "Failed to add team member",
     "createAccount": "Failed to create account. Please try again.",
     "deleteStudent": "Failed to delete student",
-    "deleteStudentPermanent": "Failed to permanently delete student",
     "downloadPdf": "Failed to download PDF",
     "generatePdf": "Failed to generate PDF",
     "linkParent": "Failed to link parent",
@@ -179,16 +178,12 @@
     "edit": "Edit",
     "delete": "Delete",
     "restore": "Restore",
-    "delete_permanently": "Delete Permanently",
     "years": "years",
     "edit_title": "Edit Student",
     "delete_title": "Delete Student",
     "delete_confirm": "Are you sure you want to delete <strong>{{name}}</strong>? Their active enrollments will be dropped. This action cannot be undone.",
     "restore_title": "Restore Student",
     "restore_confirm": "Are you sure you want to restore <strong>{{name}}</strong>? The student will become active again.",
-    "hard_delete_title": "Permanently Delete Student",
-    "hard_delete_warning": "WARNING: This action cannot be undone!",
-    "hard_delete_confirm": "Are you sure you want to permanently delete <strong>{{name}}</strong>? All data associated with this student will be permanently removed from the system.",
     "failed_to_load_competitions": "Failed to load competitions",
     "failed_to_load_teams": "Failed to load teams",
     "toast": {
@@ -196,9 +191,7 @@
       "soft_deleted": "Student moved to deleted items",
       "soft_delete_failed": "Failed to delete student: {{error}}",
       "restored": "Student restored successfully",
-      "restore_failed": "Failed to restore student: {{error}}",
-      "hard_deleted": "Student permanently deleted",
-      "hard_delete_failed": "Failed to permanently delete student: {{error}}"
+      "restore_failed": "Failed to restore student: {{error}}"
     }
   },
   "parentDetail": {

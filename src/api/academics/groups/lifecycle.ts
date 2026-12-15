@@ -11,7 +11,6 @@ import type { ApiResponse } from "../../../types/api";
 import type { 
   GenerateLevelSessionsRequest,
   UpdateLevelInput,
-  DeleteLevelResponse,
   CancelLevelResult,
   GroupLevelPublic,
 } from "../types/groups";
@@ -27,17 +26,6 @@ export async function generateLevelSessions(
     data,
   );
   return response.data.data || [];
-}
-
-// delete a group level (undo progression)
-export async function deleteGroupLevel(
-  groupId: number,
-  levelNumber: number,
-): Promise<DeleteLevelResponse> {
-  const response = await client.delete<ApiResponse<DeleteLevelResponse>>(
-    `/academics/groups/${groupId}/levels/${levelNumber}`,
-  );
-  return response.data.data;
 }
 
 // update group level details (course, instructor, price override, notes)
@@ -57,7 +45,7 @@ export async function updateGroupLevel(
 export async function cancelGroupLevel(
   groupId: number,
   levelNumber: number,
-  reason: string,
+  reason?: string,
 ): Promise<CancelLevelResult> {
   const response = await client.post<ApiResponse<CancelLevelResult>>(
     `/academics/groups/${groupId}/levels/${levelNumber}/cancel`,

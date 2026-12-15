@@ -8,7 +8,6 @@
 // Academic module
 export {
   getUnpaidAttendees,
-  getGroupRoster,
   getAttendanceHeatmap,
   getStudentProgress,
   getCourseCompletion,

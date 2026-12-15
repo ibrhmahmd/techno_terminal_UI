@@ -10,7 +10,6 @@ import { client } from '../client'
 import type { ApiResponse } from '../../types/api'
 import type {
   UnpaidAttendeeDTO,
-  GroupRosterRowDTO,
   AttendanceHeatmapRowDTO,
   StudentProgressDTO,
   CourseCompletionDTO,
@@ -24,19 +23,6 @@ import type {
 export async function getUnpaidAttendees(targetDate?: string): Promise<UnpaidAttendeeDTO[]> {
   const params = targetDate ? { params: { target_date: targetDate } } : {}
   const response = await client.get<ApiResponse<UnpaidAttendeeDTO[]>>('/analytics/academics/unpaid-attendees', params)
-  return response.data.data || []
-}
-
-/**
- * Get detailed roster for a specific group and level
- * @param groupId - Group ID
- * @param levelNumber - Level number within the group
- * @see docs/api/analytics/academic.md#get-group-roster
- */
-export async function getGroupRoster(groupId: number, levelNumber: number): Promise<GroupRosterRowDTO[]> {
-  const response = await client.get<ApiResponse<GroupRosterRowDTO[]>>(`/analytics/academics/groups/${groupId}/roster`, {
-    params: { level_number: levelNumber }
-  })
   return response.data.data || []
 }
 

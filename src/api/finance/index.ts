@@ -8,9 +8,7 @@
 // Balance Operations
 export {
   getStudentBalance,
-  getEnrollmentBalance,
   getUnpaidEnrollments,
-  adjustStudentBalance,
 } from './balance'
 
 // Receipt Management
@@ -20,7 +18,6 @@ export {
   getReceiptDetails,
   downloadReceiptPdf,
   generateReceiptText,
-  markReceiptAsSent,
   batchGenerateReceipts,
 } from './receipts'
 
@@ -28,7 +25,6 @@ export {
 export {
   issueRefund,
   previewOverpaymentRisk,
-  previewRefundRisk,
 } from './refunds'
 
 // Competition Fees

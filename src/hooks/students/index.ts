@@ -1,6 +1,5 @@
 // Student-related hooks
 export { useStudentDetail } from './useStudentDetail'
-export { useStudentHistory } from './useStudentHistory'
 
 // Student payments and finance
 export { useStudentPayments } from './useStudentPayments'

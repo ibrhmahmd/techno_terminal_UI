@@ -6,7 +6,6 @@ import {
   deleteGroup,
   archiveGroup,
   progressGroupLevel,
-  deleteGroupLevel,
   updateGroupLevel,
   cancelGroupLevel,
   type Group,
@@ -14,7 +13,6 @@ import {
   type ProgressGroupLevelRequest,
   type ProgressGroupLevelResult,
   type UpdateLevelInput,
-  type DeleteLevelResponse,
   type CancelLevelResult,
   type GroupLevelPublic,
 } from "../api/academics";
@@ -30,14 +28,13 @@ interface UseGroupMutationsReturn {
   createNewLevel: (
     data: ProgressGroupLevelRequest,
   ) => Promise<ProgressGroupLevelResult>;
-  deleteLevel: (levelNumber: number) => Promise<DeleteLevelResponse>;
   updateLevel: (
     levelNumber: number,
     data: UpdateLevelInput,
   ) => Promise<GroupLevelPublic>;
   cancelLevel: (
     levelNumber: number,
-    reason: string,
+    reason?: string,
   ) => Promise<CancelLevelResult>;
   isCreateLevelPending: boolean;
   isLevelUpPending: boolean;
@@ -103,14 +100,6 @@ export function useGroupMutations(groupId: number): UseGroupMutationsReturn {
     onSuccess: invalidateGroups,
   });
 
-  // Delete group level mutation (undo progression)
-  const deleteLevelMutation = useMutation({
-    mutationFn: async (levelNumber: number): Promise<DeleteLevelResponse> => {
-      return deleteGroupLevel(groupId, levelNumber);
-    },
-    onSuccess: invalidateGroups,
-  });
-
   // Update group level details mutation
   const updateLevelMutation = useMutation({
     mutationFn: async ({
@@ -132,7 +121,7 @@ export function useGroupMutations(groupId: number): UseGroupMutationsReturn {
       reason,
     }: {
       levelNumber: number;
-      reason: string;
+      reason?: string;
     }): Promise<CancelLevelResult> => {
       return cancelGroupLevel(groupId, levelNumber, reason);
     },
@@ -146,7 +135,6 @@ export function useGroupMutations(groupId: number): UseGroupMutationsReturn {
     archiveMutation.isPending ||
     levelUpMutation.isPending ||
     createLevelMutation.isPending ||
-    deleteLevelMutation.isPending ||
     updateLevelMutation.isPending ||
     cancelLevelMutation.isPending;
 
@@ -159,7 +147,6 @@ export function useGroupMutations(groupId: number): UseGroupMutationsReturn {
     archiveMutation.isSuccess ||
     levelUpMutation.isSuccess ||
     createLevelMutation.isSuccess ||
-    deleteLevelMutation.isSuccess ||
     updateLevelMutation.isSuccess ||
     cancelLevelMutation.isSuccess
   )
@@ -170,7 +157,6 @@ export function useGroupMutations(groupId: number): UseGroupMutationsReturn {
     archiveMutation.isError ||
     levelUpMutation.isError ||
     createLevelMutation.isError ||
-    deleteLevelMutation.isError ||
     updateLevelMutation.isError ||
     cancelLevelMutation.isError
   )
@@ -189,9 +175,7 @@ export function useGroupMutations(groupId: number): UseGroupMutationsReturn {
           ? getErrorMessage(levelUpMutation.error)
           : createLevelMutation.isError
             ? getErrorMessage(createLevelMutation.error)
-            : deleteLevelMutation.isError
-              ? getErrorMessage(deleteLevelMutation.error)
-              : updateLevelMutation.isError
+            : updateLevelMutation.isError
                 ? getErrorMessage(updateLevelMutation.error)
                 : cancelLevelMutation.isError
                   ? getErrorMessage(cancelLevelMutation.error)
@@ -204,7 +188,6 @@ export function useGroupMutations(groupId: number): UseGroupMutationsReturn {
     archiveMutation.reset();
     levelUpMutation.reset();
     createLevelMutation.reset();
-    deleteLevelMutation.reset();
     updateLevelMutation.reset();
     cancelLevelMutation.reset();
   }, [
@@ -213,7 +196,6 @@ export function useGroupMutations(groupId: number): UseGroupMutationsReturn {
     archiveMutation,
     levelUpMutation,
     createLevelMutation,
-    deleteLevelMutation,
     updateLevelMutation,
     cancelLevelMutation,
   ]);
@@ -248,13 +230,6 @@ export function useGroupMutations(groupId: number): UseGroupMutationsReturn {
     [createLevelMutation],
   );
 
-  const handleDeleteLevel = useCallback(
-    async (levelNumber: number): Promise<DeleteLevelResponse> => {
-      return deleteLevelMutation.mutateAsync(levelNumber);
-    },
-    [deleteLevelMutation],
-  );
-
   const handleUpdateLevel = useCallback(
     async (
       levelNumber: number,
@@ -266,7 +241,7 @@ export function useGroupMutations(groupId: number): UseGroupMutationsReturn {
   );
 
   const handleCancelLevel = useCallback(
-    async (levelNumber: number, reason: string): Promise<CancelLevelResult> => {
+    async (levelNumber: number, reason?: string): Promise<CancelLevelResult> => {
       return cancelLevelMutation.mutateAsync({ levelNumber, reason });
     },
     [cancelLevelMutation],
@@ -278,7 +253,6 @@ export function useGroupMutations(groupId: number): UseGroupMutationsReturn {
     archiveGroup: handleArchiveGroup,
     levelUp: handleLevelUp,
     createNewLevel: handleCreateNewLevel,
-    deleteLevel: handleDeleteLevel,
     updateLevel: handleUpdateLevel,
     cancelLevel: handleCancelLevel,
     isCreateLevelPending: createLevelMutation.isPending,

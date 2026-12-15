@@ -8,8 +8,7 @@
 
 import { client } from '../client'
 import type { ApiResponse } from '../../types/api'
-import type { StudentBalance, EnrollmentBalance, BalanceAdjustmentResult, UnpaidEnrollment } from '../crm/students/types/finance'
-import type { BalanceAdjustmentDTO } from '../crm/students/types/inputs'
+import type { StudentBalance, UnpaidEnrollment } from '../crm/students/types/finance'
 import type { PaginationParams, PaginationResult } from '../../types/pagination'
 import type { PaginatedApiResponse } from '../../types/api'
 
@@ -26,22 +25,6 @@ export async function getStudentBalance(
   const response = await client.get<ApiResponse<StudentBalance>>(
     `/students/${studentId}/balance`,
     { params: { use_materialized: useMaterialized } }
-  )
-  return response.data.data
-}
-
-/**
- * Get detailed balance for a specific enrollment
- * @param studentId - Student ID
- * @param enrollmentId - Enrollment ID
- * @see docs/api/finance/balance.md#get-enrollment-balance
- */
-export async function getEnrollmentBalance(
-  studentId: number,
-  enrollmentId: number
-): Promise<EnrollmentBalance> {
-  const response = await client.get<ApiResponse<EnrollmentBalance>>(
-    `/students/${studentId}/balance/enrollments/${enrollmentId}`
   )
   return response.data.data
 }
@@ -71,22 +54,4 @@ export async function getUnpaidEnrollments(
     hasMore: total > skip + items.length
   }
 }
-
-/**
- * Adjust student balance (Admin only)
- * @param studentId - Student ID
- * @param data - Adjustment details
- * @see docs/api/finance/balance.md#adjust-student-balance
- */
-export async function adjustStudentBalance(
-  studentId: number,
-  data: BalanceAdjustmentDTO
-): Promise<BalanceAdjustmentResult> {
-  const response = await client.post<ApiResponse<BalanceAdjustmentResult>>(
-    `/students/${studentId}/balance/adjust`,
-    data
-  )
-  return response.data.data
-}
-
 

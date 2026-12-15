@@ -75,15 +75,6 @@ export async function generateReceiptText(receiptId: number): Promise<string> {
 }
 
 /**
- * Mark receipt as sent to parent
- * @param receiptId - Receipt ID
- * @see docs/api/finance/receipts.md#mark-receipt-as-sent
- */
-export async function markReceiptAsSent(receiptId: number): Promise<void> {
-  await client.post<ApiResponse<void>>(`/finance/receipts/${receiptId}/mark-sent`)
-}
-
-/**
  * Batch generate multiple receipts
  * @param params - Batch generation parameters
  * @see docs/api/finance/receipts.md#batch-generate-receipts

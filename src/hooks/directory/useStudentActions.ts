@@ -8,7 +8,6 @@ import {
   useUpdateStudent,
   useSoftDeleteStudent,
   useRestoreStudent,
-  useHardDeleteStudent,
 } from '../useDirectory'
 import {
   linkParentToStudent,
@@ -37,7 +36,6 @@ interface UseStudentActionsReturn {
   ) => Promise<void>
   handleSoftDeleteStudent: (student: StudentListItem) => void
   handleRestoreStudent: (student: StudentListItem) => void
-  handleHardDeleteStudent: (student: StudentListItem) => void
   isLoading: boolean
 }
 
@@ -54,7 +52,6 @@ export function useStudentActions(
   const updateStudentMutation = useUpdateStudent()
   const softDeleteStudentMutation = useSoftDeleteStudent()
   const restoreStudentMutation = useRestoreStudent()
-  const hardDeleteStudentMutation = useHardDeleteStudent()
 
   const handleCreateStudent = useCallback(
     async (
@@ -162,32 +159,16 @@ export function useStudentActions(
     [restoreStudentMutation, showToast]
   )
 
-  const handleHardDeleteStudent = useCallback(
-    (student: StudentListItem) => {
-      hardDeleteStudentMutation.mutate(student.id, {
-        onSuccess: () => {
-          showToast(`Student "${student.full_name}" permanently deleted`, 'success')
-        },
-        onError: () => {
-          showToast(i18n.t('common:errors.deleteStudentPermanent'), 'error')
-        },
-      })
-    },
-    [hardDeleteStudentMutation, showToast]
-  )
-
   return {
     handleCreateStudent,
     handleEditStudent,
     handleSoftDeleteStudent,
     handleRestoreStudent,
-    handleHardDeleteStudent,
     isLoading:
       isLoading ||
       createStudentMutation.isPending ||
       updateStudentMutation.isPending ||
       softDeleteStudentMutation.isPending ||
-      restoreStudentMutation.isPending ||
-      hardDeleteStudentMutation.isPending,
+      restoreStudentMutation.isPending,
   }
 }

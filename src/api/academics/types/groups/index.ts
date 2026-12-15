@@ -31,7 +31,6 @@ export type {
 export type {
   ProgressGroupLevelResult,
   UpdateLevelInput,
-  DeleteLevelResponse,
   CancelLevelResult,
   GroupLevelPublic,
 } from './lifecycle';

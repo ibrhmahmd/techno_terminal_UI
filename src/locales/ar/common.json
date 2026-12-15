@@ -85,7 +85,6 @@
     "addTeamMember": "مقدرناش نضيف العضو للفريق",
     "createAccount": "مقدرناش نعمل الحساب. جرّب تاني.",
     "deleteStudent": "مقدرناش نحذف الطالب",
-    "deleteStudentPermanent": "مقدرناش نحذف الطالب نهائي",
     "downloadPdf": "مقدرناش ننزّل ملف الـ PDF",
     "generatePdf": "مقدرناش نعمل ملف الـ PDF",
     "linkParent": "مقدرناش نربط ولي الأمر",
@@ -179,16 +178,12 @@
     "edit": "عدّل",
     "delete": "احذف",
     "restore": "رجّع",
-    "delete_permanently": "احذف نهائياً",
     "years": "سنوات",
     "edit_title": "عدّل الطالب",
     "delete_title": "احذف الطالب",
     "delete_confirm": "متأكد إنك عايز تحذف <strong>{{name}}</strong>؟ اشتراكاته النشطة هتتلغي. العملية دي مش هترجع تاني.",
     "restore_title": "رجّع الطالب",
     "restore_confirm": "متأكد إنك عايز ترجّع <strong>{{name}}</strong>? الطالب هيرجع شغال تاني.",
-    "hard_delete_title": "احذف الطالب نهائياً",
-    "hard_delete_warning": "انتبه: العملية دي مش هترجع تاني!",
-    "hard_delete_confirm": "متأكد إنك عايز تحذف <strong>{{name}}</strong> نهائياً؟ كل البيانات المرتبطة بالطالب هتتمسح من النظام.",
     "failed_to_load_competitions": "مقدرش أحطّل المسابقات",
     "failed_to_load_teams": "مقدرش أحطّل الفرق",
     "toast": {
@@ -196,9 +191,7 @@
       "soft_deleted": "الطالب اتنقل لمحذوفات",
       "soft_delete_failed": "مقدرش أحذف الطالب: {{error}}",
       "restored": "الطالب اترجّع بنجاح",
-      "restore_failed": "مقدرش أرجّع الطالب: {{error}}",
-      "hard_deleted": "الطالب اتحذف نهائياً",
-      "hard_delete_failed": "مقدرش أحذف الطالب نهائياً: {{error}}"
+      "restore_failed": "مقدرش أرجّع الطالب: {{error}}"
     }
   },
   "parentDetail": {

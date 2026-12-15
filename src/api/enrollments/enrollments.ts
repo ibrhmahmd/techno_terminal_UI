@@ -8,12 +8,6 @@ import type {
   UpdateEnrollmentRequest, UpdateEnrollmentResponse
 } from './types'
 
-// get all enrollments
-export async function getEnrollments(): Promise<Enrollment[]> {
-  const response = await client.get<ApiResponse<Enrollment[]>>('/enrollments')
-  return response.data.data || []
-}
-
 // enroll a student in a group
 export async function createEnrollment(request: CreateEnrollmentRequest): Promise<Enrollment> {
   const response = await client.post<CreateEnrollmentResponse>('/enrollments', request)

@@ -31,7 +31,6 @@ const deletedStudent: StudentListItem = {
 }
 
 const softDelete = vi.fn()
-const hardDelete = vi.fn()
 
 function directoryData(totalWaiting: number) {
   return {
@@ -90,11 +89,9 @@ beforeEach(() => {
     handleEditStudent: vi.fn(),
     handleSoftDeleteStudent: softDelete,
     handleRestoreStudent: vi.fn(),
-    handleHardDeleteStudent: hardDelete,
     isLoading: false,
   })
   softDelete.mockClear()
-  hardDelete.mockClear()
 })
 
 describe('DirectoryPage delete confirmations', () => {
@@ -124,7 +121,7 @@ describe('DirectoryPage delete confirmations', () => {
     expect(softDelete).not.toHaveBeenCalled()
   })
 
-  it('confirms a hard delete from the deleted-students view', () => {
+  it('offers Restore but no permanent delete in the deleted-students view', () => {
     vi.mocked(useDirectoryData).mockReturnValue({
       ...directoryData(7),
       students: [deletedStudent],
@@ -132,18 +129,8 @@ describe('DirectoryPage delete confirmations', () => {
     render(page())
 
     fireEvent.click(screen.getByRole('button', { name: 'Deleted' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Permanently Delete' }))
-
-    const dialog = screen.getByRole('alertdialog')
-    expect(within(dialog).getByText('Permanently Delete')).toBeInTheDocument()
-    expect(within(dialog).getByText(/permanently delete "Omar Deleted"/)).toBeInTheDocument()
-    expect(hardDelete).not.toHaveBeenCalled()
-
-    fireEvent.click(confirmButton())
-
-    expect(hardDelete).toHaveBeenCalledWith(deletedStudent)
-    expect(softDelete).not.toHaveBeenCalled()
-    expect(screen.queryByRole('alertdialog')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Restore' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Permanently Delete' })).toBeNull()
   })
 })
 

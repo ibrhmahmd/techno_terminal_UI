@@ -5,7 +5,6 @@ import {
   getReceiptDetails,
   createReceipt,
   batchGenerateReceipts,
-  markReceiptAsSent,
   generateReceiptText,
   downloadReceiptPdf,
   previewOverpaymentRisk,
@@ -33,7 +32,6 @@ export interface UseReceiptsResult {
   isLoadingDetails: boolean
   isCreating: boolean
   isBatchGenerating: boolean
-  isMarkingSent: boolean
   isGeneratingText: boolean
   isDownloadingPdf: boolean
   isPreviewingRisk: boolean
@@ -43,7 +41,6 @@ export interface UseReceiptsResult {
   detailsError: Error | null
   createError: Error | null
   batchError: Error | null
-  markSentError: Error | null
   generateTextError: Error | null
   downloadPdfError: Error | null
   previewRiskError: Error | null
@@ -53,7 +50,6 @@ export interface UseReceiptsResult {
   getDetails: (receiptId: number) => Promise<ReceiptDetail>
   create: (request: CreateReceiptRequest) => Promise<ReceiptCreatedPublic>
   batchGenerate: (params: BatchGenerateRequest) => Promise<ReceiptListItem[]>
-  markAsSent: (receiptId: number) => Promise<void>
   generateText: (receiptId: number) => Promise<string>
   downloadPdf: (receiptId: number) => Promise<Blob>
   previewRisk: (request: CreateReceiptRequest) => Promise<OverpaymentRisk>
@@ -79,7 +75,6 @@ export function useReceipts(): UseReceiptsResult {
   const [isLoadingDetails, setIsLoadingDetails] = useState(false)
   const [isCreating, setIsCreating] = useState(false)
   const [isBatchGenerating, setIsBatchGenerating] = useState(false)
-  const [isMarkingSent, setIsMarkingSent] = useState(false)
   const [isGeneratingText, setIsGeneratingText] = useState(false)
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false)
   const [isPreviewingRisk, setIsPreviewingRisk] = useState(false)
@@ -89,7 +84,6 @@ export function useReceipts(): UseReceiptsResult {
   const [detailsError, setDetailsError] = useState<Error | null>(null)
   const [createError, setCreateError] = useState<Error | null>(null)
   const [batchError, setBatchError] = useState<Error | null>(null)
-  const [markSentError, setMarkSentError] = useState<Error | null>(null)
   const [generateTextError, setGenerateTextError] = useState<Error | null>(null)
   const [downloadPdfError, setDownloadPdfError] = useState<Error | null>(null)
   const [previewRiskError, setPreviewRiskError] = useState<Error | null>(null)
@@ -160,19 +154,6 @@ export function useReceipts(): UseReceiptsResult {
     }
   }, [])
 
-  const markAsSent = useCallback(async (receiptId: number) => {
-    setIsMarkingSent(true)
-    setMarkSentError(null)
-    try {
-      await markReceiptAsSent(receiptId)
-    } catch (err: unknown) {
-      const error = err instanceof Error ? err : new Error(extractErrorMessage(err))
-      setMarkSentError(error)
-      throw error
-    } finally {
-      setIsMarkingSent(false)
-    }
-  }, [])
 
   const generateText = useCallback(async (receiptId: number) => {
     setIsGeneratingText(true)
@@ -227,7 +208,6 @@ export function useReceipts(): UseReceiptsResult {
     setDetailsError(null)
     setCreateError(null)
     setBatchError(null)
-    setMarkSentError(null)
     setGenerateTextError(null)
     setDownloadPdfError(null)
     setPreviewRiskError(null)
@@ -259,7 +239,6 @@ export function useReceipts(): UseReceiptsResult {
     isLoadingDetails,
     isCreating,
     isBatchGenerating,
-    isMarkingSent,
     isGeneratingText,
     isDownloadingPdf,
     isPreviewingRisk,
@@ -269,7 +248,6 @@ export function useReceipts(): UseReceiptsResult {
     detailsError,
     createError,
     batchError,
-    markSentError,
     generateTextError,
     downloadPdfError,
     previewRiskError,
@@ -279,7 +257,6 @@ export function useReceipts(): UseReceiptsResult {
     getDetails,
     create,
     batchGenerate,
-    markAsSent,
     generateText,
     downloadPdf,
     previewRisk,

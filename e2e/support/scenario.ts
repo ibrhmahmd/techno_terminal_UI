@@ -2,7 +2,7 @@ import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { fileURLToPath } from 'node:url'
 import type { Page } from '@playwright/test'
 import { instructorName, purgeRun, runIdFromLedgerFile, type InstructorRole } from './env'
-import { archiveGroup, createCourse, createGroup, createStudent, deleteCourse, enroll, hardDeleteStudent, NotE2eRecordError } from './ui'
+import { archiveGroup, createCourse, createGroup, createStudent, deleteCourse, enroll, NotE2eRecordError, softDeleteStudent } from './ui'
 
 export interface Student {
   id: number
@@ -115,9 +115,9 @@ async function destroyLedger(page: Page, ledgerFile: string): Promise<string[]> 
       errors.push(`${label}: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`)
     }
   }
-  // Students first: their hard delete removes attendance, so nothing blocks later steps.
+  // UI fallback only: students can only be soft-deleted, so a later purge still has to remove them.
   for (const id of [...ledger.studentIds]) {
-    await attempt(`student ${id}`, () => hardDeleteStudent(page, id), () => {
+    await attempt(`student ${id}`, () => softDeleteStudent(page, id), () => {
       ledger.studentIds = ledger.studentIds.filter((x) => x !== id)
     })
   }
