@@ -6,11 +6,7 @@ import type { AttendanceStatus } from '../api/attendance'
  */
 export const ATTENDANCE_STATUSES = ['not_taken', 'present', 'absent'] as const
 
-export function getNextStatus(current: AttendanceStatus, saved = false): AttendanceStatus {
-  // A mark already saved on the server can't be cleared (the backend has no delete, #39),
-  // so it only flips between present and absent.
-  if (saved && current === 'present') return 'absent'
-  if (saved && current === 'absent') return 'present'
+export function getNextStatus(current: AttendanceStatus): AttendanceStatus {
   const map: Record<string, AttendanceStatus> = {
     'not_taken': 'present',
     'present': 'absent',

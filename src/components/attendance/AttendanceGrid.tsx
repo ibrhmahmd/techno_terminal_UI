@@ -227,10 +227,7 @@ export function AttendanceGrid({ sessions, roster, groupId, level, groupInstruct
 
     const overrideKey = `${studentIdStr}-${sessionId}`
     const currentStatus = localOverridesRef.current.get(overrideKey) ?? baselineStatus
-    const saved = baselineStatus !== 'not_taken'
-    const nextStatus = getNextStatus(currentStatus, saved)
-    // where an unsaved cell would go back to "not taken", explain why a saved one doesn't
-    if (saved && currentStatus === 'absent') showToast(t('toast.saved_mark_hint'), 'info')
+    const nextStatus = getNextStatus(currentStatus)
 
     // Optimistic UI: store override in localOverrides
     setLocalOverrides(prev => {
@@ -255,7 +252,7 @@ export function AttendanceGrid({ sessions, roster, groupId, level, groupInstruct
       return newMap
     })
     setHasChanges(true)
-  }, [sessions, showToast, t])
+  }, [sessions])
 
   // Names of students the backend skipped; empty when everyone was saved.
   const skippedNames = useCallback(

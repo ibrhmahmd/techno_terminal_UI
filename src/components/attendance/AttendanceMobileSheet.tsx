@@ -106,13 +106,10 @@ export function AttendanceMobileSheet({
   }, [selectedSession])
 
   const handleStudentTap = (studentId: number) => {
-    const savedStatus = selectedSession?.attendance?.find(r => r.student_id === studentId)?.status
-    const saved = savedStatus === 'present' || savedStatus === 'absent'
-    if (saved && localAttendance.get(studentId) === 'absent') showToast(t('toast.saved_mark_hint'), 'info')
     setLocalAttendance(prev => {
       const next = new Map(prev)
       const currentStatus: AttendanceStatus = next.get(studentId) ?? 'not_taken'
-      const nextStatus = getNextStatus(currentStatus, saved)
+      const nextStatus = getNextStatus(currentStatus)
 
       next.set(studentId, nextStatus)
 
