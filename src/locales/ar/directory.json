@@ -121,8 +121,6 @@
   "confirm": {
     "soft_delete_title": "نقل للسلة",
     "soft_delete_message": "متأكد إنك عايز تنقل \"{{name}}\" للسلة؟ تقدر ترجّعهم بعدين.",
-    "hard_delete_title": "حذف نهائي",
-    "hard_delete_message": "متأكد إنك عايز تحذف \"{{name}}\" نهائياً؟ العملية دي مش هترجع تاني.",
     "cancel": "إلغاء"
   },
   "filter_panel": {

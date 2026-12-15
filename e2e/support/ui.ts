@@ -120,24 +120,17 @@ async function assertE2eRecord(page: Page, label: string, ready: Locator): Promi
   if (!/\be2e-/.test(text)) throw new NotE2eRecordError(`${label} is not e2e data (no "e2e-" name), refusing to touch it`)
 }
 
-/** Soft delete, then permanent delete (removes enrollments, attendance, payments). */
-export async function hardDeleteStudent(page: Page, studentId: number): Promise<void> {
+/** Soft delete (the backend has no permanent delete; the run purge removes the row). */
+export async function softDeleteStudent(page: Page, studentId: number): Promise<void> {
   await page.goto(`/students/${studentId}`)
-  const deletePermanently = page.getByRole('button', { name: 'Delete Permanently' })
   const softDelete = page.getByRole('button', { name: 'Delete', exact: true })
-  await assertE2eRecord(page, `student ${studentId}`, deletePermanently.or(softDelete))
-  if (!(await deletePermanently.isVisible())) {
-    await softDelete.click()
-    const dialog = page.getByRole('dialog', { name: 'Delete Student' })
-    await captureApi(page, 'DELETE', new RegExp(`/crm/students/${studentId}/soft$`), () =>
-      dialog.getByRole('button', { name: 'Delete', exact: true }).click(),
-    )
-    await page.goto(`/students/${studentId}`)
-  }
-  await deletePermanently.click()
-  const confirm = page.getByRole('dialog', { name: 'Permanently Delete Student' })
-  await captureApi(page, 'DELETE', new RegExp(`/crm/students/${studentId}/hard$`), () =>
-    confirm.getByRole('button', { name: 'Delete Permanently' }).click(),
+  const restore = page.getByRole('button', { name: 'Restore', exact: true })
+  await assertE2eRecord(page, `student ${studentId}`, softDelete.or(restore))
+  if (await restore.isVisible()) return // already in the trash
+  await softDelete.click()
+  const dialog = page.getByRole('dialog', { name: 'Delete Student' })
+  await captureApi(page, 'DELETE', new RegExp(`/crm/students/${studentId}/soft$`), () =>
+    dialog.getByRole('button', { name: 'Delete', exact: true }).click(),
   )
 }
 

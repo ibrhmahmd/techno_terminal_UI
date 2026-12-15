@@ -10,7 +10,6 @@ export {
   updateStudent,
   softDeleteStudent,
   restoreStudent,
-  hardDeleteStudent,
   getDeletedStudents,
   getStudentParents,
 } from './core'
@@ -32,7 +31,6 @@ export {
 // History
 export {
   getStatusHistory,
-  getAttendanceHistory,
 } from './history'
 
 // Activity

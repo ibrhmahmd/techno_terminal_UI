@@ -122,7 +122,6 @@ export function DirectoryPage() {
     handleEditStudent,
     handleSoftDeleteStudent,
     handleRestoreStudent,
-    handleHardDeleteStudent,
   } = useStudentActions(
     () => setIsCreateStudentModalOpen(false),
     () => {
@@ -201,26 +200,6 @@ export function DirectoryPage() {
       })
     },
     [handleSoftDeleteStudent, setConfirmDialog, t, tCommon]
-  )
-
-  // Handle hard delete with confirmation
-  const handleHardDeleteWithConfirm = useCallback(
-    (student: StudentListItem | StudentFilterItem) => {
-      setConfirmDialog({
-        isOpen: true,
-        title: t('confirm.hard_delete_title'),
-        message: t('confirm.hard_delete_message', { name: student.full_name }),
-        variant: 'danger',
-        confirmText: tCommon('buttons.delete'),
-        onConfirm: () => {
-          if (isStudentListItem(student)) {
-            handleHardDeleteStudent(student)
-          }
-          setConfirmDialog((prev) => ({ ...prev, isOpen: false }))
-        },
-      })
-    },
-    [handleHardDeleteStudent, setConfirmDialog, t, tCommon]
   )
 
   // Reset search and grouping when tab changes
@@ -468,7 +447,6 @@ export function DirectoryPage() {
                       },
                       onDelete: () => handleSoftDeleteWithConfirm(s),
                       onRestore: () => handleRestoreStudent(s),
-                      onPermanentDelete: () => handleHardDeleteWithConfirm(s),
                     }}
                   />
                 )
@@ -550,7 +528,6 @@ export function DirectoryPage() {
                                       },
                                       onDelete: () => handleSoftDeleteWithConfirm(s),
                                       onRestore: () => handleRestoreStudent(s),
-                                      onPermanentDelete: () => handleHardDeleteWithConfirm(s),
                                       }}
                                     />
                                   )

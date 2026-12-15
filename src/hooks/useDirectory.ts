@@ -9,7 +9,6 @@ import {
   updateStudent,
   softDeleteStudent,
   restoreStudent,
-  hardDeleteStudent,
   getDeletedStudents,
   type StudentListItem,
   type ParentListItem,
@@ -99,11 +98,6 @@ export function useSoftDeleteStudent() {
 export function useRestoreStudent() {
   const invalidate = useStudentInvalidator()
   return useMutation({ mutationFn: restoreStudent, onSuccess: invalidate })
-}
-
-export function useHardDeleteStudent() {
-  const invalidate = useStudentInvalidator()
-  return useMutation({ mutationFn: hardDeleteStudent, onSuccess: invalidate })
 }
 
 export function useDeletedStudents(page: number, pageSize: number, enabled: boolean) {

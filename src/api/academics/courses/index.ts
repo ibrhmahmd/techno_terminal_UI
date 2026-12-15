@@ -13,11 +13,9 @@
 export {
   getCourses,
   getCoursesPaginated,
-  searchCourses,
   createCourse,
   updateCourse,
   deleteCourse,
   getCourseById,
-  getAllCourseStats,
   getCourseStats,
 } from './core';

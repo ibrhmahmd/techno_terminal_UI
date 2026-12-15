@@ -31,7 +31,6 @@ export {
 // Lifecycle router functions
 export {
   generateLevelSessions,
-  deleteGroupLevel,
   updateGroupLevel,
   cancelGroupLevel,
 } from './lifecycle';

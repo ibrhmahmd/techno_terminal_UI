@@ -121,8 +121,6 @@
   "confirm": {
     "soft_delete_title": "Move to Trash",
     "soft_delete_message": "Are you sure you want to move \"{{name}}\" to the trash? You can restore them later.",
-    "hard_delete_title": "Permanently Delete",
-    "hard_delete_message": "Are you sure you want to permanently delete \"{{name}}\"? This action cannot be undone.",
     "cancel": "Cancel"
   },
   "filter_panel": {

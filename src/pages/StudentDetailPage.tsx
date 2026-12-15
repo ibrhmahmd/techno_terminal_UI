@@ -20,7 +20,6 @@ import {
   updateStudent,
   softDeleteStudent,
   restoreStudent,
-  hardDeleteStudent,
   isStudentDeleted,
   type UpdateStudentDTO,
   getStatusLabel
@@ -81,7 +80,6 @@ export function StudentDetailPage() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false)
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
   const [isRestoreModalOpen, setIsRestoreModalOpen] = useState(false)
-  const [isHardDeleteModalOpen, setIsHardDeleteModalOpen] = useState(false)
   const [isLinkParentModalOpen, setIsLinkParentModalOpen] = useState(false)
   const [isEnrollDialogOpen, setIsEnrollDialogOpen] = useState(false)
   const [isProcessing, setIsProcessing] = useState(false)
@@ -145,22 +143,6 @@ export function StudentDetailPage() {
       const errorMessage = extractErrorMessage(err)
       showToast(t('studentDetail.toast.restore_failed', { error: errorMessage }), 'error')
       setIsRestoreModalOpen(false)
-    } finally {
-      setIsProcessing(false)
-    }
-  }
-
-  const handleHardDelete = async () => {
-    setIsProcessing(true)
-    try {
-      await hardDeleteStudent(studentId)
-      showToast(t('studentDetail.toast.hard_deleted'), 'success')
-      navigate('/directory')
-    } catch (err: unknown) {
-      console.error('Failed to hard delete student:', err)
-      const errorMessage = extractErrorMessage(err)
-      showToast(t('studentDetail.toast.hard_delete_failed', { error: errorMessage }), 'error')
-      setIsHardDeleteModalOpen(false)
     } finally {
       setIsProcessing(false)
     }
@@ -309,7 +291,6 @@ export function StudentDetailPage() {
         ]}
         actions={studentIsDeleted ? [
           { label: t('studentDetail.restore'), onClick: () => setIsRestoreModalOpen(true), icon: <Edit2 className="w-4 h-4" />, variant: 'primary' },
-          { label: t('studentDetail.delete_permanently'), onClick: () => setIsHardDeleteModalOpen(true), icon: <Trash2 className="w-4 h-4" />, variant: 'danger' }
         ] : [
           { label: t('studentDetail.edit'), onClick: () => setIsEditModalOpen(true), icon: <Edit2 className="w-4 h-4" />, variant: 'secondary' },
           { label: t('studentDetail.delete'), onClick: () => setIsDeleteModalOpen(true), icon: <Trash2 className="w-4 h-4" />, variant: 'danger' }
@@ -417,38 +398,6 @@ export function StudentDetailPage() {
         <p className="text-sm text-slate-600">
           <Trans t={t} i18nKey="studentDetail.restore_confirm" values={{ name: student.full_name }} components={{ strong: <strong /> }} />
         </p>
-      </Modal>
-
-      {/* Hard Delete Student Modal */}
-      <Modal
-        isOpen={isHardDeleteModalOpen}
-        onClose={() => setIsHardDeleteModalOpen(false)}
-        title={t('studentDetail.hard_delete_title')}
-        size="sm"
-        footer={
-          <div className="flex justify-end gap-3">
-            <button
-              onClick={() => setIsHardDeleteModalOpen(false)}
-              disabled={isProcessing}
-              className="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 rounded-lg hover:bg-slate-200 transition-colors disabled:opacity-50"
-            >
-              {t('common:buttons.cancel')}
-            </button>
-            <button
-              onClick={handleHardDelete}
-              disabled={isProcessing}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-red-700 rounded-lg hover:bg-red-800 transition-colors disabled:opacity-50"
-            >
-              {isProcessing && <LoadingSpinner size="sm" />}
-              {t('studentDetail.delete_permanently')}
-            </button>
-          </div>
-        }
-      >
-        <div className="text-sm text-slate-600 space-y-2">
-          <p className="font-medium text-red-600">{t('studentDetail.hard_delete_warning')}</p>
-          <p><Trans t={t} i18nKey="studentDetail.hard_delete_confirm" values={{ name: student.full_name }} components={{ strong: <strong /> }} /></p>
-        </div>
       </Modal>
 
       {/* Link Parent Modal */}

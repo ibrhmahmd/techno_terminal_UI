@@ -13,7 +13,6 @@ vi.mock('../../hooks/useDirectory', () => ({
   useUpdateStudent: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useSoftDeleteStudent: () => ({ mutate: vi.fn(), isPending: false }),
   useRestoreStudent: () => ({ mutate: vi.fn(), isPending: false }),
-  useHardDeleteStudent: () => ({ mutate: vi.fn(), isPending: false }),
 }))
 vi.mock('../../api/crm', () => ({ linkParentToStudent: vi.fn(), updateStudentStatus: vi.fn() }))
 vi.mock('../../api/crm/students/activity', () => ({ logActivity: vi.fn() }))

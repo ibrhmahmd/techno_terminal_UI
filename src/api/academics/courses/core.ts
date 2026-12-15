@@ -47,27 +47,6 @@ export async function getCoursesPaginated(
   };
 }
 
-export async function searchCourses(
-  query: string,
-  params: PaginationParams = {},
-): Promise<PaginationResult<Course>> {
-  const { skip = 0, limit = 100 } = params;
-  // Backend likely limits to 100-200, use conservative default
-  const cappedLimit = Math.min(limit, 100);
-  const response = await client.get<PaginatedApiResponse<Course>>(
-    "/academics/courses/search",
-    { params: { query, skip, limit: cappedLimit } },
-  );
-  const paginatedData = response.data;
-  const items = paginatedData.data || [];
-  const total = paginatedData.total || 0;
-  return {
-    items,
-    total,
-    hasMore: total > skip + items.length,
-  };
-}
-
 export async function createCourse(data: AddNewCourseInput): Promise<Course> {
   const response = await client.post<ApiResponse<Course>>(
     "/academics/courses",
@@ -94,13 +73,6 @@ export async function deleteCourse(courseId: number): Promise<void> {
 export async function getCourseById(courseId: number): Promise<Course> {
   const response = await client.get<ApiResponse<Course>>(
     `/academics/courses/${courseId}`,
-  );
-  return response.data.data;
-}
-
-export async function getAllCourseStats(): Promise<CourseStats[]> {
-  const response = await client.get<ApiResponse<CourseStats[]>>(
-    "/academics/courses/stats",
   );
   return response.data.data;
 }

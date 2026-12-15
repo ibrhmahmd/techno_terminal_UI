@@ -5,13 +5,6 @@ import type { ApiResponse, SessionStatus } from '../../../types/api'
 // Types
 // ============================================================================
 
-export interface DeleteLevelResponse {
-  level_id: number
-  level_number: number
-  group_id: number
-  deleted_at: string
-}
-
 export interface CourseInfoDTO {
   course_id: number
   course_name: string

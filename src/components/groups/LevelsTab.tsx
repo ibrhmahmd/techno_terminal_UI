@@ -148,7 +148,7 @@ export function LevelsTab({
   const isAdmin = user?.role === 'admin' || user?.role === 'system_admin'
   const { showToast } = useToast()
   
-  const { updateLevel, deleteLevel } = useGroupMutations(groupId)
+  const { updateLevel, cancelLevel } = useGroupMutations(groupId)
 
   const [isEditLevelDialogOpen, setIsEditLevelDialogOpen] = useState(false)
   const [isDeleteLevelDialogOpen, setIsDeleteLevelDialogOpen] = useState(false)
@@ -231,7 +231,8 @@ export function LevelsTab({
     if (!selectedLevel) return
     setIsMutatingLevel(true)
     try {
-      await deleteLevel(selectedLevel.level_number)
+      // Cancel archives the level and reopens the previous one; the backend has no hard delete (#363)
+      await cancelLevel(selectedLevel.level_number)
       showToast(t('levelsTab.level_deleted', { level: selectedLevel.level_number }), 'success')
       const remainingLevels = levels.filter(l => l.level_number !== selectedLevel.level_number)
       if (remainingLevels.length > 0) {
