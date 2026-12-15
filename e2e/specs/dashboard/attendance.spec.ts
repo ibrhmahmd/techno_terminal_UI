@@ -42,6 +42,28 @@ for (const role of ADMIN_ROLES) {
       await expectCell(region, s3, extraSessionDate, 'not_taken')
     })
 
+    test('a saved mark can be cleared back to not_taken (#55)', async ({ page, scenario, extraSessionDate }) => {
+      const group = scenario.groups.instructor_a
+      const student = group.students[0].name
+      await openDashboard(page)
+      let region = groupRegion(page, group.name)
+      await addExtraSession(page, region, extraSessionDate)
+
+      await cell(region, student, extraSessionDate).click() // present
+      await saveGrid(page, region)
+      await page.reload()
+      region = groupRegion(page, group.name)
+      await expectCell(region, student, extraSessionDate, 'present')
+
+      await cell(region, student, extraSessionDate).click() // absent
+      await cell(region, student, extraSessionDate).click() // not_taken
+      await expectCell(region, student, extraSessionDate, 'not_taken')
+      await saveGrid(page, region)
+      await page.reload()
+      region = groupRegion(page, group.name)
+      await expectCell(region, student, extraSessionDate, 'not_taken')
+    })
+
     test('Cancel discards unsaved changes', async ({ page, scenario, extraSessionDate }) => {
       const group = scenario.groups.instructor_b
       const student = group.students[0].name
