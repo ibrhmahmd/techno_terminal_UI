@@ -151,7 +151,7 @@ export function LevelsTab({
   const { updateLevel, cancelLevel } = useGroupMutations(groupId)
 
   const [isEditLevelDialogOpen, setIsEditLevelDialogOpen] = useState(false)
-  const [isDeleteLevelDialogOpen, setIsDeleteLevelDialogOpen] = useState(false)
+  const [isCancelLevelDialogOpen, setIsCancelLevelDialogOpen] = useState(false)
   const [isMutatingLevel, setIsMutatingLevel] = useState(false)
 
   const maxLevelNumber = levels.length > 0 ? Math.max(...levels.map(l => l.level_number)) : 0
@@ -227,13 +227,13 @@ export function LevelsTab({
   }
 
 
-  const handleDeleteLevelConfirm = async () => {
+  const handleCancelLevelConfirm = async () => {
     if (!selectedLevel) return
     setIsMutatingLevel(true)
     try {
       // Cancel archives the level and reopens the previous one; the backend has no hard delete (#363)
       await cancelLevel(selectedLevel.level_number)
-      showToast(t('levelsTab.level_deleted', { level: selectedLevel.level_number }), 'success')
+      showToast(t('levelsTab.level_cancelled', { level: selectedLevel.level_number }), 'success')
       const remainingLevels = levels.filter(l => l.level_number !== selectedLevel.level_number)
       if (remainingLevels.length > 0) {
         const nextActiveId = remainingLevels.find(l => l.level_number === currentLevelNumber - 1)?.level_id || remainingLevels[remainingLevels.length - 1]?.level_id || null
@@ -241,9 +241,9 @@ export function LevelsTab({
       } else {
         setSelectedLevelId(null)
       }
-      setIsDeleteLevelDialogOpen(false)
+      setIsCancelLevelDialogOpen(false)
     } catch (err: unknown) {
-      showToast(err instanceof Error ? err.message : t('levelsTab.failed_delete'), 'error')
+      showToast(extractErrorMessage(err), 'error')
     } finally {
       setIsMutatingLevel(false)
     }
@@ -310,7 +310,7 @@ export function LevelsTab({
               {isAdmin && selectedLevel.status === 'active' && isLatestLevel && selectedLevel.level_number > 1 && (
                 <div className="flex items-center gap-1.5 me-2">
                   <button
-                    onClick={() => setIsDeleteLevelDialogOpen(true)}
+                    onClick={() => setIsCancelLevelDialogOpen(true)}
                     className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-red-700 bg-red-50 hover:bg-red-100 rounded-lg transition-colors border border-red-200 shadow-sm flex items-center"
                     title={t('levelsTab.undo_level')}
                   >
@@ -502,9 +502,9 @@ export function LevelsTab({
       />
 
       <ConfirmDialog
-        isOpen={isDeleteLevelDialogOpen}
-        onCancel={() => setIsDeleteLevelDialogOpen(false)}
-        onConfirm={handleDeleteLevelConfirm}
+        isOpen={isCancelLevelDialogOpen}
+        onCancel={() => setIsCancelLevelDialogOpen(false)}
+        onConfirm={handleCancelLevelConfirm}
         title={t('levelsTab.undo_level_title', { level: selectedLevel.level_number })}
         message={t('levelsTab.undo_level_message')}
         confirmText={t('levelsTab.undo_progression')}

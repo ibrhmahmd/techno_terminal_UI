@@ -146,9 +146,8 @@
     "undo_level_message": "Cancel this level and go back to the previous one? Its scheduled sessions are cancelled and its fees are dropped from the students. The level stays in the history as cancelled. A level with payments can't be cancelled.",
     "undo_progression": "Undo Progression",
     "level_updated": "Level {{level}} updated successfully.",
-    "level_deleted": "Level {{level}} cancelled.",
+    "level_cancelled": "Level {{level}} cancelled.",
     "failed_update": "Failed to update level details",
-    "failed_delete": "Failed to cancel level",
     "edit_level_aria": "Edit level details",
     "select_view_aria": "Select view"
   },
