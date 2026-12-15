@@ -25,7 +25,7 @@ for (const role of ADMIN_ROLES) {
       const student = await captureApi<{ id: number }>(page, 'POST', /\/crm\/students\/?$/, () =>
         dialog.getByRole('button', { name: 'Create Student' }).click(),
       )
-      // Tracked, so the run's purge removes it (a soft-deleted profile 404s, backend techno-terminal#366).
+      // Tracked, so the run's purge removes it.
       trackStudent(scenario.tag, student.id)
       await expect(page.getByText('Student registered successfully')).toBeVisible()
       await expect(dialog).toBeHidden()

@@ -56,7 +56,6 @@ for (const role of ADMIN_ROLES) {
     })
 
     test('a session note is saved and survives a reload', async ({ page, scenario, extraSessionDate }) => {
-      test.fail(true, 'daily-overview omits session notes (backend techno-terminal#362); remove when fixed')
       const group = scenario.groups.instructor_b
       const note = `${scenario.tag} note ${Date.now()}`
       await openDashboard(page)
