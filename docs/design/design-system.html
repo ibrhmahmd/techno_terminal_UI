@@ -26,7 +26,7 @@
               "on-surface-variant": "#45464d",
             },
             fontFamily: { headline: ["Space Grotesk"], body: ["Inter"] },
-            borderRadius: { DEFAULT: "0.125rem" },
+            borderRadius: { DEFAULT: "0.125rem", lg: "0.25rem", xl: "0.5rem" },
           },
         },
       };
@@ -88,71 +88,58 @@
       <h1 class="text-3xl font-bold font-headline mb-6">
         Design System: Precision Engine
       </h1>
-      <div class="prose prose-sm max-w-none">
-        <div class="bg-white rounded border border-slate-200 p-6 mb-6">
-          <h2 class="text-xl font-bold mb-4">Overview & Creative North Star</h2>
-          <p class="mb-4">
-            The "Precision Engine" is the creative North Star for this design
-            system. We are moving away from the "generic SaaS dashboard" look
-            toward a sophisticated, high-density environment that feels like a
-            high-end flight deck or a professional laboratory.
-          </p>
-          <p>
-            This design system rejects the "boxed-in" layout of traditional
-            CRMs. Instead, it utilizes
-            <strong>Organic Command Control</strong>—a layout strategy that
-            relies on tonal layering, intentional asymmetry, and extreme
-            typographic precision.
-          </p>
-        </div>
-        <div class="bg-white rounded border border-slate-200 p-6 mb-6">
-          <h2 class="text-xl font-bold mb-4">Colors: Tonal Architecture</h2>
-          <p class="mb-4">
-            We define space through color, not lines. This system utilizes a
-            sophisticated Material-based palette where depth is created through
-            shifting background values.
-          </p>
-          <h3 class="text-lg font-semibold mb-3">Core Palette</h3>
-          <ul class="list-disc pl-6 space-y-2">
-            <li>
-              <strong>Primary Architecture:</strong> #000000 (Primary) paired
-              with #131b2e (Primary Container)
-            </li>
-            <li>
-              <strong>Action Secondary:</strong> #006a61 (Secondary) and #89f5e7
-              (Secondary Fixed)
-            </li>
-            <li>
-              <strong>Tertiary Accents:</strong> #000000 (Tertiary) and #7671ff
-              (Tertiary Container)
-            </li>
+      <p class="mb-6 text-slate-600 max-w-3xl">
+        A high-density admin tool that feels engineered: calm neutral surfaces,
+        a dark navy sidebar, one teal for every action. Summary of
+        <code>docs/design/DESIGN.md</code>, which is the source of truth.
+      </p>
+      <div class="max-w-4xl">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 mb-6">
+          <h2 class="text-xl font-bold mb-4">Colors</h2>
+          <ul class="list-disc ps-6 space-y-2">
+            <li><strong>Sidebar:</strong> primary-container #131b2e</li>
+            <li><strong>Actions, links, focus, active tab:</strong> secondary #006a61</li>
+            <li><strong>Background:</strong> surface #f8f9ff; body text on-surface #0b1c30</li>
+            <li><strong>Neutrals:</strong> Tailwind slate-*; read text slate-500 or darker</li>
+            <li><strong>Danger and errors:</strong> red-600 buttons, red-50 surfaces</li>
+            <li>No standard blue for interactive state</li>
           </ul>
         </div>
-        <div class="bg-white rounded border border-slate-200 p-6 mb-6">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 mb-6">
+          <h2 class="text-xl font-bold mb-4">Status colours</h2>
+          <div class="flex flex-wrap gap-2"><span class="inline-block px-2 py-0.5 rounded text-xs font-semibold bg-green-100 text-green-700">Active · Paid · Present · Done</span><span class="inline-block px-2 py-0.5 rounded text-xs font-semibold bg-blue-100 text-blue-700">Scheduled · In progress · Completed</span><span class="inline-block px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-700">Due · Partial · Pending · Overdue</span><span class="inline-block px-2 py-0.5 rounded text-xs font-semibold bg-red-100 text-red-700">Cancelled · Dropped · Absent · Refunded</span><span class="inline-block px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-700">Inactive · Archived · To do</span></div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 mb-6">
+          <h2 class="text-xl font-bold mb-4">Radius scale</h2>
+          <ul class="list-disc ps-6 space-y-2">
+            <li><code>rounded</code> 2px: badges, tags, progress bars</li>
+            <li><code>rounded-lg</code> 4px: buttons, inputs, selects, menu items</li>
+            <li><code>rounded-xl</code> 8px: cards, panels, menus, modals</li>
+            <li><code>rounded-full</code>: avatars, dots, pills (true circle)</li>
+            <li>Retired: rounded-md, rounded-2xl, rounded-3xl, rounded-[…] (ESLint warns)</li>
+          </ul>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 mb-6">
           <h2 class="text-xl font-bold mb-4">Typography</h2>
-          <p class="mb-4">
-            We pair <strong>Space Grotesk</strong> (Display/Headline) with
-            <strong>Inter</strong> (Body/Label) to create a
-            "Technical-Editorial" aesthetic.
-          </p>
-          <ul class="list-disc pl-6 space-y-2">
-            <li>
-              <strong>Display & Headlines (Space Grotesk):</strong> Command
-              fonts for high-level metrics
-            </li>
-            <li>
-              <strong>Body & Labels (Inter):</strong> Utility font for
-              data-heavy interfaces
-            </li>
+          <ul class="list-disc ps-6 space-y-2">
+            <li><strong>Space Grotesk + Noto Kufi Arabic</strong> (font-headline): headings; page title text-3xl bold</li>
+            <li><strong>Inter + Noto Sans Arabic</strong> (font-body): everything else</li>
+            <li>Field labels text-sm font-medium, sentence case, never uppercase</li>
+            <li>Nothing smaller than 12px</li>
           </ul>
         </div>
-        <div class="bg-white rounded border border-slate-200 p-6">
-          <h2 class="text-xl font-bold mb-4">Components</h2>
-          <p>
-            The Precision Engine provides a comprehensive component library
-            optimized for high-density information display and complex
-            operational workflows.
-          </p>
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 mb-6">
+          <h2 class="text-xl font-bold mb-4">Layout and behaviour</h2>
+          <ul class="list-disc ps-6 space-y-2">
+            <li>Content max width 1400px; card grids 2 columns at lg, 4 at xl</li>
+            <li>Only the top bar is sticky; page headers scroll</li>
+            <li>Teal underline tabs; DataTable for tables; row actions always visible</li>
+            <li>Toasts: teal success, red-600 error (8s, closable), dark info</li>
+            <li>Errors under each field; Submit always enabled</li>
+            <li>Every destructive action confirms with ConfirmDialog</li>
+            <li>404 and 403 pages, no silent redirects</li>
+            <li>RTL: logical utilities only; drag gestures mirror; Material Symbols icons only</li>
+          </ul>
         </div>
       </div>
     </div>

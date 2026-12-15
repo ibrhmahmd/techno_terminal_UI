@@ -52,8 +52,8 @@ No formatter configured — lint only.
 - `noUncheckedSideEffectImports: true` in both tsconfigs
 - **Tailwind**: v3 config (`tailwind.config.js`, `postcss.config.js` uses the `tailwindcss` v3 plugin) — don't use v4 syntax
 - **Fonts**: Space Grotesk + Noto Kufi Arabic (`font-headline`) headings, Inter + Noto Sans Arabic (`font-body`) body — Google Fonts loaded in `index.html`. Adding a font family requires editing BOTH `tailwind.config.js` `fontFamily` AND the Google Fonts `<link>` in `index.html`. See §2 Arabic fonts.
-- **Border radius**: Non-standard values in `tailwind.config.js` — `rounded` = `0.125rem`, `rounded-full` = `0.75rem` (not `9999px`). Don't use Tailwind defaults mentally.
-- **Icons**: Lucide React components + Google Material Symbols (CSS class `material-symbols-outlined`)
+- **Border radius** (scale in `docs/design/DESIGN.md`): `rounded` = 2px (badges, tags, progress bars) · `rounded-lg` = 4px (buttons, inputs, selects, textareas, dropdown triggers, pill selectors, menu items) · `rounded-xl` = 8px (cards, panels, dropdown menus, modals, popovers) · `rounded-full` = true circle (avatars, dots, pills). `lg`/`xl` are remapped in `tailwind.config.js`, smaller than Tailwind's defaults. Retired: `rounded-md`, `rounded-2xl`, `rounded-3xl` and arbitrary `rounded-[…]`; ESLint warns on them.
+- **Icons**: Google Material Symbols (`material-symbols-outlined`) is the only icon set. `lucide-react` is being migrated out (#105): don't add new Lucide imports. Icons get `aria-hidden="true"`; directional ones get `icon-flip-rtl` (the diagonal ↗ "open" arrow doesn't flip).
 - **Time formatting**: Use `formatTime` from `src/utils/formatting.ts` (12h), not inline formatting
 - **Charts**: recharts in `src/components/reports/` for `StudentProgressChart` and `RevenueChart`
 - **`@vercel/speed-insights`**: wired in `src/App.tsx`
