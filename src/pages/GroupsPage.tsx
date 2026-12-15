@@ -25,6 +25,7 @@ import { useGroupColumns } from '../components/groups/GroupColumns'
 import { GroupFilters } from '../components/groups/GroupFilters'
 import { useCourses } from '../hooks/useCourses'
 import { useEmployees } from '../hooks/useStaff'
+import { useIsAdmin } from '../store/authStore'
 
 export function GroupsPage() {
   const { t } = useTranslation('groups')
@@ -65,6 +66,7 @@ export function GroupsPage() {
   const [activeCategoryKey, setActiveCategoryKey] = useState<string | null>(null)
 
   const { courses } = useCourses()
+  const isAdmin = useIsAdmin()
   const { data: staffData } = useEmployees('', 1, 100)
   const staff = useMemo(() => staffData?.items || [], [staffData])
 
@@ -227,7 +229,7 @@ export function GroupsPage() {
         totalGroups={totalGroups}
         searchTerm={searchTerm}
         onSearchChange={(val) => { setSearchTerm(val); setCurrentPage(1) }}
-        onCreateClick={() => setIsCreateModalOpen(true)}
+        onCreateClick={isAdmin ? () => setIsCreateModalOpen(true) : undefined}
       />
 
       <PageSection>

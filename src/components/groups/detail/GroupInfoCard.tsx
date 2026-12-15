@@ -9,6 +9,7 @@ import { useDebounce } from '../../../hooks/useDebounce'
 import { formatTime } from '../../../utils/formatting'
 import { LoadingSpinner } from '../../common/LoadingSpinner'
 import { translateDay } from '../../../utils/dayTranslation'
+import { useIsAdmin } from '../../../store/authStore'
 
 
 interface GroupInfoCardProps {
@@ -38,6 +39,7 @@ export function GroupInfoCard({
   isSavingNotes,
   isLevelUpPending = false,
 }: GroupInfoCardProps) {
+  const isAdmin = useIsAdmin()
   const { t } = useTranslation('groups')
   const [notes, setNotes] = useState(group.notes || '')
   const debouncedNotes = useDebounce(notes, 500)
@@ -82,7 +84,8 @@ export function GroupInfoCard({
             )}
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        {/* Group and level changes are admin-only on the backend (#139) */}
+        {isAdmin && <div className="flex flex-wrap items-center gap-2">
           {canLevelUp && (
             <button
               onClick={onLevelUp}
@@ -123,7 +126,7 @@ export function GroupInfoCard({
           >
             <Trash2 className="w-4 h-4" aria-hidden="true" />
           </button>
-        </div>
+        </div>}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mt-6">
@@ -131,7 +134,7 @@ export function GroupInfoCard({
           <Users className="w-5 h-5 text-slate-400" aria-hidden="true" />
           <div>
             <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">{t('groupInfoCard.instructor')}</p>
-            {group.instructor_id ? (
+            {group.instructor_id && isAdmin ? (
               <Link
                 to={`/staff?search=${encodeURIComponent(group.instructor_name || '')}`}
                 className="text-sm font-semibold text-secondary hover:underline"
@@ -194,6 +197,7 @@ export function GroupInfoCard({
           id="group-notes"
           value={notes}
           onChange={(e) => handleNotesChange(e.target.value)}
+          readOnly={!isAdmin}
           placeholder={t('groupInfoCard.notes_placeholder')}
           className="w-full px-1 py-2 text-sm text-slate-700 bg-transparent border-b-2 border-slate-200 focus:border-secondary focus:outline-none transition-colors resize-none"
           rows={3}

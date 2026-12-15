@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { FilterPill, ActiveFilterTagsList } from '../common'
 import { useCourses } from '../../hooks/useCourses'
 import { useEmployees } from '../../hooks/useStaff'
+import { useIsAdmin } from '../../store/authStore'
 import { getTranslatedDays } from '../../utils/dayTranslation'
 
 interface GroupFiltersProps {
@@ -58,13 +59,15 @@ export function GroupFilters({ isOpen, onClose, onApply, filters, activeFilterTa
   const [tempStatuses, setTempStatuses] = useState<string[]>(filters.selectedStatuses)
 
   const { courses } = useCourses()
+  const isAdmin = useIsAdmin()
   const { data: staffData } = useEmployees('', 1, 100)
   const staff = staffData?.items || []
   const translatedDays = getTranslatedDays(t)
 
   const filterCategories = [
     { id: 'course',    label: t('filters.course'),    icon: 'menu_book'      },
-    { id: 'instructor', label: t('filters.instructor'), icon: 'person'        },
+    // The instructor list comes from admin-only /hr/employees
+    ...(isAdmin ? [{ id: 'instructor', label: t('filters.instructor'), icon: 'person' }] : []),
     { id: 'level',     label: t('filters.level'),     icon: 'layers'         },
     { id: 'day',       label: t('filters.day'),       icon: 'calendar_today' },
     { id: 'status',    label: t('filters.status'),    icon: 'toggle_on'      },
