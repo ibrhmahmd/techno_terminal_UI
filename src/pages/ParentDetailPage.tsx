@@ -181,7 +181,7 @@ export function ParentDetailPage() {
                   <span className="material-symbols-outlined text-slate-400">phone</span>
                   <div>
                     <p className="text-sm text-slate-500">{t('parentDetail.phone')}</p>
-                    <p className="text-on-surface">{parent.phone_primary}</p>
+                    <p className="text-on-surface"><span dir="ltr">{parent.phone_primary}</span></p>
                   </div>
                 </div>
               )}
@@ -190,7 +190,7 @@ export function ParentDetailPage() {
                   <span className="material-symbols-outlined text-slate-400">phone_iphone</span>
                   <div>
                     <p className="text-sm text-slate-500">{t('parentDetail.secondary_phone')}</p>
-                    <p className="text-on-surface">{parent.phone_secondary}</p>
+                    <p className="text-on-surface"><span dir="ltr">{parent.phone_secondary}</span></p>
                   </div>
                 </div>
               )}

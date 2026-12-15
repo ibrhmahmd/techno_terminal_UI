@@ -152,7 +152,7 @@ export function TodayReceiptsList({ onDownloadPdf, onNavigateToCreate }: TodayRe
 
   if (error) {
     return (
-      <div className="bg-red-50 border border-red-100 rounded-xl p-6 text-center">
+      <div role="alert" className="bg-red-50 border border-red-100 rounded-xl p-6 text-center">
         <span className="material-symbols-outlined text-3xl text-red-400 mb-2" aria-hidden="true">error</span>
         <p className="text-red-700 text-sm">Failed to load receipts</p>
       </div>
@@ -184,7 +184,7 @@ export function TodayReceiptsList({ onDownloadPdf, onNavigateToCreate }: TodayRe
       {showAdvanced && (
         <div className="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-4">
           {searchErrorMsg && (
-            <div className="bg-red-50 border border-red-100 rounded-lg p-3 text-red-700 text-sm mb-4">
+            <div role="alert" className="bg-red-50 border border-red-100 rounded-lg p-3 text-red-700 text-sm mb-4">
               {searchErrorMsg}
             </div>
           )}

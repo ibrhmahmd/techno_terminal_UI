@@ -58,7 +58,7 @@ export function PaymentMethodPills({ options, selected, onChange, error, label, 
           )
         })}
       </div>
-      {error && <p className="text-xs text-red-500 mt-1">{error}</p>}
+      {error && <p role="alert" className="text-xs text-red-500 mt-1">{error}</p>}
     </div>
   )
 }

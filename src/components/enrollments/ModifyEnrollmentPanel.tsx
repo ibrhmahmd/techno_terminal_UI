@@ -221,7 +221,7 @@ export function ModifyEnrollmentPanel({ isLoading, setIsLoading }: ModifyEnrollm
 
             <div className="bg-surface-container-low border border-slate-200 rounded-xl p-5 space-y-4 max-w-4xl">
               {errorMsg && (
-                <div className="p-3 bg-error-container/20 border border-error/20 rounded-xl text-error text-sm">
+                <div role="alert" className="p-3 bg-error-container/20 border border-error/20 rounded-xl text-error text-sm">
                   {errorMsg}
                 </div>
               )}

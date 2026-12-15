@@ -304,7 +304,7 @@ export function AddSessionDialog({
       <form onSubmit={handleSubmit}>
         <div className="p-6 space-y-5">
           {error && (
-            <div className="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100">
+            <div role="alert" className="p-3 bg-red-50 text-red-700 text-sm rounded-lg border border-red-100">
               {error}
             </div>
           )}

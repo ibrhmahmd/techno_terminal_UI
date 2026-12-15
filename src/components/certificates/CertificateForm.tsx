@@ -317,7 +317,7 @@ export function CertificateForm({ onSuccess, onCancel }: CertificateFormProps) {
   return (
     <form onSubmit={handleSubmit}>
       {error && (
-        <div className="mb-4 p-3 bg-red-50 border border-red-100 rounded-lg text-sm text-red-700 flex items-center gap-2">
+        <div role="alert" className="mb-4 p-3 bg-red-50 border border-red-100 rounded-lg text-sm text-red-700 flex items-center gap-2">
           <span className="material-symbols-outlined text-lg" aria-hidden="true">error</span>
           {error}
         </div>

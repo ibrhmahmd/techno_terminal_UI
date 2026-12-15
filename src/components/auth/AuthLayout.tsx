@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { TerminalPattern } from '../common'
+import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 
 interface AuthLayoutProps {
   /** Page heading (e.g. "Sign In", "Reset Password") */
@@ -45,6 +46,7 @@ function Skeleton() {
 }
 
 export function AuthLayout({ title, subtitle, children, showBranding = true }: AuthLayoutProps) {
+  useDocumentTitle(title)
   return (
     <div className="relative min-h-screen flex items-center justify-center px-4 overflow-hidden bg-surface">
       {/* Page background: repeating terminal symbol matrix */}

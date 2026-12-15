@@ -99,7 +99,7 @@ export function CompetitionsPage() {
 
       <section className="p-8 max-w-[1400px] mx-auto">
         {error && (
-          <div className="mb-6 p-4 bg-red-50 border border-red-100 rounded-lg text-red-700 text-sm">
+          <div role="alert" className="mb-6 p-4 bg-red-50 border border-red-100 rounded-lg text-red-700 text-sm">
             {error}
           </div>
         )}
@@ -186,7 +186,7 @@ export function CompetitionsPage() {
             {t('dialogs.delete_warning')}
           </p>
           {deleteError && (
-            <div className="p-3 bg-red-50 border border-red-100 rounded-lg text-sm text-red-700">
+            <div role="alert" className="p-3 bg-red-50 border border-red-100 rounded-lg text-sm text-red-700">
               {deleteError}
             </div>
           )}

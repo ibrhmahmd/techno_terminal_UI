@@ -1,4 +1,5 @@
 import capabilitiesMd from '../assets/capabilities.md?raw'
+import { useDocumentTitle } from '../hooks/useDocumentTitle'
 
 interface DocSection {
   title: string
@@ -84,6 +85,7 @@ const parsedData = parseCapabilities(capabilitiesMd)
 
 export function CapabilitiesPage() {
   const { docTitle, docIntro, sections } = parsedData
+  useDocumentTitle(docTitle || 'System Capabilities & Features')
 
 
   return (

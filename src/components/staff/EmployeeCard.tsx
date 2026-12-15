@@ -47,7 +47,7 @@ export function EmployeeCard({ employee, onView, onEdit, onCreateAccount, onDele
     >
       {/* Header with name, ID, and status */}
       <div className="flex items-start justify-between mb-4">
-        <h3 className="font-headline font-semibold text-on-surface truncate">{employee.full_name}</h3>
+        <h3 dir="auto" className="font-headline font-semibold text-on-surface truncate">{employee.full_name}</h3>
         <div className="flex items-center gap-3 shrink-0 ms-2">
           <span className="text-xs text-slate-400 font-mono">#{employee.id}</span>
           <span className={`flex items-center gap-1 ${employee.is_active ? 'text-green-600' : 'text-slate-400'}`}>
@@ -89,13 +89,13 @@ export function EmployeeCard({ employee, onView, onEdit, onCreateAccount, onDele
         {employee.phone && (
           <div className="flex items-center gap-2 text-on-surface-variant">
             <span className="material-symbols-outlined text-[16px]" aria-hidden="true">call</span>
-            <span className="text-sm">{employee.phone}</span>
+            <span dir="ltr" className="text-sm">{employee.phone}</span>
           </div>
         )}
         {employee.email && (
           <div className="flex items-center gap-2 text-on-surface-variant">
             <span className="material-symbols-outlined text-[16px]" aria-hidden="true">mail</span>
-            <span className="text-sm truncate">{employee.email}</span>
+            <span dir="ltr" className="text-sm truncate">{employee.email}</span>
           </div>
         )}
       </div>

@@ -65,7 +65,7 @@ export function CompetitionForm({ initialData, onSubmit, onCancel, mode }: Compe
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {error && (
-        <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-100 rounded-lg text-sm text-red-700">
+        <div role="alert" className="flex items-center gap-2 p-3 bg-red-50 border border-red-100 rounded-lg text-sm text-red-700">
           <span className="material-symbols-outlined text-lg" aria-hidden="true">error</span>
           <span>{error}</span>
         </div>

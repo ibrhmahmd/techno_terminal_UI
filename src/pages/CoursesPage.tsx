@@ -158,12 +158,12 @@ export function CoursesPage() {
               <div className="flex items-center justify-center py-20"><LoadingSpinner /></div>
             )
           ) : error ? (
-            <div className="p-4 bg-red-50 border border-red-100 rounded-lg text-red-700 text-center">{error}</div>
+            <div role="alert" className="p-4 bg-red-50 border border-red-100 rounded-lg text-red-700 text-center">{error}</div>
           ) : (
             <>
               {mutationError && (
-                <div className="mb-4 p-3 bg-red-50 border border-red-100 rounded-lg text-sm text-red-700 flex items-center gap-2">
-                  <span className="material-symbols-outlined text-lg">error</span>
+                <div role="alert" className="mb-4 p-3 bg-red-50 border border-red-100 rounded-lg text-sm text-red-700 flex items-center gap-2">
+                  <span className="material-symbols-outlined text-lg" aria-hidden="true">error</span>
                   {mutationError}
                 </div>
               )}

@@ -64,10 +64,10 @@ export function CompetitionEditPage() {
       </header>
       <section className="p-8 max-w-[700px] mx-auto">
         {error && (
-          <div className="mb-6 p-4 bg-red-50 border border-red-100 rounded-lg text-red-700 text-sm">{error}</div>
+          <div role="alert" className="mb-6 p-4 bg-red-50 border border-red-100 rounded-lg text-red-700 text-sm">{error}</div>
         )}
         {saveError && (
-          <div className="mb-6 p-4 bg-red-50 border border-red-100 rounded-lg text-red-700 text-sm">{saveError}</div>
+          <div role="alert" className="mb-6 p-4 bg-red-50 border border-red-100 rounded-lg text-red-700 text-sm">{saveError}</div>
         )}
         <div className="bg-white rounded-xl border border-slate-200 p-6">
           <CompetitionForm

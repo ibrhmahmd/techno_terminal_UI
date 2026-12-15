@@ -83,7 +83,7 @@ export function ReportEmailSender({ date, disabled }: ReportEmailSenderProps) {
             }`}
           />
           {validationError && (
-            <p className="mt-1 text-xs text-red-600">{validationError}</p>
+            <p role="alert" className="mt-1 text-xs text-red-600">{validationError}</p>
           )}
         </div>
         <button

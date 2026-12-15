@@ -47,13 +47,13 @@ export function StudentCard({ student, actions, isDeleted = false, loading = fal
     >
       <div className="flex items-start justify-between mb-3">
         <div className="flex-1 min-w-0">
-          <h3 className="font-headline font-semibold text-on-surface text-base">
+          <h3 dir="auto" className="font-headline font-semibold text-on-surface text-base">
             {student.full_name}
           </h3>
           {student.phone && (
             <p className="text-sm text-slate-500 mt-0.5 flex items-center gap-1">
               <span aria-hidden="true" className="material-symbols-outlined text-[16px]">phone</span>
-              {student.phone}
+              <span dir="ltr">{student.phone}</span>
             </p>
           )}
           {!student.phone && (
@@ -76,9 +76,10 @@ export function StudentCard({ student, actions, isDeleted = false, loading = fal
           </span>
         )}
         {enrollment && (
-          <span className="flex items-center gap-1 truncate max-w-[180px]" title={enrollment}>
+          <span className="flex items-center gap-1 min-w-0 max-w-[180px]" title={enrollment}>
             <span aria-hidden="true" className="material-symbols-outlined text-[16px]">school</span>
-            {enrollment}
+            {/* truncate on the text, not the flex row, so the ellipsis shows; dir=auto keeps Latin text's start visible in RTL (#138) */}
+            <span dir="auto" className="truncate">{enrollment}</span>
           </span>
         )}
       </div>
