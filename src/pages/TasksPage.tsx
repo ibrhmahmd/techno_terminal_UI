@@ -120,7 +120,7 @@ export function TasksPage() {
         {error ? (
           <div className="text-center py-12">
             <p className="text-sm text-red-600 mb-2">{t('toast.load_failed')}</p>
-            <button onClick={() => refetch()} className="text-sm text-teal-600 hover:underline">{tCommon('buttons.retry')}</button>
+            <button onClick={() => refetch()} className="text-sm text-teal-600 hover:underline">{tCommon('errors.tryAgain')}</button>
           </div>
         ) : isLoading ? (
           <div role="status" className="bg-white rounded-xl border border-slate-200 shadow-sm">

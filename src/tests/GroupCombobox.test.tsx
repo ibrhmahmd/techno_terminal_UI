@@ -141,9 +141,8 @@ describe('GroupCombobox grouping and search output', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'day' }))
 
-    // Day labels are translated through the `groups` namespace, which has no
-    // `days.*` entries, so the raw key is what renders. The order is the point.
-    expect(categoryLabels()).toEqual(['days.saturday', 'days.monday', 'days.friday', 'No Specific Day'])
+    // Day labels come from dashboard:days.* (#141); weeks run Saturday to Friday.
+    expect(categoryLabels()).toEqual(['Saturday', 'Monday', 'Friday', 'No Specific Day'])
     expect(cardNames()).toEqual(['Select group Maths A'])
   })
 

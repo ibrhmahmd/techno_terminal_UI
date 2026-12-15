@@ -2,26 +2,22 @@ import type { TFunction } from 'i18next';
 
 /**
  * Maps API day names (English) to translation keys
- * Used when the API returns English day names but UI needs translated display
+ * Used when the API returns English day names but UI needs translated display.
+ * Namespaced because callers pass a t bound to their own namespace (e.g. groups).
  */
 const DAY_TO_KEY: Record<string, string> = {
-  Monday: 'days.monday',
-  Tuesday: 'days.tuesday',
-  Wednesday: 'days.wednesday',
-  Thursday: 'days.thursday',
-  Friday: 'days.friday',
-  Saturday: 'days.saturday',
-  Sunday: 'days.sunday',
+  Monday: 'dashboard:days.monday',
+  Tuesday: 'dashboard:days.tuesday',
+  Wednesday: 'dashboard:days.wednesday',
+  Thursday: 'dashboard:days.thursday',
+  Friday: 'dashboard:days.friday',
+  Saturday: 'dashboard:days.saturday',
+  Sunday: 'dashboard:days.sunday',
 };
 
 /** Convert English day name to translated display name */
 export function translateDay(day: string, t: TFunction): string {
   return t(DAY_TO_KEY[day] || day);
-}
-
-/** Convert English day name to translated short name */
-export function translateDayShort(day: string, t: TFunction): string {
-  return t((DAY_TO_KEY[day] || day).replace('days.', 'days.') + '_short');
 }
 
 /** Get all days as { apiName, displayName } using dashboard namespace */
